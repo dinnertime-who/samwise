@@ -1,0 +1,94 @@
+import type { ReactNode } from "react";
+import { IconRail, type Section } from "./icon-rail";
+import { TitleBar } from "./title-bar";
+import { useFlyout } from "./use-flyout";
+
+export type { Section };
+
+type AppShellProps = {
+  /** 창 제목줄 가운데. '워크스페이스 / 프로젝트' 자리 */
+  titleCenter?: ReactNode;
+  /** 창 제목줄 오른쪽. 저장 상태와 도움말 자리 */
+  titleRight?: ReactNode;
+  /** 주면 아이콘 메뉴를 둔다. 첫 화면은 주지 않는다. */
+  section?: Section;
+  onSectionChange?: (section: Section) => void;
+  /** 폭 240. 안의 스크롤과 위아래 나눔은 내용이 정한다. */
+  list?: ReactNode;
+  /** 작업 영역과 패널 위의 화면 제목줄(높이 48) */
+  header?: ReactNode;
+  /** 폭 288 */
+  panel?: ReactNode;
+  /** 작업 영역 */
+  children: ReactNode;
+};
+
+export function AppShell({
+  titleCenter,
+  titleRight,
+  section,
+  onSectionChange,
+  list,
+  header,
+  panel,
+  children,
+}: AppShellProps) {
+  const flyout = useFlyout();
+
+  return (
+    <div className="flex h-full flex-col">
+      <TitleBar center={titleCenter} right={titleRight} />
+      <div className="relative flex min-h-0 flex-1">
+        {section && (
+          <div ref={flyout.rail} className="flex">
+            <IconRail
+              current={section}
+              onSelect={(next) => {
+                if (next !== section) onSectionChange?.(next);
+                if (flyout.narrow) flyout.toggle(next === section);
+              }}
+            />
+          </div>
+        )}
+        {list && (!flyout.narrow || flyout.open) && (
+          <aside
+            ref={flyout.list}
+            aria-label="목록"
+            onBlur={flyout.onBlur}
+            className={`flex w-60 shrink-0 flex-col border-line border-r bg-panel ${flyout.narrow ? "absolute inset-y-0 left-16 z-10" : ""}`}
+          >
+            {list}
+          </aside>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {header && (
+            <div className="flex h-12 shrink-0 items-center gap-2.5 border-line border-b px-4">
+              {header}
+            </div>
+          )}
+          <div className="flex min-h-0 flex-1">
+            <main
+              aria-label="작업 영역"
+              // 조작 요소가 없는 캔버스도 Tab 으로 닿고 키보드로 굴릴 수 있어야 한다.
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
+              tabIndex={0}
+              className={`relative min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-2 ${section ? "bg-canvas" : "bg-panel"}`}
+            >
+              {children}
+            </main>
+            {panel && (
+              <aside
+                aria-label="패널"
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
+                tabIndex={0}
+                className="w-72 shrink-0 overflow-y-auto border-line border-l bg-panel focus-visible:-outline-offset-2"
+              >
+                {panel}
+              </aside>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
