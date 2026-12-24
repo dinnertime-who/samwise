@@ -1,0 +1,198 @@
+import { type ComponentProps, type KeyboardEvent, useState } from "react";
+import { type TreeRow, treeArrow } from "../lib/roving";
+import { rovingItems, useRovingFocus } from "../lib/use-roving-focus";
+import { Icon, type IconName } from "./icon";
+import { Tag } from "./tag";
+import { Truncate } from "./truncate";
+
+export type TreeNode = {
+  id: string;
+  label: string;
+  icon?: IconName;
+  tag?: string;
+  children?: TreeNode[];
+};
+
+export type TreeGroup = {
+  id: string;
+  /** 분류 이름 */
+  title?: string;
+  items: TreeNode[];
+};
+
+type TreeProps = {
+  label: string;
+  groups: TreeGroup[];
+  /** 지금 열려 있는 항목(hit 배경) */
+  openId?: string;
+  /** 선택한 항목(pick 배경) */
+  selectedId?: string;
+  /** Enter 나 클릭 */
+  onOpen: (id: string) => void;
+};
+
+type Row = TreeRow & { node: TreeNode };
+
+function visibleRows(
+  nodes: TreeNode[],
+  collapsed: ReadonlySet<string>,
+  depth = 0,
+): Row[] {
+  return nodes.flatMap((node) => {
+    if (!node.children?.length) return [{ id: node.id, depth, node }];
+    const expanded = !collapsed.has(node.id);
+    const row = { id: node.id, depth, node, expanded };
+    if (!expanded) return [row];
+    return [row, ...visibleRows(node.children, collapsed, depth + 1)];
+  });
+}
+
+/**
+ * 트리와 목록. ↑↓ Home End 로 옮기고 ←→ 로 접고 펼치며 Enter 로 연다.
+ * 자식이 없는 항목만 주면 평평한 목록이다.
+ */
+export function Tree({ label, groups, openId, selectedId, onOpen }: TreeProps) {
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const sections = groups.map((group) => ({
+    ...group,
+    rows: visibleRows(group.items, collapsed),
+  }));
+  const rows = sections.flatMap((section) => section.rows);
+  const { containerProps, itemProps } = useRovingFocus({
+    keys: rows.map((row) => row.id),
+    labels: rows.map((row) => row.node.label),
+    preferred: selectedId ?? openId,
+    axis: "vertical",
+  });
+
+  const toggle = (id: string) =>
+    setCollapsed((before) => {
+      const next = new Set(before);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const items = rovingItems(event.currentTarget);
+    const from = items.indexOf(event.target as HTMLElement);
+    const result = event.altKey ? null : treeArrow(event.key, rows, from);
+    if (!result) {
+      containerProps.onKeyDown(event);
+      return;
+    }
+    event.preventDefault();
+    if (result.type === "toggle") toggle(result.id);
+    else items[result.index]?.focus();
+  };
+
+  return (
+    <div
+      role="tree"
+      aria-label={label}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      onBlur={containerProps.onBlur}
+    >
+      {sections.map((section) => (
+        // biome-ignore lint/a11y/useSemanticElements: 트리의 분류는 fieldset 이 아니다
+        <div key={section.id} role="group" aria-label={section.title}>
+          {section.title && (
+            <div
+              aria-hidden="true"
+              className="truncate px-4 pt-3 pb-1 text-label text-sub"
+            >
+              {section.title}
+            </div>
+          )}
+          {section.rows.map((row) => (
+            <TreeItem
+              key={row.id}
+              row={row}
+              open={row.id === openId}
+              selected={row.id === selectedId}
+              roving={itemProps(row.id)}
+              onOpen={onOpen}
+              onToggle={toggle}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const ROW = "mx-2 flex h-7 items-center gap-2 rounded-control pr-2 text-left";
+
+function TreeItem({
+  row,
+  open,
+  selected,
+  roving,
+  onOpen,
+  onToggle,
+}: {
+  row: Row;
+  open: boolean;
+  selected: boolean;
+  roving: object;
+  onOpen: (id: string) => void;
+  onToggle: (id: string) => void;
+}) {
+  const { node, depth, expanded } = row;
+  let tone = "hover:bg-chrome [&>svg]:text-sub";
+  if (open) tone = "bg-hit font-semibold [&>svg]:text-caption";
+  if (selected) tone = "bg-pick font-semibold text-pick-ink";
+  return (
+    <button
+      {...roving}
+      type="button"
+      role="treeitem"
+      aria-level={depth + 1}
+      aria-expanded={expanded}
+      aria-selected={open || selected}
+      onClick={(event) => {
+        const onToggleZone = (event.target as Element).closest("[data-toggle]");
+        if (onToggleZone) onToggle(node.id);
+        else onOpen(node.id);
+      }}
+      className={`${ROW} w-[calc(100%-16px)] ${tone}`}
+      style={{ paddingLeft: 8 + depth * 18 }}
+    >
+      {expanded === undefined ? (
+        node.icon && <Icon name={node.icon} />
+      ) : (
+        // 펼친 줄은 종류 아이콘을, 접힌 줄은 화살표를 보여준다. 누르면 접고 편다.
+        <span data-toggle className="group flex shrink-0">
+          <Icon
+            name={expanded ? (node.icon ?? "chevron-down") : "chevron-right"}
+            className={expanded ? "group-hover:hidden" : ""}
+          />
+          {expanded && (
+            <Icon name="chevron-down" className="hidden group-hover:block" />
+          )}
+        </span>
+      )}
+      <Truncate text={node.label} className="flex-1" />
+      {node.tag && <Tag>{node.tag}</Tag>}
+      {node.tag && <span className="sr-only"> 소속</span>}
+    </button>
+  );
+}
+
+/** 목록 끝의 '요소 추가' 같은 줄 */
+export function ListButton({
+  icon,
+  children,
+  ...rest
+}: ComponentProps<"button"> & { icon: IconName }) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={`${ROW} w-[calc(100%-16px)] pl-2 text-sub hover:bg-chrome`}
+    >
+      <Icon name={icon} />
+      {children}
+    </button>
+  );
+}

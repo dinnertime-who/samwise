@@ -58,9 +58,7 @@ export type TreeRow = {
 };
 
 export type TreeKeyResult =
-  | { type: "focus"; index: number }
-  | { type: "toggle"; id: string }
-  | null;
+  { type: "focus"; index: number } | { type: "toggle"; id: string } | null;
 
 /** 트리의 왼쪽/오른쪽. rows 는 지금 보이는 줄만 담는다. */
 export function treeArrow(
