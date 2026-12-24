@@ -1,9 +1,13 @@
 import { type FormEvent, useId, useState } from "react";
-import { createNewWorkspace, errorLine } from "../../../entities/workspace";
+import {
+  createNewWorkspace,
+  errorLine,
+  ProjectFields,
+  useProjectFields,
+} from "../../../entities/workspace";
 import { shortenPath } from "../../../shared/lib/display-path";
 import { pickFolder } from "../../../shared/lib/pick-folder";
 import { Button, Dialog, Field, TextInput, Truncate } from "../../../shared/ui";
-import { ProjectFields, useProjectFields } from "./project-fields";
 
 type Props = {
   /** 주면 이 폴더를 그대로 워크스페이스로 만든다. */

@@ -15,7 +15,7 @@ export {
 } from "./lib/error-text.ts";
 export { recentName } from "./lib/recent-name.ts";
 export { type RefKey, refKey } from "./lib/ref-key.ts";
-export { watchChanges } from "./model/changes.ts";
+export { rereadWorkspace, watchChanges } from "./model/changes.ts";
 export {
   type DuplicateComponent,
   duplicateComponents,
@@ -74,6 +74,8 @@ export type {
   WorkspaceState,
   WorkspaceStore,
 } from "./model/store.ts";
+
+export { ProjectFields, useProjectFields } from "./ui/project-fields.tsx";
 
 /** 읽기만 한다. 바꾸는 일은 이 조각이 내놓은 함수로 한다. */
 export function useWorkspace<T>(selector: (state: WorkspaceStore) => T): T {

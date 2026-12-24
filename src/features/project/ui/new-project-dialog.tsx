@@ -1,7 +1,11 @@
 import { type FormEvent, useId, useState } from "react";
-import { addProject, errorLine } from "../../../entities/workspace";
+import {
+  addProject,
+  errorLine,
+  ProjectFields,
+  useProjectFields,
+} from "../../../entities/workspace";
 import { Button, Dialog } from "../../../shared/ui";
-import { ProjectFields, useProjectFields } from "../../workspace-setup";
 
 export function NewProjectDialog({ onClose }: { onClose: () => void }) {
   const fields = useProjectFields();

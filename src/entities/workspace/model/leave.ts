@@ -1,7 +1,9 @@
 import type { SpecRef } from "../../../shared/api/index.ts";
 import { refKey } from "../lib/ref-key.ts";
+import { duplicateComponents } from "./contents.ts";
 import { hasUnsavedWork } from "./editing/index.ts";
 import { editor, markOpened } from "./editor.ts";
+import type { Session } from "./session.ts";
 import {
   type LeaveChoice,
   type LeaveIntent,
@@ -90,6 +92,14 @@ export function dismissCloseNotice(): void {
   }
 }
 
+/** 워크스페이스와 지금 프로젝트에서 id가 겹친 컴포넌트는 어느 쪽도 열지 않는다. */
+function isDuplicated(session: Session, ref: SpecRef): boolean {
+  if (ref.kind !== "component") return false;
+  const { projectId, id } = ref;
+  const inScope = projectId === null || projectId === session.projectId;
+  return inScope && duplicateComponents(session).some((item) => item.id === id);
+}
+
 /** 앞의 문서를 저장한 뒤 연다. 거짓이면 열지 않았다. */
 export async function openDocument(ref: SpecRef): Promise<boolean> {
   const state = editor.getState();
@@ -97,8 +107,9 @@ export async function openDocument(ref: SpecRef): Promise<boolean> {
     return true;
   }
   if (!(await leaveDocument("document"))) return false;
-  const loaded = sessionNow()?.documents.get(refKey(ref));
-  if (!loaded) return false;
+  const session = sessionNow();
+  const loaded = session?.documents.get(refKey(ref));
+  if (!session || !loaded || isDuplicated(session, ref)) return false;
   editor.discardAndClose();
   markOpened();
   editor.open(loaded);

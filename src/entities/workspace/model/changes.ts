@@ -108,6 +108,20 @@ function receive(change: WorkspaceChanged): void {
     .catch((error) => workspaceStore.setState({ alert: errorLine(error) }));
 }
 
+/**
+ * 지우거나 옮기기 직전처럼 디스크의 지금 모습이 필요할 때 다시 읽는다. 다시 읽으면 Rust가 그
+ * 내용을 알린 것으로 삼으므로, 연 문서에도 밖의 변경처럼 알린다.
+ */
+export function rereadWorkspace(): Promise<void> {
+  receive({
+    changed: [],
+    removed: [],
+    needsReload: true,
+    workspaceMissing: false,
+  });
+  return queue;
+}
+
 let watching = false;
 
 export function watchChanges(): void {
