@@ -3,16 +3,41 @@ mod dev_driver;
 mod error;
 mod inspector;
 mod spec_files;
+mod workspace;
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            workspace::commands::manage(app.handle())?;
             #[cfg(debug_assertions)]
             inspector::dev::run_from_args(app.handle());
             #[cfg(all(debug_assertions, target_os = "macos"))]
             dev_driver::run_from_args(app.handle());
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            spec_files::commands::read_spec,
+            spec_files::commands::save_spec,
+            spec_files::commands::move_component,
+            spec_files::commands::trash_spec,
+            spec_files::commands::reveal_spec,
+            workspace::commands::choose_folder,
+            workspace::commands::create_workspace,
+            workspace::commands::create_workspace_here,
+            workspace::commands::open_workspace,
+            workspace::commands::reload_workspace,
+            workspace::commands::close_workspace,
+            workspace::commands::create_project,
+            workspace::commands::reset_project_id,
+            workspace::commands::trash_project,
+            workspace::commands::reveal_workspace,
+            workspace::commands::load_app_state,
+            workspace::commands::update_app_state,
+            workspace::commands::forget_recent_workspace,
+            workspace::commands::relocate_recent_workspace,
+            workspace::commands::remember_project,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

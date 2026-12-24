@@ -1,0 +1,191 @@
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use tauri::{AppHandle, Emitter, Manager, State};
+use tauri_plugin_dialog::DialogExt;
+
+use super::app_state::{AppState, AppStatePatch, AppStateStore};
+use super::open::{self, FirstProject, OpenedWorkspace};
+use super::projects;
+use crate::error::{AppError, Result};
+use crate::spec_files::commands::reveal;
+use crate::spec_files::{FolderWatcher, Id, SpecStore, move_to_trash, watch_folder};
+
+const CHANGED_EVENT: &str = "workspace-changed";
+
+pub struct Workspaces {
+    app_state: AppStateStore,
+    watcher: Mutex<Option<FolderWatcher>>,
+}
+
+/// 명령이 쓰는 상태를 앱에 등록한다.
+pub fn manage(app: &AppHandle) -> tauri::Result<()> {
+    app.manage(Arc::new(SpecStore::new(move_to_trash)));
+    app.manage(Workspaces {
+        app_state: AppStateStore::new(&app.path().app_data_dir()?),
+        watcher: Mutex::new(None),
+    });
+    Ok(())
+}
+
+fn store(app: &AppHandle) -> Arc<SpecStore> {
+    Arc::clone(&app.state::<Arc<SpecStore>>())
+}
+
+/// 연 워크스페이스를 기억하고 지켜본다. 둘 다 실패해도 연 것은 쓸 수 있어 알리기만 한다.
+fn opened(app: &AppHandle, opened: OpenedWorkspace) -> OpenedWorkspace {
+    let workspaces = app.state::<Workspaces>();
+    if let Err(error) = workspaces.app_state.record_opened(&opened) {
+        eprintln!("{error}");
+    }
+    let watched = app.clone();
+    let watcher = watch_folder(Path::new(&opened.path), move || {
+        if let Some(changes) = store(&watched).poll_changes()
+            && let Err(error) = watched.emit(CHANGED_EVENT, changes)
+        {
+            eprintln!("{error}");
+        }
+    });
+    let watcher = watcher.map_err(|error| eprintln!("{error}")).ok();
+    *workspaces
+        .watcher
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner) = watcher;
+    opened
+}
+
+#[tauri::command(async)]
+pub fn choose_folder(app: AppHandle, title: String) -> Result<Option<String>> {
+    let Some(folder) = app.dialog().file().set_title(title).blocking_pick_folder() else {
+        return Ok(None);
+    };
+    let path: PathBuf = folder
+        .into_path()
+        .map_err(|error| AppError::ReadFailed(error.to_string()))?;
+    Ok(Some(path.display().to_string()))
+}
+
+#[tauri::command(async)]
+pub fn create_workspace(
+    app: AppHandle,
+    parent: PathBuf,
+    name: String,
+    project_name: String,
+    project_folder: String,
+) -> Result<OpenedWorkspace> {
+    let project = FirstProject {
+        name: &project_name,
+        folder: &project_folder,
+    };
+    let workspace = open::create_workspace(&store(&app), &parent, &name, &project)?;
+    Ok(opened(&app, workspace))
+}
+
+#[tauri::command(async)]
+pub fn create_workspace_here(
+    app: AppHandle,
+    path: PathBuf,
+    name: String,
+    project_name: String,
+    project_folder: String,
+) -> Result<OpenedWorkspace> {
+    let project = FirstProject {
+        name: &project_name,
+        folder: &project_folder,
+    };
+    let workspace = open::create_workspace_here(&store(&app), &path, &name, &project)?;
+    Ok(opened(&app, workspace))
+}
+
+#[tauri::command(async)]
+pub fn open_workspace(app: AppHandle, path: PathBuf) -> Result<OpenedWorkspace> {
+    let workspace = open::open_workspace(&store(&app), &path)?;
+    Ok(opened(&app, workspace))
+}
+
+#[tauri::command(async)]
+pub fn reload_workspace(app: AppHandle) -> Result<OpenedWorkspace> {
+    open::reload_workspace(&store(&app))
+}
+
+#[tauri::command(async)]
+pub fn close_workspace(app: AppHandle) {
+    *app.state::<Workspaces>()
+        .watcher
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner) = None;
+    store(&app).close();
+}
+
+/// 프로젝트가 바뀌면 최근 목록의 프로젝트 수도 고친다.
+fn record_projects(app: &AppHandle, workspace: OpenedWorkspace) -> OpenedWorkspace {
+    if let Err(error) = app
+        .state::<Workspaces>()
+        .app_state
+        .record_opened(&workspace)
+    {
+        eprintln!("{error}");
+    }
+    workspace
+}
+
+#[tauri::command(async)]
+pub fn create_project(app: AppHandle, folder: String, text: String) -> Result<OpenedWorkspace> {
+    let workspace = projects::create_project(&store(&app), &folder, &text)?;
+    Ok(record_projects(&app, workspace))
+}
+
+#[tauri::command(async)]
+pub fn reset_project_id(app: AppHandle, folder: String) -> Result<OpenedWorkspace> {
+    projects::reset_project_id(&store(&app), &folder)
+}
+
+#[tauri::command(async)]
+pub fn trash_project(app: AppHandle, project_id: Id) -> Result<OpenedWorkspace> {
+    let workspace = projects::trash_project(&store(&app), &project_id)?;
+    Ok(record_projects(&app, workspace))
+}
+
+#[tauri::command(async)]
+pub fn reveal_workspace(app: AppHandle) -> Result<()> {
+    let root = store(&app).locked()?.root().to_path_buf();
+    reveal(&root)
+}
+
+#[tauri::command(async)]
+pub fn load_app_state(workspaces: State<'_, Workspaces>) -> Result<AppState> {
+    Ok(workspaces.app_state.load())
+}
+
+#[tauri::command(async)]
+pub fn update_app_state(
+    workspaces: State<'_, Workspaces>,
+    patch: AppStatePatch,
+) -> Result<AppState> {
+    workspaces.app_state.update(patch)
+}
+
+#[tauri::command(async)]
+pub fn forget_recent_workspace(
+    workspaces: State<'_, Workspaces>,
+    path: String,
+) -> Result<AppState> {
+    workspaces.app_state.forget(&path)
+}
+
+#[tauri::command(async)]
+pub fn relocate_recent_workspace(
+    workspaces: State<'_, Workspaces>,
+    from: String,
+    to: PathBuf,
+) -> Result<AppState> {
+    workspaces.app_state.relocate(&from, &to)
+}
+
+#[tauri::command(async)]
+pub fn remember_project(app: AppHandle, project_id: Id) -> Result<AppState> {
+    let path = store(&app).locked()?.root().display().to_string();
+    app.state::<Workspaces>()
+        .app_state
+        .remember_project(&path, project_id)
+}

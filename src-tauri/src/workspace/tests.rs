@@ -1,0 +1,190 @@
+use std::fs;
+use std::path::Path;
+
+use serde_json::Value;
+use tempfile::TempDir;
+
+use super::app_state::{AppStatePatch, AppStateStore, ComponentList, Onboarding, Scope, Tour};
+use super::open::{FirstProject, create_workspace, create_workspace_here, open_workspace};
+use super::projects::{create_project, reset_project_id, trash_project};
+use crate::error::{AppError, Result};
+use crate::spec_files::{Id, ProblemReason, SpecRef, SpecStore};
+
+fn remove(path: &Path) -> Result<()> {
+    fs::remove_dir_all(path).map_err(|error| AppError::TrashFailed(error.to_string()))
+}
+
+const FIRST: FirstProject<'static> = FirstProject {
+    name: "관리자 웹",
+    folder: "admin",
+};
+
+fn workspace(parent: &TempDir) -> (SpecStore, super::open::OpenedWorkspace) {
+    let store = SpecStore::new(remove);
+    let opened = create_workspace(&store, parent.path(), "회사 명세", &FIRST).unwrap();
+    (store, opened)
+}
+
+fn json(text: &str) -> Value {
+    serde_json::from_str(text).unwrap()
+}
+
+#[test]
+fn creates_a_workspace_with_its_first_project() {
+    let parent = TempDir::new().unwrap();
+
+    let (store, opened) = workspace(&parent);
+
+    let root = parent.path().canonicalize().unwrap().join("회사 명세");
+    assert_eq!(opened.path, root.display().to_string());
+    assert_eq!(json(&opened.workspace.text)["name"], "회사 명세");
+    assert_eq!(json(&opened.files[0].text)["name"], "관리자 웹");
+    assert!(opened.problems.is_empty());
+    for kind in ["components", "pages", "roles", "scenarios"] {
+        assert!(root.join("projects/admin").join(kind).is_dir());
+    }
+    assert!(root.join("fonts").is_dir() && root.join("components").is_dir());
+    let again = create_workspace(&store, parent.path(), "회사 명세", &FIRST);
+    assert!(matches!(again, Err(AppError::FolderExists(_))));
+}
+
+#[test]
+fn creates_a_workspace_in_a_chosen_folder_only_once() {
+    let folder = TempDir::new().unwrap();
+    let store = SpecStore::new(remove);
+    let empty = open_workspace(&store, folder.path());
+    assert!(matches!(empty, Err(AppError::NotWorkspace(_))));
+
+    create_workspace_here(&store, folder.path(), "명세", &FIRST).unwrap();
+    let again = create_workspace_here(&store, folder.path(), "명세", &FIRST);
+
+    assert!(matches!(again, Err(AppError::FileExists(_))));
+    let missing = open_workspace(&store, &folder.path().join("none"));
+    assert!(matches!(missing, Err(AppError::FolderMissing(_))));
+}
+
+#[test]
+fn creates_and_trashes_projects_but_keeps_the_last_one() {
+    let parent = TempDir::new().unwrap();
+    let (store, opened) = workspace(&parent);
+    let first = opened.projects[0].id.clone().unwrap();
+    let last = trash_project(&store, &first);
+    assert!(matches!(last, Err(AppError::LastProject)));
+
+    let text = "{\"formatVersion\":1,\"id\":\"p2\",\"name\":\"고객\"}";
+    let taken = create_project(&store, "admin", text);
+    let outside = create_project(&store, "../x", text);
+    let added = create_project(&store, "customer", text).unwrap();
+    let same_id = create_project(&store, "other", text);
+    let removed = trash_project(&store, &first).unwrap();
+
+    assert!(matches!(taken, Err(AppError::FolderExists(_))));
+    assert!(matches!(outside, Err(AppError::InvalidName(_))));
+    assert!(matches!(same_id, Err(AppError::DuplicateId(_))));
+    assert_eq!(added.projects.len(), 2);
+    assert_eq!(removed.projects.len(), 1);
+    assert_eq!(removed.projects[0].id, Id::new("p2"));
+    let gone = Path::new(&opened.path).join("projects/admin");
+    assert!(!gone.exists());
+
+    // 지운 프로젝트의 늦은 '다시 저장'은 폴더를 되살리지 않는다.
+    let trashed = SpecRef::Project {
+        project_id: first.clone(),
+    };
+    let contents = format!("{{\"formatVersion\":1,\"id\":\"{}\"}}", first.as_str());
+    let late = store.locked().unwrap().save(&trashed, &contents, None);
+    assert!(matches!(late, Err(AppError::FileMissing(_))));
+    assert!(!gone.exists());
+}
+
+#[test]
+fn resets_the_id_of_only_the_chosen_folder() {
+    let parent = TempDir::new().unwrap();
+    let (store, opened) = workspace(&parent);
+    let projects = Path::new(&opened.path).join("projects");
+    let copied = "{\n\t\"name\": \"id\",  \"id\": \"p1\",\n  \"formatVersion\": 1, \"z\": {\"id\": \"p1\"}\n}";
+    for folder in ["admin", "copy"] {
+        fs::create_dir_all(projects.join(folder)).unwrap();
+        fs::write(projects.join(folder).join("project.json"), copied).unwrap();
+    }
+
+    let reset = reset_project_id(&store, "copy").unwrap();
+
+    let read = |folder: &str| fs::read_to_string(projects.join(folder).join("project.json"));
+    assert_eq!(read("admin").unwrap(), copied);
+    let new_id = reset.projects[1].id.clone().unwrap();
+    assert_eq!(
+        read("copy").unwrap(),
+        copied.replacen("\"p1\"", &format!("\"{}\"", new_id.as_str()), 1)
+    );
+    assert!(
+        reset
+            .problems
+            .iter()
+            .all(|problem| problem.reason != ProblemReason::DuplicateProjectId)
+    );
+}
+
+#[test]
+fn remembers_recent_workspaces_and_finds_a_moved_one() {
+    let parent = TempDir::new().unwrap();
+    let data = TempDir::new().unwrap();
+    let app_state = AppStateStore::new(data.path());
+    let (store, first) = workspace(&parent);
+    app_state.record_opened(&first).unwrap();
+    app_state
+        .remember_project(&first.path, Id::new("p1").unwrap())
+        .unwrap();
+    let second = create_workspace(&store, parent.path(), "둘째", &FIRST).unwrap();
+    app_state.record_opened(&second).unwrap();
+
+    let moved = parent.path().join("moved");
+    fs::rename(&first.path, &moved).unwrap();
+    let state = app_state.load();
+    assert_eq!(state.recent_workspaces[0].path, second.path);
+    assert!(state.recent_workspaces[1].missing);
+    let wrong = app_state.relocate(&first.path, Path::new(&second.path));
+    assert!(matches!(wrong, Err(AppError::DifferentWorkspace)));
+
+    let state = app_state.relocate(&first.path, &moved).unwrap();
+    let found = &state.recent_workspaces[1];
+    assert!(!found.missing);
+    assert_eq!(found.last_project_id, Id::new("p1"));
+    let state = app_state.forget(&second.path).unwrap();
+    assert_eq!(state.recent_workspaces.len(), 1);
+    assert_eq!(state.last_workspace_path, None);
+    assert!(Path::new(&second.path).is_dir());
+}
+
+#[test]
+fn patches_do_not_overwrite_other_fields_and_broken_state_starts_over() {
+    let data = TempDir::new().unwrap();
+    fs::write(data.path().join("state.json"), "{broken").unwrap();
+    let app_state = AppStateStore::new(data.path());
+    assert!(app_state.load().recent_workspaces.is_empty());
+
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            app_state.update(AppStatePatch {
+                component_list: Some(ComponentList {
+                    scope: Scope::Project,
+                    ..ComponentList::default()
+                }),
+                onboarding: None,
+            })
+        });
+        scope.spawn(|| {
+            app_state.update(AppStatePatch {
+                component_list: None,
+                onboarding: Some(Onboarding {
+                    tour: Tour::Done,
+                    ..Onboarding::default()
+                }),
+            })
+        });
+    });
+
+    let state = AppStateStore::new(data.path()).load();
+    assert!(matches!(state.component_list.scope, Scope::Project));
+    assert!(matches!(state.onboarding.tour, Tour::Done));
+}

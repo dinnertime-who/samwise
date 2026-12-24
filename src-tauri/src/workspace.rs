@@ -1,0 +1,8 @@
+//! 워크스페이스 폴더를 열고 만들고, 프로젝트와 최근 목록을 다룬다.
+
+mod app_state;
+pub mod commands;
+mod open;
+mod projects;
+#[cfg(test)]
+mod tests;
