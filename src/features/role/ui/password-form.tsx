@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { shortAddress } from "../../../shared/lib/address-text.ts";
 import { Button, PasswordInput } from "../../../shared/ui";
 
@@ -19,7 +19,14 @@ export function PasswordForm({
 }) {
   const [typed, setTyped] = useState(false);
   const [busy, setBusy] = useState(false);
-  const input = useRef<HTMLInputElement | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const field = input.current;
+    return () => {
+      if (field) field.value = "";
+    };
+  }, []);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -40,12 +47,7 @@ export function PasswordForm({
       </p>
       <div className="flex gap-2">
         <PasswordInput
-          ref={(node) => {
-            input.current = node;
-            return () => {
-              if (node) node.value = "";
-            };
-          }}
+          ref={input}
           aria-label="비밀번호"
           onInput={(event) => setTyped(event.currentTarget.value !== "")}
           className="flex-1"

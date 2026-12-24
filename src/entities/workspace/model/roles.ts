@@ -11,7 +11,7 @@ import { rereadWorkspace, serially } from "./changes.ts";
 import { contentsOf } from "./contents.ts";
 import { editor } from "./editor.ts";
 import { epochNow } from "./epoch.ts";
-import { leaveDocument } from "./leave.ts";
+import { trySave } from "./leave.ts";
 import { applyChanges, applyLoaded } from "./session.ts";
 import { sessionNow, updateSession, workspaceStore } from "./store.ts";
 
@@ -105,7 +105,7 @@ export async function updateRole(
 /** 권한 파일을 휴지통으로 옮긴다. 지우지 못했으면 이유를, 지웠으면 null을 돌려준다. */
 export async function trashRole(projectId: Id, id: Id): Promise<string | null> {
   // 연 시나리오에서 고른 권한까지 디스크에 있어야 쓰는 곳을 알 수 있다. 문서는 닫지 않는다.
-  if (!(await leaveDocument("document"))) {
+  if (!(await trySave())) {
     return "저장하지 못한 내용이 있어 지우지 않았습니다";
   }
   const before = sessionNow();
