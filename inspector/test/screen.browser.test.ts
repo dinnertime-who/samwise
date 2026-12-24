@@ -90,6 +90,19 @@ describe("손으로 짠 페이지와 설계의 비교", () => {
     expect(properties).toEqual(["width", "truncated", "covered"]);
   });
 
+  it("늦게 그려지는 요소를 기다리고 문서의 맨 위에서 읽는다", async () => {
+    const late = PLAIN.replace(
+      "<button>로그인</button>",
+      `<script>setTimeout(() => {
+        document.querySelector("main").insertAdjacentHTML("beforeend", "<button>로그인</button>");
+        document.body.style.height = "2000px";
+        scrollTo(0, 300);
+      }, 500)</script>`,
+    );
+    const result = await inspect(late, { timeoutMs: 3000 });
+    expect(summary(result.failures)).toEqual([]);
+  });
+
   it("끝나지 않는 움직임은 안정되지 않음으로 알리고 비교를 계속한다", async () => {
     const moving = PLAIN.replace(
       "button {",

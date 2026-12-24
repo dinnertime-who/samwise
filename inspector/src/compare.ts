@@ -146,7 +146,9 @@ function compareText(differ: Difference, pair: Pair): void {
   }
   // 값도 안내 글자도 없으면 보이는 글자가 없어 모양을 비교할 것이 없다.
   if (content(design.text) === "" && content(actual.text) === "") return;
-  if (element.mark !== "dynamicText") {
+  // 값이 없는 입력창의 안내 글자는 변하는 글자가 아니다.
+  const hint = !actual.text.entered && actual.text.isValue === false;
+  if (element.mark !== "dynamicText" || hint) {
     differ("content", content(design.text), content(actual.text));
   }
   for (const property of TEXT_STYLE) {

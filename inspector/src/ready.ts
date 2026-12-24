@@ -1,4 +1,5 @@
 import type { Page } from "playwright-core";
+import type { DesignElement } from "../../src/shared/inspection/index.ts";
 import { type Matched, type MatchRequest, matchElements } from "./match.ts";
 
 export interface ReadyRequest extends MatchRequest {
@@ -15,7 +16,7 @@ export interface Ready {
 
 const INTERVAL = 100;
 
-/** 입력창의 초점을 풀고 마우스를 화면 밖으로 옮긴다. */
+/** 입력창의 초점을 풀고 마우스를 화면 밖으로 옮긴다. 설계처럼 문서의 맨 위에서 읽는다. */
 async function settleInput(page: Page): Promise<void> {
   await page.evaluate(() => {
     let active = document.activeElement;
@@ -23,6 +24,7 @@ async function settleInput(page: Page): Promise<void> {
       active = active.shadowRoot.activeElement;
     }
     if (active instanceof HTMLElement) active.blur();
+    scrollTo({ left: 0, top: 0, behavior: "instant" });
   });
   await page.mouse.move(-1, -1);
 }
@@ -57,9 +59,20 @@ async function positions(page: Page, matches: Matched[]): Promise<string> {
   return JSON.stringify([found, boxes]);
 }
 
-/** 찾을 방법이 없는 요소는 기다리지 않는다. */
-const awaited = (match: Matched) =>
-  match.status === "notFound" && match.reason !== "noMethod";
+/**
+ * 선택자가 없는 컨테이너는 찾을 방법이 없을 수 있어 기다리지 않는다. 변하는 목록은
+ * `data-samwise-id`와 함께 늦게 그려질 수 있으므로 기다린다.
+ */
+function awaited(elements: DesignElement[]): (match: Matched) => boolean {
+  const optional = new Set(
+    elements
+      .filter((el) => el.type === "Container" && el.mark !== "dynamicList")
+      .map((el) => el.path),
+  );
+  return (match) =>
+    match.status === "notFound" &&
+    !(match.reason === "noMethod" && optional.has(match.path));
+}
 
 /**
  * 값을 읽어도 될 때까지 기다리고, 그때 찾은 요소를 돌려준다. 제한 시간이 지나면 그 시점의
@@ -70,6 +83,7 @@ export async function waitForReady(
   { timeoutMs = 10_000, stableMs = 500, ...request }: ReadyRequest,
 ): Promise<Ready> {
   await settleInput(page);
+  const missing = awaited(request.elements);
   const start = performance.now();
   let last = "";
   let since = start;
@@ -84,7 +98,7 @@ export async function waitForReady(
     }
     const stable = loaded && time - since >= stableMs;
     const timedOut = time - start >= timeoutMs;
-    if (timedOut || (stable && !matches.some(awaited))) {
+    if (timedOut || (stable && !matches.some(missing))) {
       return { matches, unstable: !stable };
     }
     await page.waitForTimeout(INTERVAL);

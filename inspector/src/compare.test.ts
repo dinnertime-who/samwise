@@ -2,89 +2,18 @@ import { describe, expect, it } from "vitest";
 import type {
   DesignElement,
   Match,
-  Measured,
   MeasuredElements,
   MeasuredText,
-  Rgba,
 } from "../../src/shared/inspection/index.ts";
 import { compare } from "./compare.ts";
-
-const BLUE: Rgba = { r: 37, g: 99, b: 235, a: 1 };
-const none = { topLeft: [0, 0], topRight: [0, 0] } as const;
-
-function text(content: string, over: object = {}): MeasuredText {
-  return {
-    entered: false,
-    content,
-    isValue: null,
-    box: { x: 10, y: 10, width: 40, height: 16 },
-    truncated: false,
-    fonts: ["Arial"],
-    color: BLUE,
-    fontSize: 14,
-    fontWeight: 400,
-    letterSpacing: 0,
-    underline: false,
-    ...over,
-  } as MeasuredText;
-}
-
-function measured(box: number[], over: Partial<Measured> = {}): Measured {
-  const [x = 0, y = 0, width = 100, height = 20] = box;
-  const corner: [number, number] = [0, 0];
-  return {
-    box: { x, y, width, height },
-    text: null,
-    background: null,
-    borders: { top: null, right: null, bottom: null, left: null },
-    radius: {
-      ...none,
-      topLeft: corner,
-      topRight: corner,
-      bottomRight: corner,
-      bottomLeft: corner,
-    },
-    shadows: [],
-    opacity: 1,
-    filters: [],
-    transforms: [],
-    pseudoElement: false,
-    covered: false,
-    ...over,
-  };
-}
-
-const base = (path: string, children: string[] = []) => ({
-  path,
-  mark: null,
-  children,
-});
-
-const column = (
-  path: string,
-  children: string[],
-  over: Partial<DesignElement> = {},
-): DesignElement =>
-  ({
-    ...base(path, children),
-    type: "Container",
-    direction: "vertical",
-    ...over,
-  }) as DesignElement;
-
-const label = (
-  path: string,
-  over: Partial<DesignElement> = {},
-): DesignElement =>
-  ({ ...base(path), type: "Text", text: path, ...over }) as DesignElement;
-
-const found = (elements: DesignElement[]): Match[] =>
-  elements.map(({ path }, target) => ({
-    path,
-    status: "found",
-    by: "samwiseId",
-    target,
-  }));
+import {
+  BLUE,
+  column,
+  found,
+  label,
+  measured,
+  text,
+} from "./compare-fixtures.ts";
 
 function run(
   elements: DesignElement[],
@@ -159,6 +88,15 @@ describe("값 비교", () => {
       a: measured([0, 0, 100, 20], { text: other }),
     });
     expect(properties(result)).toEqual(["a.truncated"]);
+  });
+
+  it("변하는 입력창도 값이 없으면 안내 글자는 비교한다", () => {
+    const elements = [label("a", { mark: "dynamicText" })];
+    const hint = (content: string) => ({
+      a: measured([0, 0], { text: text(content, { isValue: false }) }),
+    });
+    const result = run(elements, hint("이름"), hint("Name"));
+    expect(properties(result)).toEqual(["a.content"]);
   });
 
   it("비밀번호에 값이 있으면 색과 크기만 보고 값이 있다는 것은 같아야 한다", () => {
