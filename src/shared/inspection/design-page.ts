@@ -20,6 +20,8 @@ export type DesignFill =
 
 export interface DesignRequest {
   pageId: Id;
+  /** 실제 페이지의 `document.documentElement.lang`. 기본 글꼴이 언어를 따른다 */
+  lang: string;
   fills: Record<ElementPath, DesignFill>;
 }
 

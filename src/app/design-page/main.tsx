@@ -62,7 +62,7 @@ function fillInputs(frame: SpecFrameHandle, fills: DesignRequest["fills"]) {
 const noLabel = () => "";
 let drawn = 0;
 
-function draw(expansion: Expansion): Promise<SpecFrameHandle> {
+function draw(expansion: Expansion, lang: string): Promise<SpecFrameHandle> {
   return new Promise((resolve) => {
     const ready = (handle: SpecFrameHandle | null) => {
       if (handle) resolve(handle);
@@ -77,6 +77,7 @@ function draw(expansion: Expansion): Promise<SpecFrameHandle> {
         minHeight={window.innerHeight}
         interactive={false}
         unresolvedLabel={noLabel}
+        lang={lang}
       />,
     );
   });
@@ -86,11 +87,11 @@ const nextFrame = () =>
   new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
 
 window.samwiseDesign = {
-  async show({ pageId, fills }) {
+  async show({ pageId, lang, fills }) {
     const { spec, failedFonts } = await loaded;
     const expansion = spec.pages[pageId];
     if (!expansion) throw new Error(`페이지 ${pageId}가 없습니다`);
-    const frame = await draw(withTexts(expansion, fills));
+    const frame = await draw(withTexts(expansion, fills), lang);
     // 그림자 영역 안의 내용은 틀이 손잡이를 준 다음 그려진다.
     await nextFrame();
     fillInputs(frame, fills);

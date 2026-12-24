@@ -32,6 +32,8 @@ export interface SpecFrameProps extends RenderOptions {
   /** "content"면 내용만큼이다 */
   width: number | "content";
   minHeight: number;
+  /** 설계를 그리는 언어. 없으면 이 문서의 언어다 */
+  lang?: string;
   /** 그림자 영역을 만든 다음에 채워진다 */
   ref?: Ref<SpecFrameHandle | null>;
 }
@@ -60,6 +62,7 @@ export function SpecFrame({
   minHeight,
   interactive,
   unresolvedLabel,
+  lang = document.documentElement.lang,
   ref,
 }: SpecFrameProps) {
   const host = useRef<HTMLDivElement>(null);
@@ -88,7 +91,9 @@ export function SpecFrame({
         createPortal(
           <>
             <style>{baseStyle}</style>
+            {/* 호스트의 `all: initial`은 언어도 되돌린다. 언어에 따라 기본 글꼴이 다르다. */}
             <div
+              lang={lang}
               className="sw-frame"
               style={{
                 width: width === "content" ? "max-content" : width,

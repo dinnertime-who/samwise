@@ -137,7 +137,12 @@ async function inDesignPage(drawn: Design, fonts: SnapshotFont[] = []) {
   const page = await openPage(browser);
   try {
     await page.goto(server.url);
-    const shown = await showDesign(page, { pageId: PAGE_ID, fills: {} });
+    const shown = await showDesign(page, {
+      pageId: PAGE_ID,
+      // 앱 문서의 언어
+      lang: "ko",
+      fills: {},
+    });
     expect(shown.failedFonts).toEqual([]);
     return await read(page, drawn);
   } finally {

@@ -88,10 +88,11 @@ export function designFills(
 }
 
 async function readDesign(
-  { design, pageId, elements }: ScreenRequest,
+  { actual, design, pageId, elements }: ScreenRequest,
   fills: DesignRequest["fills"],
 ): Promise<MeasuredElements> {
-  await showDesign(design, { pageId, fills });
+  const lang = await actual.evaluate(() => document.documentElement.lang);
+  await showDesign(design, { pageId, lang, fills });
   const targets: MeasureTarget[] = [];
   for (const element of comparedElements(elements)) {
     const handle = await designHandle(design, element.path);
