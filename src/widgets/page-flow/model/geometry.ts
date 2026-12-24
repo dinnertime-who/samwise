@@ -48,7 +48,8 @@ export function findSpot(
   const candidates = xs.flatMap((x) =>
     ys.map((y) => ({ x, y, far: Math.hypot(x - wanted.x, y - wanted.y) })),
   );
-  candidates.sort((a, b) => a.far - b.far || a.y - b.y || a.x - b.x);
+  // 거리가 같으면 아래쪽, 오른쪽을 먼저 쓴다.
+  candidates.sort((a, b) => a.far - b.far || b.y - a.y || b.x - a.x);
   // 모든 자리의 바깥쪽 후보가 있으므로 언제나 하나는 비어 있다.
   const found = candidates.find(
     ({ x, y }) =>

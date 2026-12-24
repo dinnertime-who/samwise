@@ -244,6 +244,8 @@ function Canvas({
         <ReactFlow<PageFlowRFNode>
           aria-label="페이지 캔버스"
           nodes={shown}
+          // 앱에는 밝은 화면만 있다. 두지 않으면 운영체제의 어두운 모드를 따른다.
+          forceColorMode="light"
           nodeTypes={nodeTypes}
           onNodesChange={(changes) =>
             setShown((current) => changes.applyTo(current))
