@@ -1,8 +1,11 @@
+mod app_data;
+mod cleanup;
 #[cfg(all(debug_assertions, target_os = "macos"))]
 mod dev_driver;
 mod error;
 mod inspector;
 mod quit;
+mod run_approval;
 mod spec_files;
 mod webview;
 mod workspace;

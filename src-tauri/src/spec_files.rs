@@ -21,7 +21,7 @@ pub use fonts::FontFile;
 #[cfg(test)]
 pub use fonts::tests::sample_font;
 pub use fonts::{FILE_SCHEME, FontList, font_content_type, list_fonts, read_font};
-pub use id::{FolderName, Id};
+pub use id::{FolderName, Id, ScenarioKey};
 pub use refs::{FileProblem, ProblemReason, ProjectEntry, SpecFile, SpecRef};
 pub use scan::{Scan, WORKSPACE_FILE, scan};
 #[cfg(any(debug_assertions, test))]

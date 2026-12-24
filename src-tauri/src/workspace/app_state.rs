@@ -1,13 +1,13 @@
 //! 앱 데이터 폴더의 `state.json`. 최근 워크스페이스와 화면의 선택을 이 기기에 기억한다.
 
 use std::fs;
-use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
 use super::open::OpenedWorkspace;
+use crate::app_data::write_atomically;
 use crate::error::{AppError, Result};
 use crate::spec_files::{Id, scan};
 
@@ -134,21 +134,9 @@ impl AppStateStore {
     }
 
     fn write(&self, state: &AppState) -> Result<()> {
-        let failed = |error: std::io::Error| AppError::write_failed(&self.path, error);
-        let folder = self
-            .path
-            .parent()
-            .ok_or_else(|| failed(std::io::Error::new(ErrorKind::NotFound, "폴더가 없습니다")))?;
-        fs::create_dir_all(folder).map_err(failed)?;
         let bytes = serde_json::to_vec_pretty(state)
             .map_err(|error| AppError::write_failed(&self.path, error))?;
-        let mut temporary = tempfile::NamedTempFile::new_in(folder).map_err(failed)?;
-        temporary.write_all(&bytes).map_err(failed)?;
-        temporary.as_file().sync_all().map_err(failed)?;
-        temporary
-            .persist(&self.path)
-            .map_err(|error| failed(error.error))?;
-        Ok(())
+        write_atomically(&self.path, &bytes)
     }
 
     pub fn update(&self, patch: AppStatePatch) -> Result<AppState> {

@@ -48,6 +48,14 @@ impl From<Id> for String {
     }
 }
 
+/// 시나리오 하나. 확인 기록과 결과는 폴더 경로가 아니라 이 id들로 찾는다.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScenarioKey {
+    pub workspace_id: Id,
+    pub project_id: Id,
+    pub scenario_id: Id,
+}
+
 /// 상위 폴더 바로 아래 한 칸만 가리키는 폴더 이름.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FolderName(String);
