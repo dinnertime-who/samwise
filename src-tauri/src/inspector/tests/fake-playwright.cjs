@@ -23,9 +23,15 @@ fs.mkdirSync(target, { recursive: true });
 if (mode === "hang") {
   setInterval(() => {}, 1000);
 } else if (mode === "fail") {
-  console.error("Error: Failed to download Chrome, caused by");
-  console.error("Error: Download failed: server closed connection.");
+  // 받는 프로세스의 원인 뒤에, 설치를 그만둔 이유가 표준 출력에 온다.
+  console.error("Error: connect ECONNREFUSED 127.0.0.1:1");
   console.error("    at somewhere");
+  console.log("Failed to install browsers");
+  console.log("Error: Download failure, code=1");
+  process.exitCode = 1;
+} else if (mode === "denied") {
+  console.log("Failed to install browsers");
+  console.log("Error: EACCES: permission denied, mkdir 'browsers'");
   process.exitCode = 1;
 } else {
   setTimeout(() => {

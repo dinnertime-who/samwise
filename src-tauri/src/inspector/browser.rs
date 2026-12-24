@@ -128,12 +128,16 @@ impl Browsers {
         let mut current: Option<DownloadProgress> = None;
         let mut reported = None;
         let mut name = String::new();
+        // 받는 프로세스의 원인은 표준 오류에, 설치를 그만둔 이유는 표준 출력에 적힌다.
         let mut errors = Vec::new();
+        let mut reports = Vec::new();
         loop {
             match received.recv_timeout(TICK) {
                 Ok(Output::Line(line)) => {
                     let line = String::from_utf8_lossy(&line);
-                    if let Some(title) = line.strip_prefix("Downloading ") {
+                    if line.starts_with("Error: ") {
+                        reports.push(line.trim().to_owned());
+                    } else if let Some(title) = line.strip_prefix("Downloading ") {
                         title
                             .split(" (")
                             .next()
@@ -174,7 +178,7 @@ impl Browsers {
         if status.is_some_and(|status| status.success()) && self.is_installed()? {
             Ok(Download::Done)
         } else {
-            Err(AppError::BrowserDownload(failure_reason(&errors)))
+            Err(AppError::BrowserDownload(failure_reason(&errors, &reports)))
         }
     }
 }
@@ -202,19 +206,17 @@ fn downloaded_bytes(folder: &Path) -> u64 {
         .sum()
 }
 
-/// playwright가 표준 오류에 적은 것에서 원인을 고른다. 마지막 `Error:` 줄이 가장 안쪽 원인이다.
-fn failure_reason(errors: &[String]) -> String {
-    errors
-        .iter()
-        .rev()
-        .find_map(|line| line.strip_prefix("Error: "))
-        .or_else(|| {
-            errors
-                .iter()
-                .rev()
-                .map(String::as_str)
-                .find(|line| !line.is_empty())
-        })
-        .unwrap_or("내려받기 프로그램이 이유 없이 끝났습니다")
-        .to_owned()
+/// 표준 오류의 마지막 `Error:` 줄이 가장 안쪽 원인이다. 거기 없으면 표준 출력의 것, 그것도
+/// 없으면 표준 오류의 마지막 줄을 쓴다.
+fn failure_reason(errors: &[String], reports: &[String]) -> String {
+    let cause = |lines: &[String]| {
+        lines
+            .iter()
+            .rev()
+            .find_map(|line| line.strip_prefix("Error: ").map(str::to_owned))
+    };
+    cause(errors)
+        .or_else(|| cause(reports))
+        .or_else(|| errors.iter().rev().find(|line| !line.is_empty()).cloned())
+        .unwrap_or_else(|| "내려받기 프로그램이 이유 없이 끝났습니다".to_owned())
 }

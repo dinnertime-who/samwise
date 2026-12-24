@@ -518,13 +518,18 @@ fn cancels_a_download_and_can_start_over() {
 
 #[test]
 fn reports_why_a_download_failed() {
-    let folder = TempDir::new().unwrap();
-    let browsers = fake_browsers(folder.path(), "fail");
-    let Err(AppError::BrowserDownload(reason)) = browsers.download(&mut |_| {}) else {
-        panic!("실패하지 않았습니다");
-    };
-    assert_eq!(reason, "Download failed: server closed connection.");
-    assert!(!browsers.is_installed().unwrap());
+    for (mode, expected) in [
+        ("fail", "connect ECONNREFUSED 127.0.0.1:1"),
+        ("denied", "EACCES: permission denied, mkdir 'browsers'"),
+    ] {
+        let folder = TempDir::new().unwrap();
+        let browsers = fake_browsers(folder.path(), mode);
+        let Err(AppError::BrowserDownload(reason)) = browsers.download(&mut |_| {}) else {
+            panic!("실패하지 않았습니다");
+        };
+        assert_eq!(reason, expected);
+        assert!(!browsers.is_installed().unwrap());
+    }
 }
 
 /// 함께 넣은 playwright-core의 버전 목록을 읽을 수 있어야 한다.
