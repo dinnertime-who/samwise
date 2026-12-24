@@ -44,6 +44,7 @@ export interface ElementOrigin {
 export type UnresolvedReason =
   | ResolveFailure
   | { reason: "cycle" }
+  | { reason: "tooLarge" }
   | { reason: "strayChildren"; childKeys: ElementKey[] };
 
 /** 그리지 못한 자리 */

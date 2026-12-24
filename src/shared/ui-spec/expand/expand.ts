@@ -28,6 +28,12 @@ import type {
 } from "./types.ts";
 import { applyValues } from "./values.ts";
 
+/**
+ * 펼친 요소가 이보다 많으면 더 들어가지 않는다. 서로를 여러 번 담는 파일은 요소가 기하급수로
+ * 늘어 열기만 해도 앱이 멈춘다.
+ */
+const MAX_ELEMENTS = 5000;
+
 /** 지금 펼치고 있는 문서 하나 */
 interface Frame {
   spec: Spec;
@@ -50,6 +56,7 @@ interface Context {
   widths: Map<ElementPath, Size>;
   names: Map<ElementPath, string>;
   written: { path: ElementPath; placement: ElementPath; values: Override }[];
+  count: number;
 }
 
 interface Place {
@@ -78,6 +85,7 @@ function walk(context: Context, frame: Frame, key: ElementKey): ElementPath {
   const element = own(frame.spec.elements, key);
   const path = pathOf(frame, key);
   if (!element) return path;
+  context.count += 1;
   const name = own(frame.elementNames, key);
   if (name !== undefined && !context.names.has(path)) {
     context.names.set(path, name);
@@ -205,6 +213,10 @@ function expandRef(
     drawPlaceholder(context, place, { reason: "cycle", componentId });
     return;
   }
+  if (context.count > MAX_ELEMENTS) {
+    drawPlaceholder(context, place, { reason: "tooLarge", componentId });
+    return;
+  }
   walk(context, enter(place, found.component), document.spec.root);
   insertChildren(context, place, { element, source: document.spec });
 }
@@ -252,6 +264,7 @@ export function expandSpec(
     widths: new Map(),
     names: new Map(),
     written: [],
+    count: 0,
   };
   const { componentId = null } = host;
   const stack = componentId ? [componentKey(host.owner, componentId)] : [];

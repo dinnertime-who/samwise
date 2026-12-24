@@ -3,9 +3,11 @@ import {
   catalog,
   createElement,
   expandSpec,
+  findComponentUsage,
   listAddableComponents,
   pageHost,
   parseDocument,
+  planMoveToWorkspace,
   serializeDocument,
 } from "./index.ts";
 import {
@@ -169,6 +171,30 @@ describe("컴포넌트 펼치기", () => {
     expect(unresolved).toEqual([
       { reason: "cycle", path: "x/b/a", componentId: "a" },
     ]);
+  });
+
+  test("서로를 여러 번 담아 기하급수로 느는 파일도 멈추지 않는다", () => {
+    const depth = 40;
+    const components = Array.from({ length: depth }, (_, level) =>
+      component(PROJECT, `c${level}`, {
+        root: container("a", "b"),
+        a: level + 1 < depth ? ref(`c${level + 1}`) : text(""),
+        b: level + 1 < depth ? ref(`c${level + 1}`) : text(""),
+      }),
+    );
+    const home = page("home", { root: container("x"), x: ref("c0") });
+    const contents = workspace(components, [home]);
+
+    const { unresolved } = expandSpec(contents, pageHost(home, PROJECT));
+
+    expect(unresolved.map((place) => place.reason)).toContain("tooLarge");
+    const last = { projectId: PROJECT, id: `c${depth - 1}` };
+    expect(findComponentUsage(contents, last)).toMatchObject({
+      projects: [{ projectId: PROJECT, pageIds: ["home"] }],
+    });
+    expect(
+      planMoveToWorkspace(contents, { projectId: PROJECT, id: "c0" }),
+    ).toMatchObject({ ok: true });
   });
 
   test("자기를 담게 되는 컴포넌트는 고를 수 없다", () => {
