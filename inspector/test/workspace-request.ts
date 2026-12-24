@@ -73,6 +73,7 @@ export function prepareRequest({
     scenarioId,
     files,
     unreadable: [],
+    projects: [{ folder: "demo", id: "demo" }],
     fonts: [],
     outputDir,
   }) as PrepareRequest;

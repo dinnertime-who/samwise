@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  type AnyDocument,
   parseDocument,
   serializeDocument,
 } from "../../src/shared/ui-spec/index.ts";
@@ -29,6 +30,59 @@ function refusalOf(options: Partial<RequestOptions>) {
   const plan = makePlan(prepareRequest({ scenarioId: "login", ...options }));
   return plan.ok ? null : plan.refusal;
 }
+
+/** `login` 페이지에 프로젝트 컴포넌트 `card`를 놓은 요청 */
+function withCard() {
+  let title: unknown;
+  const request = prepareRequest({
+    scenarioId: "login",
+    edit: (d) => {
+      const { spec } = d["pages/login"];
+      title = structuredClone(spec.elements.title);
+      spec.elements.card = {
+        type: "Component",
+        props: { componentId: "card", width: null, overrides: {} },
+        children: [],
+      };
+      spec.elements[spec.root].children.push("card");
+    },
+  });
+  request.files.push({
+    ref: { kind: "component", projectId: "demo", id: "card" },
+    text: serializeDocument({
+      formatVersion: 1,
+      id: "card",
+      name: "카드",
+      category: "",
+      spec: { root: "title", elements: { title } },
+      elementNames: {},
+    } as AnyDocument),
+  });
+  request.projects = [
+    { folder: "demo", id: "demo" },
+    { folder: "other-folder", id: "other" },
+  ];
+  return request;
+}
+
+describe("읽지 못한 파일", () => {
+  const broken = (folder: string) => ({
+    path: `projects/${folder}/components/card.json`,
+    reason: "invalidJson",
+  });
+
+  it("다른 프로젝트의 깨진 컴포넌트는 검수를 막지 않는다", () => {
+    const request = withCard();
+    request.unreadable = [broken("other-folder")];
+    expect(makePlan(request).ok).toBe(true);
+  });
+
+  it("어느 프로젝트인지 모르는 깨진 컴포넌트는 id가 같으면 막는다", () => {
+    const request = withCard();
+    request.unreadable = [broken("unknown-folder")];
+    expect(makePlan(request).ok).toBe(false);
+  });
+});
 
 describe("확인받는 값", () => {
   it("주소, 계정, 단계마다의 경로, 행동, 기대 결과, 대상을 찾는 값만 담는다", () => {

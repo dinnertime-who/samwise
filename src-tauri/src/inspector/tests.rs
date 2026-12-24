@@ -203,6 +203,7 @@ fn finishes_with_progress_in_order_and_keeps_the_result() {
         prepare["fonts"][0]["hash"],
         crate::spec_files::hash_of(font)
     );
+    assert_eq!(prepare["projects"], json!([{ "folder": "a", "id": "p1" }]));
     let decoded = result["fontTexts"][0].as_str().unwrap();
     assert_eq!(decoded.len(), font.len().div_ceil(3) * 4);
     fixture.assert_clean();

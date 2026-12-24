@@ -43,6 +43,8 @@ const prepare = z.object({
   scenarioId: id,
   files: z.array(z.object({ ref: specRef, text: z.string() })),
   unreadable: z.array(z.object({ path: z.string(), reason: z.string() })),
+  /** `projects/` 아래의 폴더와 그 id. 읽지 못한 파일의 소속을 안다 */
+  projects: z.array(z.object({ folder: z.string(), id: id.nullable() })),
   fonts: z.array(font),
   outputDir: z.string().min(1),
 });

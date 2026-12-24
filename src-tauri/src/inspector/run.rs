@@ -17,7 +17,9 @@ use tauri::Url;
 use super::process::{InspectorPaths, Output, Process};
 use super::results::{Results, Run, Target};
 use crate::error::{AppError, Result};
-use crate::spec_files::{FileProblem, FontFile, Id, ProblemReason, Snapshot, SpecRef, SpecStore};
+use crate::spec_files::{
+    FileProblem, FontFile, Id, ProblemReason, ProjectEntry, Snapshot, SpecRef, SpecStore,
+};
 
 /// 검수기를 기다리는 시간.
 #[derive(Debug, Clone, Copy)]
@@ -68,6 +70,7 @@ enum Request<'a> {
         scenario_id: &'a Id,
         files: Vec<FileText<'a>>,
         unreadable: Vec<Unreadable<'a>>,
+        projects: &'a [ProjectEntry],
         fonts: Vec<Font<'a>>,
         output_dir: &'a Path,
     },
@@ -316,6 +319,7 @@ fn prepare_request<'a>(
                 reason: *reason,
             })
             .collect(),
+        projects: &snapshot.projects,
         fonts: snapshot
             .fonts
             .iter()

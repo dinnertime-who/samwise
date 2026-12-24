@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use super::fonts::{FontFile, copy_fonts};
 use super::scan::scan;
 use super::store::Locked;
-use super::{FileProblem, Id, SpecFile};
+use super::{FileProblem, Id, ProjectEntry, SpecFile};
 use crate::error::Result;
 
 pub struct Snapshot {
@@ -13,6 +13,8 @@ pub struct Snapshot {
     /// `samwise.json`을 포함해 열 수 있는 파일 전부.
     pub files: Vec<SpecFile>,
     pub problems: Vec<FileProblem>,
+    /// `projects/` 아래의 폴더. `problems`의 경로가 어느 프로젝트의 것인지 안다.
+    pub projects: Vec<ProjectEntry>,
     /// 글꼴과, `font_folder`에 복사한 파일의 경로.
     pub fonts: Vec<(FontFile, PathBuf)>,
 }
@@ -28,6 +30,7 @@ impl Locked<'_> {
             workspace_id: scan.workspace_id,
             files,
             problems: scan.problems,
+            projects: scan.projects,
             fonts: copy_fonts(self.root(), font_folder)?,
         })
     }

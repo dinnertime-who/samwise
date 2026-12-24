@@ -13,13 +13,14 @@ import type { PrepareRequest } from "./protocol.ts";
 export function readContents({
   files,
   unreadable,
+  projects: folders,
 }: PrepareRequest): WorkspaceContents {
   const projects: ContentsSource["projects"] = [];
   const documents: (ContentsSource["documents"] extends Iterable<infer Item>
     ? Item
     : never)[] = [];
   const broken: UnreadableFile[] = unreadable.map(({ path }) =>
-    locateFile([], path),
+    locateFile(folders, path),
   );
   for (const { ref, text } of files) {
     if (ref.kind === "workspace") continue;
