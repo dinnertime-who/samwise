@@ -39,7 +39,7 @@ function NoProject({ session }: { session: Session }) {
 
 export function WorkspaceScreen({ session }: { session: Session }) {
   const [section, setSection] = useState<Section>("components");
-  /** 페이지 편집으로 열 페이지. 페이지 편집 화면이 이 값을 읽는다. */
+  /** 페이지 메인에서 열기를 고른 페이지. 페이지 편집 화면이 아직 없어 읽는 곳이 없다. */
   const [, setPageInEditor] = useState<Id | null>(null);
   /** 메뉴마다의 화면이 `AppShell`에 그대로 넘긴다. */
   const shell = {

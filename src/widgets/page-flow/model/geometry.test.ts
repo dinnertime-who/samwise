@@ -30,6 +30,11 @@ describe("findSpot", () => {
     expect(spot).toEqual({ x: 0, y: 900 + PAGE_GAP });
   });
 
+  test("위아래가 같은 거리면 아래에 놓는다", () => {
+    const spot = findSpot([at(0, 0)], size, { x: 720, y: 450 });
+    expect(spot).toEqual({ x: 0, y: 900 + PAGE_GAP });
+  });
+
   test("사이에 낀 틈이 좁으면 건너뛰고 겹치지 않는 자리를 찾는다", () => {
     const occupied = [at(0, 0), at(1800, 0), at(0, 1300), at(1800, 1300)];
     const spot = { ...findSpot(occupied, size, { x: 1600, y: 1100 }), ...size };
