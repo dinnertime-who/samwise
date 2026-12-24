@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { ColorField } from "./color-field";
 import { LiveTextField } from "./live-text-field";
 import { NumberField } from "./number-field";
 import { TextField } from "./text-field";
@@ -17,6 +18,9 @@ const fields = {
   ),
   TextField: (done: () => void) => (
     <TextField label="칸" value="" onCommit={done} />
+  ),
+  ColorField: (done: () => void) => (
+    <ColorField label="칸" value={null} onCommit={done} />
   ),
   NumberField: (done: () => void) => (
     <NumberField label="칸" value={1} onCommit={done} />
@@ -35,8 +39,8 @@ test.each(Object.entries(fields))(
       // biome-ignore lint/a11y/noStaticElementInteractions: 바깥이 키를 받는지 본다
       <div onKeyDown={outside}>{field(done)}</div>,
     );
-    const input = view.getByLabelText("칸");
-    fireEvent.change(input, { target: { value: "2" } });
+    const input = view.getByLabelText(/^칸( 색)?$/);
+    fireEvent.change(input, { target: { value: "222222" } });
 
     const enter = fireEvent.keyDown(input, { key: "Enter", ...COMMIT });
     const esc = fireEvent.keyDown(input, { key: "Escape", ...COMMIT });
