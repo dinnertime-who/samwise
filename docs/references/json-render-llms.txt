@@ -1,0 +1,40 @@
+# json-render
+
+The Generative UI framework. Generate dashboards, widgets, and apps from prompts — safely constrained to components you define.
+
+> 이 프로젝트에 필요한 항목만 추린 색인이다. 원본(https://json-render.dev/llms.txt)으로 덮어쓰지 않는다.
+
+## Documentation
+
+- [Introduction](https://json-render.dev/docs.md)
+- [Installation](https://json-render.dev/docs/installation.md)
+- [Quick Start](https://json-render.dev/docs/quick-start.md)
+- [Skills](https://json-render.dev/docs/skills.md)
+- [Changelog](https://json-render.dev/docs/changelog.md)
+- [Specs](https://json-render.dev/docs/specs.md)
+- [Schemas](https://json-render.dev/docs/schemas.md)
+- [Catalog](https://json-render.dev/docs/catalog.md)
+- [Data Binding](https://json-render.dev/docs/data-binding.md)
+- [Computed Values](https://json-render.dev/docs/computed-values.md)
+- [Visibility](https://json-render.dev/docs/visibility.md)
+- [Watchers](https://json-render.dev/docs/watchers.md)
+- [Validation](https://json-render.dev/docs/validation.md)
+- [Directives](https://json-render.dev/docs/directives.md)
+- [Renderers](https://json-render.dev/docs/renderers.md)
+- [Registry](https://json-render.dev/docs/registry.md)
+- [Streaming](https://json-render.dev/docs/streaming.md)
+- [Generation Modes](https://json-render.dev/docs/generation-modes.md)
+- [Custom Schema & Renderer](https://json-render.dev/docs/custom-schema.md)
+- [Code Export](https://json-render.dev/docs/code-export.md)
+- [Devtools](https://json-render.dev/docs/devtools.md)
+- [AI SDK Integration](https://json-render.dev/docs/ai-sdk.md)
+- [OpenAPI Integration](https://json-render.dev/docs/openapi.md)
+- [@json-render/core](https://json-render.dev/docs/api/core.md)
+- [@json-render/react](https://json-render.dev/docs/api/react.md)
+- [@json-render/directives](https://json-render.dev/docs/api/directives.md)
+- [@json-render/codegen](https://json-render.dev/docs/api/codegen.md)
+- [@json-render/devtools](https://json-render.dev/docs/api/devtools.md)
+- [@json-render/devtools-react](https://json-render.dev/docs/api/devtools-react.md)
+- [@json-render/mcp](https://json-render.dev/docs/api/mcp.md)
+- [@json-render/zustand](https://json-render.dev/docs/api/zustand.md)
+- [@json-render/yaml](https://json-render.dev/docs/api/yaml.md)
