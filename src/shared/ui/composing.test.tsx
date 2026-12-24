@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { CategoryField } from "./category-field";
 import { ColorField } from "./color-field";
 import { LiveTextField } from "./live-text-field";
 import { NumberField } from "./number-field";
+import { SearchInput } from "./search-input";
 import { TextField } from "./text-field";
 import { TextInput } from "./text-input";
 
@@ -18,6 +20,12 @@ const fields = {
   ),
   TextField: (done: () => void) => (
     <TextField label="칸" value="" onCommit={done} />
+  ),
+  SearchInput: (done: () => void) => (
+    <SearchInput label="칸" query="" onChange={() => {}} onClose={done} />
+  ),
+  CategoryField: (done: () => void) => (
+    <CategoryField value="" categories={[]} onCommit={done} />
   ),
   ColorField: (done: () => void) => (
     <ColorField label="칸" value={null} onCommit={done} />
@@ -39,7 +47,10 @@ test.each(Object.entries(fields))(
       // biome-ignore lint/a11y/noStaticElementInteractions: 바깥이 키를 받는지 본다
       <div onKeyDown={outside}>{field(done)}</div>,
     );
-    const input = view.getByLabelText(/^칸( 색)?$/);
+    // 분류 칸은 '새 분류…'를 고르면 입력칸이 된다.
+    const select = view.queryByLabelText("분류");
+    if (select) fireEvent.change(select, { target: { value: "\n" } });
+    const input = view.getByLabelText(/^(칸( 색)?|새 분류 이름)$/);
     fireEvent.change(input, { target: { value: "222222" } });
 
     const enter = fireEvent.keyDown(input, { key: "Enter", ...COMMIT });
