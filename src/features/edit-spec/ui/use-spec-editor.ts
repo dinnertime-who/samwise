@@ -89,8 +89,10 @@ export interface SpecEditor extends SpecContext {
   at(path: ElementPath | null): SpecEditor;
   blocked: Blocked | null;
   dismissBlocked(): void;
-  /** 캔버스가 그린 크기를 알려준다. */
-  sizes: { current: (path: ElementPath) => DOMRect | null };
+  /** 캔버스가 그린 크기를 설계의 px로 알려준다. */
+  sizes: {
+    current: (path: ElementPath) => { width: number; height: number } | null;
+  };
 }
 
 interface Selection {
@@ -98,9 +100,16 @@ interface Selection {
   path: ElementPath | null;
 }
 
-/** 요소 하나뿐인 문서는 열자마자 그 요소를 선택한 것으로 본다. */
-function initialPath({ spec }: Editable): ElementPath | null {
-  return Object.keys(spec.elements).length === 1 ? spec.root : null;
+/**
+ * 요소 하나뿐인 컴포넌트는 열자마자 그 요소를 선택한 것으로 본다. 페이지는 아무것도
+ * 선택하지 않은 때에 페이지의 정보를 보여준다.
+ */
+function initialPath(
+  { componentId }: ExpandHost,
+  { spec }: Editable,
+): ElementPath | null {
+  const single = Object.keys(spec.elements).length === 1;
+  return componentId && single ? spec.root : null;
 }
 
 interface Tools {
@@ -220,7 +229,7 @@ function bind(
 export function useSpecEditor(source: SpecSource | null): SpecEditor | null {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [blocked, setBlocked] = useState<Blocked | null>(null);
-  const sizes = useRef<(path: ElementPath) => DOMRect | null>(() => null);
+  const sizes = useRef<SpecEditor["sizes"]["current"]>(() => null);
   const { document, host, library } = source ?? {};
   const documentId = document?.id;
 
@@ -238,8 +247,8 @@ export function useSpecEditor(source: SpecSource | null): SpecEditor | null {
   // 다른 문서를 열면 선택을 잊는다. 되돌아와도 처음부터다.
   if (selection && selection.documentId !== documentId) setSelection(null);
 
-  if (!(source && expansion && document)) return null;
-  const wanted = selection ? selection.path : initialPath(document);
+  if (!(source && host && expansion && document)) return null;
+  const wanted = selection ? selection.path : initialPath(host, document);
   // 바꾼 직후에 고른 경로는 다음에 펼친 것에 있다. 없으면 선택하지 않은 것이다.
   const selected = wanted && hasPath(expansion, wanted) ? wanted : null;
 

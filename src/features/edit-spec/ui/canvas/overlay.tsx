@@ -16,7 +16,8 @@ export type Side = "left" | "right";
 
 const shown = (value: number) => Math.round(value * 10) / 10;
 
-function Line({ axis, x, y, length }: MeasureLine) {
+/** 선의 자리는 화면의 px, 숫자는 설계의 px다. */
+function Line({ axis, x, y, length, value }: MeasureLine & { value: number }) {
   const vertical = axis === "y";
   const along = vertical
     ? { left: x, top: y, width: 1, height: length }
@@ -37,7 +38,7 @@ function Line({ axis, x, y, length }: MeasureLine) {
         className="absolute rounded-inner bg-panel px-0.5 font-semibold text-design text-mini"
         style={label}
       >
-        {shown(length)}
+        {shown(value)}
       </span>
     </>
   );
@@ -66,18 +67,36 @@ function Handle({
   );
 }
 
+const divide = (rect: Rect | undefined, by: number): Rect | undefined =>
+  rect && {
+    left: rect.left / by,
+    top: rect.top / by,
+    width: rect.width / by,
+    height: rect.height / by,
+  };
+
 /** 선택한 요소의 테두리, 바깥까지의 간격, 크기, 너비 손잡이 */
 export function Overlay({
   layout,
+  scale,
   onGrab,
 }: {
   layout: Layout;
+  /** 화면에 보이는 비율. `layout`은 화면의 px다. */
+  scale: number;
   /** 주면 좌우 손잡이를 둔다. */
   onGrab?: (side: Side, event: PointerEvent) => void;
 }) {
   const { rect, frame, parent, previous, next, direction } = layout;
-  const lines = parent
-    ? measureLines(rect, { parent, previous, next, direction })
+  const design = divide(rect, scale) as Rect;
+  const outer = divide(parent, scale);
+  const lines = outer
+    ? measureLines(design, {
+        parent: outer,
+        previous: divide(previous, scale),
+        next: divide(next, scale),
+        direction,
+      })
     : [];
   const bottom = Math.max(frame.top + frame.height, rect.top + rect.height);
   return (
@@ -93,14 +112,21 @@ export function Overlay({
         }}
       />
       {lines.map((line) => (
-        <Line key={`${line.axis}:${line.x}:${line.y}`} {...line} />
+        <Line
+          key={`${line.axis}:${line.x}:${line.y}`}
+          axis={line.axis}
+          x={line.x * scale}
+          y={line.y * scale}
+          length={line.length * scale}
+          value={line.length}
+        />
       ))}
       <span
         data-size
         className="absolute -translate-x-1/2 whitespace-nowrap rounded-tag bg-design px-2 py-0.5 text-label text-panel"
         style={{ left: rect.left + rect.width / 2, top: bottom + BADGE_GAP }}
       >
-        {shown(rect.width)} × {shown(rect.height)}
+        {shown(design.width)} × {shown(design.height)}
       </span>
       {onGrab && (
         <>

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   SpecFrame,
   type SpecFrameHandle,
@@ -50,27 +56,75 @@ function useWidth(area: HTMLElement | null): number {
   return width;
 }
 
+/** 배율을 주기 전의 크기 */
+function useNaturalSize(element: HTMLElement | null) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    if (!element) return;
+    const measure = () => {
+      const { offsetWidth: width, offsetHeight: height } = element;
+      setSize((last) =>
+        last.width === width && last.height === height
+          ? last
+          : { width, height },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+  return size;
+}
+
+/**
+ * 그리는 틀의 호스트에는 스타일을 줄 수 없어 감싼 요소에 배율을 준다. 배율은 자리를 바꾸지
+ * 않으므로 바깥 상자에 줄인 크기를 준다.
+ */
+function scaled(
+  scale: number,
+  size: { width: number; height: number },
+): { box?: CSSProperties; content?: CSSProperties } {
+  if (scale === 1) return {};
+  return {
+    box: { width: size.width * scale, height: size.height * scale },
+    content: { transform: `scale(${scale})`, transformOrigin: "top left" },
+  };
+}
+
 /** 고치는 문서의 실제 모습과 그 위의 선택 표시 */
 export function SpecCanvas({
   editor,
   width,
   minHeight,
+  scale = 1,
+  paper = false,
 }: {
   editor: SpecEditor;
   /** "area"면 작업 영역에서 좌우 여백을 뺀 폭, "content"면 내용만큼 */
   width: number | "content" | "area";
   minHeight: number;
+  /** 화면에 보이는 비율. 선택 표시와 손잡이는 비율과 상관없이 같은 크기다. */
+  scale?: number;
+  /** 그린 것이 화면 하나라 흰 바탕을 둔다. */
+  paper?: boolean;
 }) {
   const [area, setArea] = useState<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [handle, setHandle] = useState<SpecFrameHandle | null>(null);
   const areaWidth = useWidth(area);
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  const style = scaled(scale, useNaturalSize(content));
   const layout = useLayout(editor, handle, stage);
   const pointer = useCanvasPointer(editor, handle, stage);
-  const resize = useResize(editor, area);
+  const resize = useResize(editor, area, scale);
   useKeys(editor, area);
-  editor.sizes.current = (path) =>
-    handle?.find(path)?.getBoundingClientRect() ?? null;
+  editor.sizes.current = (path) => {
+    const rect = handle?.find(path)?.getBoundingClientRect();
+    return rect
+      ? { width: rect.width / scale, height: rect.height / scale }
+      : null;
+  };
 
   const selected = editor.selected
     ? editor.expansion.spec.elements[editor.selected]
@@ -88,20 +142,30 @@ export function SpecCanvas({
       onPointerDown={pointer.onPointerDown}
       onDoubleClick={pointer.onDoubleClick}
     >
-      <div ref={setStage} className="relative m-auto">
-        <SpecFrame
-          ref={setHandle}
-          expansion={editor.expansion}
-          width={width === "area" ? Math.max(0, areaWidth - MARGIN * 2) : width}
-          minHeight={minHeight}
-          interactive={false}
-          showEmpty
-          unresolvedLabel={unresolvedText}
-        />
+      <div ref={setStage} className="relative m-auto" style={style.box}>
+        <div
+          ref={setContent}
+          data-scaled
+          className={`w-max ${paper ? "bg-panel" : ""}`}
+          style={style.content}
+        >
+          <SpecFrame
+            ref={setHandle}
+            expansion={editor.expansion}
+            width={
+              width === "area" ? Math.max(0, areaWidth - MARGIN * 2) : width
+            }
+            minHeight={minHeight}
+            interactive={false}
+            showEmpty
+            unresolvedLabel={unresolvedText}
+          />
+        </div>
         <div className="pointer-events-none absolute inset-0">
           {layout && (
             <Overlay
               layout={layout}
+              scale={scale}
               onGrab={
                 resizable
                   ? (side, event) => resize(layout, side, event)

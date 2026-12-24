@@ -32,7 +32,11 @@ function growth(
 }
 
 /** 손잡이를 끌어 너비를 바꾼다. 한 번 끄는 동안의 변경은 되돌리기 한 단계다. */
-export function useResize(editor: SpecEditor, area: HTMLElement | null) {
+export function useResize(
+  editor: SpecEditor,
+  area: HTMLElement | null,
+  scale: number,
+) {
   const latest = useRef(editor);
   latest.current = editor;
 
@@ -42,13 +46,13 @@ export function useResize(editor: SpecEditor, area: HTMLElement | null) {
     const { path } = layout;
     const outward = side === "left" ? -1 : 1;
     const key = `resize:${createId()}`;
-    let width = Math.round(layout.rect.width);
+    let width = Math.round(layout.rect.width / scale);
     // 끄는 도중에 캔버스가 가운데에서 왼쪽 붙이기로 바뀔 수 있어 움직인 만큼씩 더한다.
     let exact = width;
     let x = down.clientX;
     followPointer(down, {
       move: (event) => {
-        const moved = (event.clientX - x) * outward;
+        const moved = ((event.clientX - x) * outward) / scale;
         x = event.clientX;
         exact += moved * growth(latest.current, path, area);
         const next = Math.max(0, Math.round(exact));
