@@ -201,7 +201,8 @@ function valueGroups(changes: ApprovalChanges): ChangeGroup[] {
     groups.push({
       key: subject,
       title: subject,
-      lines: [{ kind: "바뀜", subject, text: `${before} → ${after}` }],
+      // 묶음의 제목이 무엇인지 말하므로 줄에는 적지 않는다.
+      lines: [{ kind: "바뀜", subject: "", text: `${before} → ${after}` }],
     });
   if (changes.url) add("검수 주소", changes.url.before, changes.url.after);
   if (changes.accountName) {

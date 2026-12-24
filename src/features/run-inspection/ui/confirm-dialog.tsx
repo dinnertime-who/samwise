@@ -69,7 +69,10 @@ function Changes({
                   className="whitespace-pre-wrap break-all"
                 >
                   <span className="font-semibold">{line.kind}</span>{" "}
-                  <span className="text-sub">{line.subject}</span> {line.text}
+                  {line.subject && (
+                    <span className="text-sub">{line.subject} </span>
+                  )}
+                  {line.text}
                   {line.detail && (
                     <span className="block text-label text-sub">
                       {line.detail}

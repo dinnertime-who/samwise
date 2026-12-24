@@ -78,7 +78,7 @@ export function confirm(attempt: Id): void {
 
 /** 창이 사라진 뒤에도 초점이 `body`에 남지 않게 한다. */
 function restoreFocus(): void {
-  requestAnimationFrame(() => {
+  setTimeout(() => {
     if (document.activeElement === document.body && opener?.isConnected) {
       opener.focus();
     }
