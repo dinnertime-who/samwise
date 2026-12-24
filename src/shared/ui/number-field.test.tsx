@@ -6,23 +6,24 @@ import { NumberField } from "./number-field";
 
 afterEach(cleanup);
 
+function Harness({ onCommit }: { onCommit: (value: number) => void }) {
+  const [value, setValue] = useState(44);
+  return (
+    <NumberField
+      label="높이"
+      value={value}
+      min={0}
+      onCommit={(next) => {
+        onCommit(next);
+        setValue(next);
+      }}
+    />
+  );
+}
+
 function setup() {
   const onCommit = vi.fn();
-  function Harness() {
-    const [value, setValue] = useState(44);
-    return (
-      <NumberField
-        label="높이"
-        value={value}
-        min={0}
-        onCommit={(next) => {
-          onCommit(next);
-          setValue(next);
-        }}
-      />
-    );
-  }
-  render(<Harness />);
+  render(<Harness onCommit={onCommit} />);
   const input = screen.getByRole<HTMLInputElement>("textbox", { name: "높이" });
   const type = (text: string) =>
     fireEvent.change(input, { target: { value: text } });
