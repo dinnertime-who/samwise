@@ -1,0 +1,231 @@
+{
+  "formatVersion": 1,
+  "id": "login",
+  "name": "로그인",
+  "category": "",
+  "path": "/login",
+  "spec": {
+    "root": "root",
+    "elements": {
+      "email": {
+        "type": "Input",
+        "props": {
+          "width": {
+            "mode": "fixed",
+            "value": 320
+          },
+          "height": {
+            "mode": "hug"
+          },
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          },
+          "background": "#ffffff",
+          "border": {
+            "width": 1,
+            "color": "#d4d4d8",
+            "style": "solid"
+          },
+          "radius": 6,
+          "shadow": null,
+          "fontFamily": "sans-serif",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "color": "#111111",
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "underline": false,
+          "textAlign": "left",
+          "overflow": "wrap",
+          "label": "이메일",
+          "placeholder": "name@example.com",
+          "placeholderColor": "#a1a1aa",
+          "inputType": "text"
+        },
+        "children": []
+      },
+      "password": {
+        "type": "Input",
+        "props": {
+          "width": {
+            "mode": "fixed",
+            "value": 320
+          },
+          "height": {
+            "mode": "hug"
+          },
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          },
+          "background": "#ffffff",
+          "border": {
+            "width": 1,
+            "color": "#d4d4d8",
+            "style": "solid"
+          },
+          "radius": 6,
+          "shadow": null,
+          "fontFamily": "sans-serif",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "color": "#111111",
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "underline": false,
+          "textAlign": "left",
+          "overflow": "wrap",
+          "label": "비밀번호",
+          "placeholder": "",
+          "placeholderColor": "#a1a1aa",
+          "inputType": "password"
+        },
+        "children": []
+      },
+      "root": {
+        "type": "Container",
+        "props": {
+          "width": {
+            "mode": "fill"
+          },
+          "height": {
+            "mode": "fill"
+          },
+          "padding": {
+            "top": 24,
+            "right": 24,
+            "bottom": 24,
+            "left": 24
+          },
+          "background": null,
+          "border": null,
+          "radius": 0,
+          "shadow": null,
+          "direction": "vertical",
+          "gap": 12,
+          "align": "start",
+          "justify": "start"
+        },
+        "children": [
+          "title",
+          "email",
+          "password",
+          "submit",
+          "toggle"
+        ]
+      },
+      "submit": {
+        "type": "Button",
+        "props": {
+          "width": {
+            "mode": "fixed",
+            "value": 320
+          },
+          "height": {
+            "mode": "hug"
+          },
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 16
+          },
+          "background": "#2563eb",
+          "border": null,
+          "radius": 6,
+          "shadow": null,
+          "fontFamily": "sans-serif",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "color": "#ffffff",
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "underline": false,
+          "textAlign": "center",
+          "overflow": "wrap",
+          "text": "로그인"
+        },
+        "children": []
+      },
+      "title": {
+        "type": "Text",
+        "props": {
+          "width": {
+            "mode": "hug"
+          },
+          "height": {
+            "mode": "hug"
+          },
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "background": null,
+          "border": null,
+          "radius": 0,
+          "shadow": null,
+          "fontFamily": "sans-serif",
+          "fontSize": 24,
+          "fontWeight": 700,
+          "color": "#111111",
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "underline": false,
+          "textAlign": "left",
+          "overflow": "wrap",
+          "text": "로그인"
+        },
+        "children": []
+      },
+      "toggle": {
+        "type": "Button",
+        "props": {
+          "width": {
+            "mode": "fixed",
+            "value": 320
+          },
+          "height": {
+            "mode": "hug"
+          },
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 16
+          },
+          "background": "#2563eb",
+          "border": null,
+          "radius": 6,
+          "shadow": null,
+          "fontFamily": "sans-serif",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "color": "#ffffff",
+          "lineHeight": 1.5,
+          "letterSpacing": 0,
+          "underline": false,
+          "textAlign": "center",
+          "overflow": "wrap",
+          "text": "비밀번호 보기"
+        },
+        "children": []
+      }
+    }
+  },
+  "elementNames": {
+    "password": "비밀번호 칸",
+    "submit": "로그인 버튼"
+  },
+  "elementSettings": {},
+  "position": {
+    "x": 0,
+    "y": 0
+  }
+}

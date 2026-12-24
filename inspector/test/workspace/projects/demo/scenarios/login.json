@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "id": "login",
+  "name": "로그인",
+  "startStepId": "s1",
+  "roleId": "admin",
+  "startLoggedIn": false,
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "pageId": "login",
+      "expectations": [],
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "s2",
+      "pageId": "dashboard",
+      "expectations": [
+        {
+          "type": "visible",
+          "target": "title"
+        }
+      ],
+      "position": {
+        "x": 400,
+        "y": 0
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "s1",
+      "to": "s2",
+      "actions": [
+        {
+          "type": "fill",
+          "target": "email",
+          "value": {
+            "type": "accountName"
+          }
+        },
+        {
+          "type": "fill",
+          "target": "password",
+          "value": {
+            "type": "accountPassword"
+          }
+        },
+        {
+          "type": "click",
+          "target": "submit"
+        }
+      ]
+    }
+  ]
+}
