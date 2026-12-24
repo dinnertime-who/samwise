@@ -1,11 +1,14 @@
 import { useState } from "react";
 import {
+  DeletionNote,
   errorLine,
   type ProjectItem,
   removeProject,
   renameProject,
   setProjectInspectionUrl,
+  useDeletionPreview,
   useWorkspace,
+  waitingReason,
   workspaceContents,
 } from "../../../entities/workspace";
 import {
@@ -33,16 +36,22 @@ function addressNote(using: number, own: number): string {
 export function ProjectSettingsDialog({
   project,
   last,
+  blocked,
   onClose,
 }: {
   project: Project;
   /** 남은 프로젝트가 이것뿐이다. */
   last: boolean;
+  /** 있으면 지금은 지울 수 없는 이유다. */
+  blocked?: string;
   onClose: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const contents = useWorkspace(workspaceContents);
+  const preview = useDeletionPreview(
+    confirming && !blocked ? { kind: "project", projectId: project.id } : null,
+  );
   const saved = contents?.projects.find((item) => item.id === project.id);
   const scenarios = saved?.scenarios ?? [];
   const own = scenarios.filter((scenario) => scenario.inspectionUrl).length;
@@ -134,21 +143,39 @@ export function ProjectSettingsDialog({
       </Dialog>
       <Dialog
         open={confirming}
-        title={`'${project.name}' 프로젝트를 지울까요?`}
+        title={
+          blocked
+            ? `'${project.name}' 프로젝트를 지울 수 없습니다`
+            : `'${project.name}' 프로젝트를 지울까요?`
+        }
+        cancelLabel={blocked ? "닫기" : "취소"}
         onClose={() => setConfirming(false)}
         actions={
-          <Button size="lg" onClick={remove}>
-            프로젝트 지우기
-          </Button>
+          !blocked && (
+            <Button
+              size="lg"
+              disabledReason={waitingReason(preview)}
+              onClick={remove}
+            >
+              프로젝트 지우기
+            </Button>
+          )
         }
       >
-        <p>
-          페이지 {project.pageCount}개와 시나리오 {project.scenarioCount}개가
-          함께 지워집니다.
-        </p>
-        <p className="mt-1 text-sub">
-          projects/{project.folder} 폴더를 휴지통으로 옮깁니다.
-        </p>
+        {blocked ? (
+          <p>{blocked}</p>
+        ) : (
+          <>
+            <p>
+              페이지 {project.pageCount}개와 시나리오 {project.scenarioCount}
+              개가 함께 지워집니다.
+            </p>
+            <p className="mt-1 text-sub">
+              projects/{project.folder} 폴더를 휴지통으로 옮깁니다.
+            </p>
+            <DeletionNote preview={preview} />
+          </>
+        )}
       </Dialog>
     </>
   );

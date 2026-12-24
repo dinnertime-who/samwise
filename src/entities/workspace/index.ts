@@ -6,6 +6,7 @@ import {
   workspaceStore,
 } from "./model/store.ts";
 
+export { deletionLines } from "./lib/deletion-text.ts";
 export {
   describeError,
   type ErrorText,
@@ -13,6 +14,11 @@ export {
   problemText,
   REASON_TEXT,
 } from "./lib/error-text.ts";
+export {
+  originOf,
+  type PasswordText,
+  passwordText,
+} from "./lib/password-text.ts";
 export { recentName } from "./lib/recent-name.ts";
 export { type RefKey, refKey } from "./lib/ref-key.ts";
 export { rereadWorkspace, watchChanges } from "./model/changes.ts";
@@ -66,6 +72,7 @@ export {
   refreshRecent,
   reportOpenFailure,
 } from "./model/open.ts";
+export { knownPassword, notePasswordStatus } from "./model/password.ts";
 export {
   addProject,
   giveNewProjectId,
@@ -75,6 +82,12 @@ export {
   selectProject,
   setProjectInspectionUrl,
 } from "./model/projects.ts";
+export {
+  createRoleFile,
+  type RoleChange,
+  trashRole,
+  updateRole,
+} from "./model/roles.ts";
 export type {
   DocumentFileKind,
   Problem,
@@ -93,6 +106,11 @@ export type {
 } from "./model/store.ts";
 
 export { DeleteDocumentDialog } from "./ui/delete-dialog.tsx";
+export {
+  DeletionNote,
+  useDeletionPreview,
+  waitingReason,
+} from "./ui/deletion-note.tsx";
 export { ProjectFields, useProjectFields } from "./ui/project-fields.tsx";
 
 /** 읽기만 한다. 바꾸는 일은 이 조각이 내놓은 함수로 한다. */

@@ -2,6 +2,7 @@ import { createStore } from "zustand/vanilla";
 import type {
   AppError,
   FontProblem,
+  PasswordStatus,
   RecentWorkspace,
 } from "../../../shared/api/index.ts";
 import type { ParseIssue } from "../../../shared/ui-spec/index.ts";
@@ -70,6 +71,8 @@ export interface WorkspaceStore {
   /** 작업 영역 위에 알릴 것 */
   alert: string | null;
   fonts: FontState;
+  /** 권한 창에서 알게 된 비밀번호 상태. 비밀번호는 담지 않는다. */
+  passwords: Record<string, PasswordStatus>;
 }
 
 export const workspaceStore = createStore<WorkspaceStore>()(() => ({
@@ -82,6 +85,7 @@ export const workspaceStore = createStore<WorkspaceStore>()(() => ({
   alert: null,
   dismissedNotice: null,
   fonts: NO_FONTS,
+  passwords: {},
 }));
 
 export function sessionNow(): Session | null {

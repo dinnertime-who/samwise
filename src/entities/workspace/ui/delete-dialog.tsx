@@ -10,6 +10,11 @@ import { errorLine } from "../lib/error-text.ts";
 import { brokenFiles } from "../model/contents.ts";
 import type { Session } from "../model/session.ts";
 import { workspaceStore } from "../model/store.ts";
+import {
+  DeletionNote,
+  useDeletionPreview,
+  waitingReason,
+} from "./deletion-note.tsx";
 
 /** '관리자 웹의 페이지 '로그인''처럼 쓰는 곳 하나 */
 function userText(
@@ -41,7 +46,7 @@ function userText(
   return `${where}의 ${kind} '${found?.name ?? user.id}'`;
 }
 
-/** 지우기 확인. 지울 수 없으면 쓰는 곳이나 읽지 못한 파일을 보여준다. */
+/** 지우기 확인. 지울 수 없으면 막는 이유나 쓰는 곳, 읽지 못한 파일을 보여준다. */
 export function DeleteDocumentDialog({
   target,
   name,
@@ -49,6 +54,7 @@ export function DeleteDocumentDialog({
   session,
   contents,
   onDelete,
+  blocked,
   onClose,
 }: {
   target: DocumentRef;
@@ -58,11 +64,32 @@ export function DeleteDocumentDialog({
   session: Session;
   contents: WorkspaceContents;
   onDelete: () => void;
+  /** 있으면 지금은 지울 수 없는 이유다. */
+  blocked?: string;
   onClose: () => void;
 }) {
   const check = checkDeletion(contents, target);
   const quoted = `'${name}'${objectParticle(name)}`;
   const cannot = `${quoted} 지울 수 없습니다`;
+  // 시나리오와 권한은 이 기기의 것도 함께 지운다.
+  const stored =
+    (target.kind === "role" || target.kind === "scenario") &&
+    target.projectId !== null
+      ? {
+          kind: target.kind,
+          projectId: target.projectId,
+          id: target.id,
+        }
+      : null;
+  const preview = useDeletionPreview(check.ok && !blocked ? stored : null);
+
+  if (blocked) {
+    return (
+      <Dialog open title={cannot} cancelLabel="닫기" onClose={onClose}>
+        <p>{blocked}</p>
+      </Dialog>
+    );
+  }
 
   if (check.ok) {
     return (
@@ -73,6 +100,7 @@ export function DeleteDocumentDialog({
         actions={
           <Button
             size="lg"
+            disabledReason={stored ? waitingReason(preview) : undefined}
             onClick={() => {
               onClose();
               onDelete();
@@ -83,6 +111,7 @@ export function DeleteDocumentDialog({
         }
       >
         <p>쓰는 곳이 없습니다. 파일을 휴지통으로 옮깁니다.</p>
+        {stored && <DeletionNote preview={preview} />}
       </Dialog>
     );
   }
