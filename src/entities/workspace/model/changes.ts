@@ -118,6 +118,7 @@ export function rereadWorkspace(): Promise<void> {
     removed: [],
     needsReload: true,
     workspaceMissing: false,
+    fontsChanged: false,
   });
   return queue;
 }
