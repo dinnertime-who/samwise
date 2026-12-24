@@ -128,6 +128,21 @@ describe("자동 저장", () => {
     });
   });
 
+  test("버린 저장이 같은 문서를 다시 연 뒤에 디스크에 닿으면 다시 읽는다", async () => {
+    const t = setup();
+    t.open();
+    t.type("버린 것");
+    t.clock.advance(500);
+    t.editor.discardAndClose();
+    // 저장이 닿기 전의 내용으로 다시 연다.
+    const hash = hashOf(textOf("처음"));
+    t.editor.open({ ref: REF, hash, modifiedAt: 0, document: doc("처음") });
+    await t.settle();
+    expect(t.disk.text()).toBe(textOf("버린 것"));
+    expect(t.name()).toBe("버린 것");
+    expect(t.status()).toBe("saved");
+  });
+
   test("형식에 맞지 않거나 다른 id의 문서는 받지 않는다", () => {
     const t = setup();
     t.open();

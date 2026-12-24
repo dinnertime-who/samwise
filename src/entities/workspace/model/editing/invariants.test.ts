@@ -9,7 +9,7 @@ import {
   textOf,
 } from "./test-fixtures.ts";
 
-const RUNS = 400;
+const RUNS = 1500;
 const STEPS = 120;
 
 /** mulberry32. 시드가 같으면 순서가 같다. */
@@ -29,6 +29,7 @@ const coverage = {
   savedAgain: 0,
   loadedOutside: 0,
   silentlyClosed: 0,
+  discarded: 0,
   writes: 0,
 };
 
@@ -116,10 +117,21 @@ function createWorld(seed: number) {
     // 파일이 없으면 새 문서를 만들어 둔다.
     const next = name ?? (text ? JSON.parse(text).name : `새 ${serial}`);
     removed = false;
-    mayCreate = false;
+    // 버린 '다시 저장'은 취소할 수 없어, 닿기 전까지는 만들 수 있다.
+    mayCreate &&= t.io.requests.some(
+      (r) => r.expectedHash === null && !r.committed,
+    );
     t.disk.put(text ?? textOf(next));
     const hash = hashOf(t.disk.text() as string);
     t.editor.open({ ref: REF, hash, modifiedAt: 0, document: doc(next) });
+  }
+
+  function discard(): void {
+    if (t.editor.getState().phase !== "editing") return;
+    coverage.discarded += 1;
+    userClosing = true;
+    t.editor.discardAndClose();
+    userClosing = false;
   }
 
   function choose(): void {
@@ -181,6 +193,7 @@ function createWorld(seed: number) {
     [1, () => t.editor.retry()],
     [1, () => void t.editor.leave()],
     [2, reopen],
+    [3, discard],
   ];
   const weighted = actions.flatMap(([weight, action]) =>
     Array<() => void>(weight).fill(action),

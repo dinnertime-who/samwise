@@ -125,6 +125,12 @@ export function createEditor(ports: EditorPorts): Editor {
       return;
     }
     dispatch({ type: "saved", session, hash: saved.hash });
+    // 버린 저장이 같은 문서를 다시 연 뒤에 닿으면, 새 문서가 아는 디스크는 옛것이다.
+    const reopened =
+      state.phase === "editing" &&
+      state.session !== session &&
+      sameRef(state.ref, ref);
+    if (reopened) dispatch({ type: "outsideNotified" });
     const { document } = snapshot;
     for (const listener of savedListeners) {
       listener({ ref, ...saved, document });
