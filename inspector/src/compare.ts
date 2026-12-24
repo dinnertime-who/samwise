@@ -164,10 +164,20 @@ function compareText(differ: Difference, pair: Pair): void {
   compareDrawnText(differ, pair);
 }
 
+/** 흰 바탕 위의 흰 배경과 배경 없음처럼, 값이 달라도 눈에 같은 색인지 */
+function looksSameBehind(design: Measured, actual: Measured): boolean {
+  return (
+    design.shownBackground !== null &&
+    isSame("background", design.shownBackground, actual.shownBackground)
+  );
+}
+
 function compareLooks(differ: Difference, pair: Pair): void {
   const { element, design, actual } = pair;
   if (element.type !== "Text") {
-    differ("background", design.background, actual.background);
+    if (!looksSameBehind(design, actual)) {
+      differ("background", design.background, actual.background);
+    }
     differ("borders", design.borders, actual.borders);
     differ("radius", design.radius, actual.radius);
     differ("shadows", design.shadows, actual.shadows);

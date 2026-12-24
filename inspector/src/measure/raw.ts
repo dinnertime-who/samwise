@@ -48,6 +48,8 @@ export interface RawTextReading {
 export interface RawLooks {
   box: RawBox;
   background: string;
+  /** 자신부터 불투명한 부모까지의 배경색. 그 사이에 배경 그림이 있으면 null */
+  layers: string[] | null;
   borders: { width: string; style: string; color: string }[];
   radius: string[];
   shadows: { color: string; lengths: number[]; inset: boolean }[];

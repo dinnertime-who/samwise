@@ -126,6 +126,8 @@ export interface Measured {
   /** 컨테이너이거나 글자가 없는 요소면 null */
   text: MeasuredText | null;
   background: Rgba | null;
+  /** 부모들의 배경 위에 칠해 눈에 보이는 배경색. 뒤에 배경 그림이 있어 모르면 null */
+  shownBackground: Rgba | null;
   borders: Borders;
   radius: Corners;
   shadows: Shadow[];

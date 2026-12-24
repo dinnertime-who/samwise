@@ -23,7 +23,7 @@
             "bottom": 8,
             "left": 12
           },
-          "background": "#ffffff",
+          "background": null,
           "border": {
             "width": 1,
             "color": "#d4d4d8",
@@ -63,7 +63,7 @@
             "bottom": 8,
             "left": 12
           },
-          "background": "#ffffff",
+          "background": null,
           "border": {
             "width": 1,
             "color": "#d4d4d8",

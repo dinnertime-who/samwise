@@ -28,6 +28,23 @@ export function toRgba(color: string): Rgba | null {
   return { r: byte(r), g: byte(g), b: byte(b), a: round(Math.min(1, a)) };
 }
 
+/** 자신부터 바깥쪽 순서로 겹친 색을 합친다. 맨 뒤는 브라우저의 흰 바탕이다. */
+export function blend(layers: string[]): Rgba {
+  let shown = { r: 255, g: 255, b: 255 };
+  for (const layer of layers.toReversed()) {
+    const top = toRgba(layer);
+    if (!top) continue;
+    const over = (front: number, back: number) =>
+      Math.round(front * top.a + back * (1 - top.a));
+    shown = {
+      r: over(top.r, shown.r),
+      g: over(top.g, shown.g),
+      b: over(top.b, shown.b),
+    };
+  }
+  return { ...shown, a: 1 };
+}
+
 /** 둥글기 하나를 가로, 세로 px로 바꾼다. 비율은 요소의 크기에 대한 것이다. */
 function radiusPair(value: string, { width, height }: Box): Radius {
   const [first = "0", second = first] = value.split(" ");
@@ -190,6 +207,7 @@ export function toMeasured(raw: RawElement, screen: Screen): Measured {
     box,
     text: raw.text && toText(raw.text, raw.probes, screen),
     background,
+    shownBackground: raw.layers && blend(raw.layers),
     borders,
     radius: toCorners(painted ? raw.radius : [], box),
     shadows,

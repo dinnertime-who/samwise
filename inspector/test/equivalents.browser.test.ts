@@ -99,6 +99,25 @@ const wrapped = (lineHeight: number) =>
     `<main><div style="width:120px;line-height:${lineHeight}px">첫 줄은 여기서 끝나고 다음 줄로 이어진다</div></main>`,
   );
 
+const field = (background: string | null) =>
+  design({
+    root: element("Container", { background }, ["a"]),
+    a: element("Input", {
+      label: "이메일",
+      border: null,
+      radius: 0,
+      width: { mode: "fixed", value: 200 },
+      height: { mode: "fixed", value: 40 },
+    }),
+  });
+/** 배경을 정하지 않은 브라우저 기본 입력창 */
+const nativeField = (background: string) =>
+  page(
+    `<main><input aria-label="이메일"></main>`,
+    `body { background: ${background} }
+     input { width: 200px; height: 40px; box-sizing: border-box; margin: 0; border: 0; padding: 0; font: 14px/21px Arial; color: #111111 }`,
+  );
+
 describe("눈에 같은 화면", () => {
   it.each([
     ["너비를 채우는 블록 제목", title, page("<div><h1>로그인</h1></div>")],
@@ -163,6 +182,7 @@ describe("눈에 같은 화면", () => {
         `<h1>로그인</h1><i style="position:absolute;top:0;left:120px;right:0;height:21px;background:red"></i>`,
       ),
     ],
+    ["흰 화면의 기본 입력창", field(null), nativeField("#ffffff")],
     ["여러 줄", paragraph, wrapped(21)],
     ["줄임표", clipped, ellipsis(120)],
   ])("%s", async (_, drawn, html) => {
@@ -213,6 +233,12 @@ describe("눈에 다른 화면", () => {
         `<h1>로그인</h1><i style="position:absolute;top:0;left:0;width:20px;height:21px;background:red"></i>`,
       ),
       ["covered"],
+    ],
+    [
+      "회색 화면의 흰 입력창",
+      field("#eeeeee"),
+      nativeField("#eeeeee"),
+      ["background"],
     ],
     ["여러 줄의 줄 높이", paragraph, wrapped(24), ["y", "height"]],
     ["잘리는 너비", clipped, ellipsis(150), ["width"]],

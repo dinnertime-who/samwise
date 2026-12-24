@@ -136,6 +136,18 @@ export function readLooks(elements: Element[]): RawLooks[] {
     return result;
   }
 
+  function layers(el: Element): string[] | null {
+    const colors: string[] = [];
+    for (let at: Element | null = el; at; at = parentOf(at)) {
+      const style = getComputedStyle(at);
+      if (style.backgroundImage !== "none") return null;
+      const color = srgb(style.backgroundColor);
+      colors.push(color);
+      if (!color.includes("/")) break;
+    }
+    return colors;
+  }
+
   function read(element: Element): RawLooks {
     const style = getComputedStyle(element);
     const sides = ["Top", "Right", "Bottom", "Left"] as const;
@@ -148,6 +160,7 @@ export function readLooks(elements: Element[]): RawLooks[] {
     return {
       box: toDocument(element.getBoundingClientRect()),
       background: srgb(style.backgroundColor),
+      layers: layers(element),
       borders: sides.map((side) => ({
         width: style[`border${side}Width`],
         style: style[`border${side}Style`],

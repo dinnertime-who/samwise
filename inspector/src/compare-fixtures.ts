@@ -36,6 +36,7 @@ export function measured(
     box: { x, y, width, height },
     text: null,
     background: null,
+    shownBackground: null,
     borders: { top: null, right: null, bottom: null, left: null },
     radius: {
       ...none,
