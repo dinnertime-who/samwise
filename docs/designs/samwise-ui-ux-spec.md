@@ -599,8 +599,8 @@ MVP(1~6단계)까지의 작업이다.
 
 - [x] **T6 (P1)** 설계 페이지 번들과 토큰 검사. T20의 틀을 쓰고, 번들을 `resources`에 넣는다: `src/app/design-page/`, `inspector/` (D58, D59)
 - [x] **T7 (P1)** 요소 찾기, 값 읽기, 비교 규칙. 설계 쪽은 shadow root 안에서 읽는다: `inspector/` (D7, D12, D58)
-- [ ] **T8 (P1)** 시나리오 실행과 테스트용 로그인 사이트. 실행 계획은 T1의 함수로 만든다. 개발용 시작 명령과 localhost 제한 포함: `inspector/`, `src-tauri/` (D9, D27, D53)
-- [ ] **T17 (P1)** 검수기가 보내는 진행 상황, 취소, 멈춘 순간의 화면, 앱 데이터 폴더로 Chromium 내려받기와 진행: `inspector/`, `src-tauri/` (D23, D24, D59)
+- [x] **T8 (P1)** 시나리오 실행과 테스트용 로그인 사이트. 실행 계획은 T1의 함수로 만든다. 개발용 시작 명령과 localhost 제한 포함: `inspector/`, `src-tauri/` (D9, D27, D53)
+- [x] **T17 (P1)** 검수기가 보내는 진행 상황, 취소, 멈춘 순간의 화면, 앱 데이터 폴더로 Chromium 내려받기와 진행: `inspector/`, `src-tauri/` (D23, D24, D59)
 
 **3~6단계**
 
