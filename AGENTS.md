@@ -40,7 +40,7 @@
 
 ## Rust 구조
 
-- `src-tauri/src/`는 기능별 모듈로 나눈다: `workspace`(폴더 열기, 프로젝트, 지우기), `spec_files`(파일 읽기와 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료, 결과). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
+- `src-tauri/src/`는 기능별 모듈로 나눈다: `workspace`(폴더 열기, 프로젝트, 지우기), `spec_files`(파일 읽기와 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료, 결과), `quit`(종료 요청을 저장이 끝날 때까지 미루기). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
 - 모듈은 `spec_files.rs`와 `spec_files/` 폴더로 구성하고 `mod.rs`는 쓰지 않는다. `spec_files.rs`에는 밖에 공개할 것만 적고, 다른 기능은 공개된 것만 쓴다. 기능끼리 서로 순환해서 참조하지 않는다. `workspace`가 나머지를 부르고, `inspector`가 `spec_files`, `secrets`, `run_approval`을 부른다.
 - `#[tauri::command]` 함수는 각 기능의 `commands.rs`에 두고 얇게 유지한다. 로직은 Tauri 없이 테스트할 수 있는 일반 함수로 둔다.
 - 명령 이름은 모듈로 구분되지 않으므로 앱 전체에서 겹치지 않게 짓는다. 예: `load`가 아니라 `load_spec`.
