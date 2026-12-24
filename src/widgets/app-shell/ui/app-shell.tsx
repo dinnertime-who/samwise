@@ -21,6 +21,8 @@ type AppShellProps = {
   notice?: ReactNode;
   /** 폭 288 */
   panel?: ReactNode;
+  /** 작업 영역 아래에 붙어 그만큼 자리를 차지하는 것 */
+  below?: ReactNode;
   /** 작업 영역 */
   children: ReactNode;
 };
@@ -34,6 +36,7 @@ export function AppShell({
   header,
   notice,
   panel,
+  below,
   children,
 }: AppShellProps) {
   const flyout = useFlyout();
@@ -57,6 +60,7 @@ export function AppShell({
           <aside
             ref={flyout.list}
             aria-label="목록"
+            data-tour="list"
             onBlur={flyout.onBlur}
             className={`flex w-60 shrink-0 flex-col border-line border-r bg-panel ${flyout.narrow ? "absolute inset-y-0 left-16 z-10" : ""}`}
           >
@@ -71,18 +75,23 @@ export function AppShell({
           )}
           {notice}
           <div className="flex min-h-0 flex-1">
-            <main
-              aria-label="작업 영역"
-              // 조작 요소가 없는 캔버스도 Tab 으로 닿고 키보드로 굴릴 수 있어야 한다.
-              // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
-              tabIndex={0}
-              className={`relative min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-2 ${section ? "bg-canvas" : "bg-panel"}`}
-            >
-              {children}
-            </main>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <main
+                aria-label="작업 영역"
+                data-tour="canvas"
+                // 조작 요소가 없는 캔버스도 Tab 으로 닿고 키보드로 굴릴 수 있어야 한다.
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
+                tabIndex={0}
+                className={`relative min-h-0 min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-2 ${section ? "bg-canvas" : "bg-panel"}`}
+              >
+                {children}
+              </main>
+              {below}
+            </div>
             {panel && (
               <aside
                 aria-label="패널"
+                data-tour="panel"
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
                 tabIndex={0}
                 className="w-72 shrink-0 overflow-y-auto border-line border-l bg-panel focus-visible:-outline-offset-2"

@@ -14,6 +14,7 @@ export function TitleBar({
   return (
     <header
       data-tauri-drag-region="deep"
+      data-tour="titlebar"
       className="relative flex h-9 shrink-0 select-none items-center justify-end border-line border-b bg-chrome"
     >
       <div className="absolute left-1/2 flex max-w-[calc(100%-360px)] -translate-x-1/2 items-center gap-0.5 text-sub">

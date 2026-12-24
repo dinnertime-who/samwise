@@ -24,6 +24,7 @@ export function IconRail({
     <nav
       {...containerProps}
       aria-label="메뉴"
+      data-tour="menu"
       className="flex w-16 shrink-0 select-none flex-col gap-1 border-line border-r bg-chrome px-1.5 py-2"
     >
       {ITEMS.map((item) => (
