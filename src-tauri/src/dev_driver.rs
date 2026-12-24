@@ -40,6 +40,23 @@ enum Command {
         #[serde(default)]
         modifiers: Vec<Modifier>,
     },
+    /// 창에 진짜 마우스 입력을 하나 보낸다. 좌표는 화면(웹뷰)의 CSS px다.
+    #[serde(rename_all = "camelCase")]
+    Mouse {
+        action: MouseAction,
+        x: f64,
+        y: f64,
+        /// 두 번 클릭의 두 번째 누르기와 떼기는 2다.
+        click_count: isize,
+    },
+}
+
+#[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+enum MouseAction {
+    Down,
+    Drag,
+    Up,
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -96,6 +113,14 @@ fn execute(app: &AppHandle, line: &str) -> Reply {
                 modifiers,
             } => {
                 let _ = sender.send(press_key(webview, key_code, &characters, &modifiers));
+            }
+            Command::Mouse {
+                action,
+                x,
+                y,
+                click_count,
+            } => {
+                let _ = sender.send(mouse(webview, action, NSPoint::new(x, y), click_count));
             }
         }
     });
@@ -208,5 +233,27 @@ fn press_key(
             application.sendEvent(&event);
         }
     }
+    Ok(Value::Null)
+}
+
+fn mouse(webview: &WKWebView, action: MouseAction, at: NSPoint, click_count: isize) -> Reply {
+    let window = webview.window().ok_or("창이 없습니다")?;
+    let kind = match action {
+        MouseAction::Down => NSEventType::LeftMouseDown,
+        MouseAction::Drag => NSEventType::LeftMouseDragged,
+        MouseAction::Up => NSEventType::LeftMouseUp,
+    };
+    // WKWebView는 위에서 아래로 세는 좌표를 쓰므로 창 좌표로 바꾸는 일을 맡긴다.
+    let location = webview.convertPoint_toView(at, None);
+    let pressure = if matches!(action, MouseAction::Up) {
+        0.0
+    } else {
+        1.0
+    };
+    let event = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+        kind, location, NSEventModifierFlags::empty(), 0.0, window.windowNumber(), None, 0, click_count, pressure,
+    );
+    let event = event.ok_or("마우스 입력을 만들지 못했습니다")?;
+    window.sendEvent(&event);
     Ok(Value::Null)
 }

@@ -22,6 +22,7 @@ const KEYS = {
   ArrowRight: [124, "\uf703"],
   ArrowDown: [125, "\uf701"],
   ArrowUp: [126, "\uf700"],
+  Delete: [117, "\uf728"],
   q: [12, "q"],
   w: [13, "w"],
   z: [6, "z"],
@@ -62,8 +63,38 @@ export function launchApp({ home } = {}) {
       script: `return (${fn})(...${JSON.stringify(args)})`,
     });
 
+  /** 진짜 마우스 입력 하나. 좌표는 화면의 `clientX`, `clientY`다. */
+  const mouse = (action, { x, y }, clickCount = 1) =>
+    send({ type: "mouse", action, x, y, clickCount });
+  const pause = () => new Promise((resolve) => setTimeout(resolve, 30));
+  const click = async (at, clickCount = 1) => {
+    await mouse("down", at, clickCount);
+    await mouse("up", at, clickCount);
+    await pause();
+  };
+
   return {
     evaluate,
+    mouse,
+    click,
+    doubleClick: async (at) => {
+      await click(at, 1);
+      await click(at, 2);
+    },
+    /** 누른 채 `steps`번에 나눠 옮긴다. `release`가 거짓이면 떼지 않는다. */
+    drag: async (from, to, { steps = 8, release = true } = {}) => {
+      await mouse("down", from);
+      for (let step = 1; step <= steps; step += 1) {
+        const at = {
+          x: from.x + ((to.x - from.x) * step) / steps,
+          y: from.y + ((to.y - from.y) * step) / steps,
+        };
+        await mouse("drag", at);
+        await pause();
+      }
+      if (release) await mouse("up", to);
+      await pause();
+    },
     snapshot: (path) => send({ type: "snapshot", path }),
     resize: (width, height) => send({ type: "resize", width, height }),
     closeWindow: () => send({ type: "closeWindow" }),
