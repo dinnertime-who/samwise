@@ -1,111 +1,101 @@
-import {
-  type ComponentProps,
-  type FocusEvent,
-  type MouseEvent,
-  useId,
-} from "react";
+import { type ComponentProps, type ReactElement, useId } from "react";
+import { Button as KitButton } from "#kit/button";
 import { Icon, type IconName } from "./icon";
-import { useTooltip } from "./tooltip";
+import { Tooltip } from "./tooltip";
 
-type Variant = "primary" | "secondary" | "text";
-/** 높이 28, 30, 32 */
-type Size = "sm" | "md" | "lg";
+type KitProps = ComponentProps<typeof KitButton>;
 
-const VARIANT: Record<Variant, string> = {
-  primary:
-    "bg-design font-semibold text-panel hover:bg-pick-ink aria-disabled:bg-hit aria-disabled:text-sub disabled:bg-hit disabled:text-sub",
-  secondary:
-    "border border-field bg-panel text-ink hover:bg-chrome aria-disabled:border-line aria-disabled:text-sub disabled:border-line disabled:text-sub",
-  text: "text-design hover:underline aria-disabled:text-sub disabled:text-sub",
+/** field는 고른 값을 보이는 입력칸 모양이다. */
+type Variant = "primary" | "secondary" | "ghost" | "text" | "field";
+
+const LOOK: Record<Variant, Pick<KitProps, "variant" | "className">> = {
+  primary: { variant: "default" },
+  secondary: { variant: "outline" },
+  ghost: { variant: "ghost" },
+  text: { variant: "link", className: "h-auto border-0 px-0 has-[>svg]:px-0" },
+  field: {
+    variant: "outline",
+    className: "w-full min-w-0 justify-start border-input font-normal",
+  },
 };
 
-const SIZE: Record<Size, string> = {
-  sm: "h-7 rounded-control px-3",
-  md: "h-7.5 rounded-control px-3",
-  lg: "h-8 rounded-item px-3.5",
-};
+/** 눌리지 않는 버튼도 초점을 받아 이유를 알린다. 그래서 `disabled`를 쓰지 않는다. */
+const BLOCKED =
+  "aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:active:translate-y-0";
 
-type ButtonBase = ComponentProps<"button"> & {
+type ButtonBase = Omit<KitProps, "variant" | "size" | "asChild"> & {
   /** 주면 눌리지 않고, 마우스와 초점에 이유를 보여준다. 초점은 받는다. */
   disabledReason?: string;
 };
 
 type ButtonProps = ButtonBase & {
   variant?: Variant;
-  size?: Size;
+  /** 높이 28, 32 */
+  size?: "sm" | "md";
   icon?: IconName;
 };
 
-function useDisabledReason({
+/** 막힌 이유를 툴팁과 화면 읽기 프로그램에 알린다. */
+function Blockable({
   disabledReason,
   onClick,
-  onMouseEnter,
-  onMouseLeave,
-  onFocus,
-  onBlur,
-}: ButtonBase) {
+  onPointerDown,
+  className = "",
+  ...rest
+}: KitProps & { disabledReason?: string }) {
   const id = useId();
-  const { show, hide, tooltip } = useTooltip(disabledReason);
-  return {
-    props: {
-      "aria-disabled": disabledReason ? true : undefined,
-      "aria-describedby": disabledReason ? id : undefined,
-      onClick: (event: MouseEvent<HTMLButtonElement>) => {
-        if (disabledReason) event.preventDefault();
-        else onClick?.(event);
-      },
-      onMouseEnter: (event: MouseEvent<HTMLButtonElement>) => {
-        show(event.currentTarget);
-        onMouseEnter?.(event);
-      },
-      onMouseLeave: (event: MouseEvent<HTMLButtonElement>) => {
-        hide();
-        onMouseLeave?.(event);
-      },
-      onFocus: (event: FocusEvent<HTMLButtonElement>) => {
-        show(event.currentTarget);
-        onFocus?.(event);
-      },
-      onBlur: (event: FocusEvent<HTMLButtonElement>) => {
-        hide();
-        onBlur?.(event);
-      },
-    },
-    extra: disabledReason && (
-      <>
-        <span id={id} hidden>
-          {disabledReason}
-        </span>
-        {tooltip}
-      </>
-    ),
-  };
+  if (!disabledReason) {
+    return (
+      <KitButton
+        type="button"
+        onClick={onClick}
+        onPointerDown={onPointerDown}
+        className={className}
+        {...rest}
+      />
+    );
+  }
+  const button: ReactElement = (
+    <KitButton
+      type="button"
+      {...rest}
+      aria-disabled
+      aria-describedby={id}
+      // 누르면 툴팁이 닫히는 기본 동작을 막아, 눌러 본 사람도 이유를 읽게 한다.
+      onClick={(event) => event.preventDefault()}
+      onPointerDown={(event) => event.preventDefault()}
+      className={`${BLOCKED} ${className}`}
+    />
+  );
+  return (
+    <>
+      <Tooltip text={disabledReason}>{button}</Tooltip>
+      <span id={id} hidden>
+        {disabledReason}
+      </span>
+    </>
+  );
 }
 
 export function Button({
   variant = "secondary",
   size = "md",
   icon,
-  disabledReason,
   className = "",
   children,
   ...rest
 }: ButtonProps) {
-  const { props, extra } = useDisabledReason({ disabledReason, ...rest });
-  const box = variant === "text" ? "rounded-control" : SIZE[size];
+  const look = LOOK[variant];
   return (
-    <>
-      <button
-        type="button"
-        {...rest}
-        {...props}
-        className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap ${box} ${VARIANT[variant]} ${className}`}
-      >
-        {icon && <Icon name={icon} size={14} />}
-        {children}
-      </button>
-      {extra}
-    </>
+    <Blockable
+      {...rest}
+      variant={look.variant}
+      size={size === "sm" ? "sm" : "default"}
+      className={`${look.className ?? ""} ${className}`}
+    >
+      {icon && <Icon name={icon} size={14} />}
+      {children}
+    </Blockable>
   );
 }
 
@@ -118,23 +108,18 @@ type IconButtonProps = Omit<ButtonBase, "children" | "aria-label"> & {
 export function IconButton({
   icon,
   label,
-  disabledReason,
   className = "",
   ...rest
 }: IconButtonProps) {
-  const { props, extra } = useDisabledReason({ disabledReason, ...rest });
   return (
-    <>
-      <button
-        type="button"
-        {...rest}
-        {...props}
-        aria-label={label}
-        className={`grid size-7 shrink-0 place-items-center rounded-control text-sub hover:bg-chrome hover:text-ink aria-disabled:opacity-40 disabled:opacity-40 ${className}`}
-      >
-        <Icon name={icon} />
-      </button>
-      {extra}
-    </>
+    <Blockable
+      {...rest}
+      variant="ghost"
+      size="icon-sm"
+      aria-label={label}
+      className={`text-muted-foreground ${className}`}
+    >
+      <Icon name={icon} />
+    </Blockable>
   );
 }

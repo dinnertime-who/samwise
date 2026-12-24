@@ -50,7 +50,7 @@ function DesignedCard() {
   return (
     <div className="flex h-full items-center justify-center">
       <div
-        className="w-90 shrink-0 bg-panel p-6"
+        className="w-90 shrink-0 bg-background p-6"
         style={{ borderRadius: 12, fontFamily: "system-ui" }}
       >
         <p style={{ fontSize: 22, fontWeight: 700 }}>관리자 로그인</p>
@@ -59,11 +59,11 @@ function DesignedCard() {
         <p className="mt-4 mb-1.5">비밀번호</p>
         <div style={field}>8자 이상</div>
         <div
-          className="relative mt-5 flex h-11 items-center justify-center font-semibold text-panel outline-2 outline-design outline-offset-1"
+          className="relative mt-5 flex h-11 items-center justify-center font-semibold text-primary-foreground outline-2 outline-design outline-offset-1"
           style={{ background: "#2563EB", borderRadius: 8, fontSize: 16 }}
         >
           로그인
-          <span className="absolute top-20 rounded-tag bg-design px-2 py-0.5 text-label">
+          <span className="absolute top-20 rounded-sm bg-design px-2 py-0.5 text-xs">
             312 × 44
           </span>
         </div>

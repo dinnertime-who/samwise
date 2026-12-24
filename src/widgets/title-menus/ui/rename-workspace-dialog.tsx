@@ -33,7 +33,6 @@ export function RenameWorkspaceDialog({
       onClose={onClose}
       actions={
         <Button
-          size="lg"
           variant="primary"
           type="submit"
           form={formId}
@@ -52,7 +51,9 @@ export function RenameWorkspaceDialog({
             onChange={setValue}
           />
         </Field>
-        <p className="text-label text-sub">폴더 이름은 바뀌지 않습니다.</p>
+        <p className="text-xs text-muted-foreground">
+          폴더 이름은 바뀌지 않습니다.
+        </p>
       </form>
       {failure && (
         <p role="alert" className="mt-2 text-actual">

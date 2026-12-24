@@ -45,7 +45,7 @@ export function TitleMenus() {
       >
         <Truncate text={current?.name ?? "프로젝트 선택"} />
       </MenuButton>
-      <div className="contents text-ink" data-tauri-drag-region="false">
+      <div className="contents text-foreground" data-tauri-drag-region="false">
         {dialog?.type === "createWorkspace" && (
           <CreateWorkspaceDialog onClose={close} />
         )}

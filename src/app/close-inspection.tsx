@@ -34,9 +34,7 @@ export function CloseInspectionDialog() {
       cancelLabel="계속 검수"
       onClose={() => answer?.(false)}
       actions={
-        <Button size="lg" onClick={() => answer?.(true)}>
-          검수 취소하고 닫기
-        </Button>
+        <Button onClick={() => answer?.(true)}>검수 취소하고 닫기</Button>
       }
     >
       <p>이미 실행한 행동은 되돌리지 않습니다.</p>

@@ -10,7 +10,7 @@ function Row({ label, count }: { label: string; count: string }) {
   return (
     <li className="flex min-h-7 items-center justify-between gap-2">
       <span className="min-w-0 break-all">{label}</span>
-      <span className="shrink-0 text-sub">{count}</span>
+      <span className="shrink-0 text-muted-foreground">{count}</span>
     </li>
   );
 }
@@ -37,7 +37,7 @@ export function UsageSection({
   return (
     <PanelSection title="고치면 함께 바뀌는 곳">
       {usage.projects.length === 0 && shared === 0 ? (
-        <p className="text-sub">쓰는 곳이 없습니다.</p>
+        <p className="text-muted-foreground">쓰는 곳이 없습니다.</p>
       ) : (
         <ul>
           {usage.projects.map((project) => (
@@ -53,7 +53,9 @@ export function UsageSection({
         </ul>
       )}
       {unread > 0 && (
-        <p className="mt-1 text-sub">확인하지 못한 파일 {unread}개</p>
+        <p className="mt-1 text-muted-foreground">
+          확인하지 못한 파일 {unread}개
+        </p>
       )}
     </PanelSection>
   );

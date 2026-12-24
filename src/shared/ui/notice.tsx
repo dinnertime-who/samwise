@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Alert } from "#kit/alert";
 import { Icon } from "./icon";
 
 type NoticeProps = {
@@ -9,22 +10,20 @@ type NoticeProps = {
   actions?: ReactNode;
 };
 
+/** 작업 영역 위의 알림 줄 */
 export function Notice({ tone = "info", message, actions }: NoticeProps) {
   const error = tone === "error";
   return (
-    <div
+    <Alert
       role={error ? "alert" : "status"}
-      className="flex min-h-10 items-center gap-2 border-line border-b bg-panel px-4 py-1.5"
+      variant={error ? "destructive" : "default"}
+      className="flex min-h-11 items-center gap-2 rounded-none border-x-0 border-t-0 px-4 py-1.5"
     >
-      <Icon
-        name={error ? "close" : "check"}
-        size={14}
-        className={error ? "text-actual" : "text-sub"}
-      />
-      <p className={`min-w-0 flex-1 ${error ? "text-actual" : "text-ink"}`}>
-        {message}
-      </p>
-      {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
-    </div>
+      <Icon name={error ? "warning" : "check"} className="translate-y-0!" />
+      <p className="min-w-0 flex-1">{message}</p>
+      {actions && (
+        <div className="flex shrink-0 gap-2 text-foreground">{actions}</div>
+      )}
+    </Alert>
   );
 }

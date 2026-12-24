@@ -81,7 +81,7 @@ export function useTreeDrag(
       "aria-hidden": true,
       className:
         found.zone === "inside"
-          ? "pointer-events-none absolute rounded-control border-2 border-design"
+          ? "pointer-events-none absolute rounded-md border-2 border-design"
           : "pointer-events-none absolute bg-design",
       style: indicatorStyle(found, box),
     });

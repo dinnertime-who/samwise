@@ -28,14 +28,14 @@ function Progress({
         aria-valuemax={total}
         aria-valuenow={received}
         aria-valuetext={`${sizeText(total)} 중 ${sizeText(received)}`}
-        className="mt-2 h-2 overflow-hidden rounded-full bg-hit"
+        className="mt-2 h-2 overflow-hidden rounded-full bg-accent"
       >
         <div
           className="h-full bg-design"
           style={{ width: `${total ? (received / total) * 100 : 0}%` }}
         />
       </div>
-      <p className="mt-1 text-label text-sub tabular-nums">
+      <p className="mt-1 text-xs text-muted-foreground tabular-nums">
         {sizeText(received)} / {sizeText(total)}
       </p>
     </>
@@ -84,7 +84,6 @@ export function DownloadDialog({
       actions={
         retry && (
           <Button
-            size="lg"
             variant="primary"
             data-autofocus
             onClick={() => fetchChromium().catch(report)}

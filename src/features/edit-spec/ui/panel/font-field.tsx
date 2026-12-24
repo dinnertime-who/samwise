@@ -23,7 +23,7 @@ function FontProblems() {
     ...failed.map((fileName) => `${fileName}: 글꼴을 불러오지 못했습니다`),
   ];
   return lines.map((line) => (
-    <p key={line} className="mb-1 break-all text-actual text-label">
+    <p key={line} className="mb-1 break-all text-actual text-xs">
       fonts/{line}
     </p>
   ));
@@ -78,7 +78,7 @@ export function FontField({
         </Field>
       )}
       {typing && rejected && (
-        <p role="alert" className="mb-1 text-actual text-label">
+        <p role="alert" className="mb-1 text-actual text-xs">
           글꼴 이름에는 글자, 숫자, 공백, -, _만 쓸 수 있습니다.
         </p>
       )}

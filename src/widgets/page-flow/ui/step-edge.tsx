@@ -46,8 +46,8 @@ export function StepEdge({
         path={path}
         markerEnd={markerEnd}
         style={{
-          stroke: selected ? "var(--color-design)" : "var(--color-sub)",
-          strokeWidth: selected ? 2.5 : 1.5,
+          stroke: selected ? "var(--color-design)" : "var(--color-mark)",
+          strokeWidth: selected ? 2 : 1.5,
         }}
       />
       <EdgeLabelRenderer>
@@ -75,10 +75,10 @@ export function StepEdge({
               actions?.select(id);
             }
           }}
-          className={`nodrag nopan pointer-events-auto absolute flex h-7.5 items-center gap-1 whitespace-nowrap rounded-control border px-3 ${
+          className={`nodrag nopan pointer-events-auto absolute flex h-7.5 items-center gap-1 whitespace-nowrap rounded-full border px-3 shadow-sm ${
             selected
-              ? "border-design bg-design font-semibold text-panel"
-              : "border-field bg-panel text-ink"
+              ? "border-design bg-design font-semibold text-primary-foreground"
+              : "border-input bg-background text-foreground"
           }`}
           style={{
             transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,

@@ -84,7 +84,7 @@ export function ComponentInfo({
           <Tag>{tagOf(owner)}</Tag>
         </Field>
         {projectId && (
-          <div className="ml-21">
+          <div className="ml-18">
             <MoveSection
               component={component}
               contents={contents}

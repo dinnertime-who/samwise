@@ -19,7 +19,7 @@ function OwnerSection({ component }: { component: LibraryComponent }) {
   const shared = component.owner === null;
   return (
     <PanelSection title="소속">
-      <p className="flex items-center gap-3 text-sub">
+      <p className="flex items-center gap-3 text-muted-foreground">
         <Tag>{shared ? "워크스페이스" : "프로젝트"}</Tag>
         {shared
           ? "모든 프로젝트가 함께 씀"

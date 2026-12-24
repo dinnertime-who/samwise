@@ -63,7 +63,7 @@ function ValueFields({
         />
       )}
       {value?.type === "text" && password && (
-        <p className="mt-1 text-label text-sub">
+        <p className="mt-1 text-xs text-muted-foreground">
           이 글자는 파일과 git에 저장됩니다. 실제 비밀번호는 권한에 등록하세요.
         </p>
       )}
@@ -96,29 +96,18 @@ export function ActionRow({
 }) {
   const number = index + 1;
   return (
-    <li className="flex gap-3 border-line border-b py-2.5">
-      <span aria-hidden="true" className="w-3 shrink-0 text-sub">
+    <li className="flex gap-2.5 border-border border-b py-2.5">
+      <span
+        aria-hidden="true"
+        className="w-3 shrink-0 text-muted-foreground leading-7"
+      >
         {number}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">
-          {action.type === "click" ? "누르기" : "글자 입력"}
-        </p>
-        <TargetButton
-          of={`${number}번 행동`}
-          target={action.target}
-          name={targetName}
-          onClick={onPick}
-        />
-        {action.type === "fill" && (
-          <ValueFields
-            action={action}
-            hasRole={hasRole}
-            password={password}
-            onChange={onChange}
-          />
-        )}
-        <div className="mt-1 flex justify-end gap-0.5">
+        <div className="flex items-center">
+          <p className="flex-1 font-semibold">
+            {action.type === "click" ? "누르기" : "글자 입력"}
+          </p>
           <IconButton
             icon="chevron-up"
             label={`${number}번 행동을 위로`}
@@ -137,6 +126,20 @@ export function ActionRow({
             onClick={onRemove}
           />
         </div>
+        <TargetButton
+          of={`${number}번 행동`}
+          target={action.target}
+          name={targetName}
+          onClick={onPick}
+        />
+        {action.type === "fill" && (
+          <ValueFields
+            action={action}
+            hasRole={hasRole}
+            password={password}
+            onChange={onChange}
+          />
+        )}
       </div>
     </li>
   );

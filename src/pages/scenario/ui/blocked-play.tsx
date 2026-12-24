@@ -20,7 +20,7 @@ export function BlockedPlay({
     <div className="flex min-h-full p-6">
       <div
         ref={focusEntry}
-        className="m-auto w-full max-w-100 rounded-box border border-line bg-panel pb-3 [&>section]:border-t-0"
+        className="m-auto w-full max-w-100 rounded-xl border border-border bg-background pb-3 [&>section]:border-t-0"
       >
         <ProblemList source={source} problems={source.problems} reach={reach} />
         <div className="px-4">

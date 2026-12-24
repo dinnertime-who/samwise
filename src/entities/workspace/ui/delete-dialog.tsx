@@ -99,7 +99,6 @@ export function DeleteDocumentDialog({
         onClose={onClose}
         actions={
           <Button
-            size="lg"
             disabledReason={stored ? waitingReason(preview) : undefined}
             onClick={() => {
               onClose();
@@ -130,7 +129,7 @@ export function DeleteDocumentDialog({
           {check.users.map((user) => (
             <li
               key={`${user.kind}/${user.projectId}/${user.id}`}
-              className="break-all border-line border-t py-1.5"
+              className="break-all border-border border-t py-1.5"
             >
               {userText(user, contents, session)}
             </li>
@@ -153,7 +152,6 @@ export function DeleteDocumentDialog({
       onClose={onClose}
       actions={
         <Button
-          size="lg"
           onClick={() =>
             revealWorkspace().catch((error) =>
               workspaceStore.setState({ alert: errorLine(error) }),
@@ -170,9 +168,9 @@ export function DeleteDocumentDialog({
       </p>
       <ul className="mt-2 max-h-60 overflow-y-auto">
         {files.map(({ where, why }) => (
-          <li key={where} className="border-line border-t py-1.5">
+          <li key={where} className="border-border border-t py-1.5">
             <p className="break-all font-semibold">{where}</p>
-            <p className="text-sub">{why}</p>
+            <p className="text-muted-foreground">{why}</p>
           </li>
         ))}
       </ul>

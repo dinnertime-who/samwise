@@ -85,7 +85,10 @@ function ShadowParts({ shadow, set }: { shadow: Shadow; set: SetProps }) {
               min={key === "blur" ? 0 : undefined}
               onCommit={(value) => set({ shadow: { ...shadow, [key]: value } })}
             />
-            <span aria-hidden="true" className="text-center text-mini text-sub">
+            <span
+              aria-hidden="true"
+              className="text-center text-2xs text-muted-foreground"
+            >
               {label}
             </span>
           </span>
@@ -95,21 +98,32 @@ function ShadowParts({ shadow, set }: { shadow: Shadow; set: SetProps }) {
   );
 }
 
-/** 안쪽 여백, 배경, 테두리, 둥글기, 그림자 */
-export function BoxFields({ props, set }: { props: BoxProps; set: SetProps }) {
-  const { padding, background, radius, shadow } = props;
+export function PaddingField({
+  props,
+  set,
+}: {
+  props: BoxProps;
+  set: SetProps;
+}) {
+  return (
+    <Field label="안쪽 여백">
+      <TextField
+        label="안쪽 여백"
+        value={formatPadding(props.padding)}
+        onCommit={(text) => {
+          const next = parsePadding(text);
+          if (next) set({ padding: next });
+        }}
+      />
+    </Field>
+  );
+}
+
+/** 배경, 테두리, 둥글기, 그림자 */
+export function LookFields({ props, set }: { props: BoxProps; set: SetProps }) {
+  const { background, radius, shadow } = props;
   return (
     <>
-      <Field label="안쪽 여백">
-        <TextField
-          label="안쪽 여백"
-          value={formatPadding(padding)}
-          onCommit={(text) => {
-            const next = parsePadding(text);
-            if (next) set({ padding: next });
-          }}
-        />
-      </Field>
       <Field label="배경">
         <ColorField
           label="배경"

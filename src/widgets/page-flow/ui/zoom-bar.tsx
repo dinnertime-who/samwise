@@ -1,5 +1,5 @@
 import { Panel, useReactFlow, useViewportStore } from "@xyflow/react";
-import { IconButton } from "../../../shared/ui";
+import { Button, IconButton } from "../../../shared/ui";
 
 export const MIN_ZOOM = 0.02;
 export const MAX_ZOOM = 2;
@@ -22,7 +22,7 @@ export function ZoomBar() {
   return (
     <Panel
       position="bottom-left"
-      className="flex h-9 items-center gap-1 rounded-box border border-line bg-panel px-1.5"
+      className="flex h-9 items-center gap-1 rounded-lg border border-border bg-background px-1 shadow-lg"
     >
       <IconButton
         icon="minus"
@@ -39,14 +39,10 @@ export function ZoomBar() {
         disabledReason={zoom >= MAX_ZOOM ? "가장 큰 비율입니다" : undefined}
         onClick={() => zoomIn()}
       />
-      <span aria-hidden="true" className="mx-1 h-full w-px bg-line" />
-      <button
-        type="button"
-        className="h-7 rounded-control px-2.5 hover:bg-chrome"
-        onClick={() => fitView(FIT_VIEW)}
-      >
+      <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
+      <Button variant="ghost" size="sm" onClick={() => fitView(FIT_VIEW)}>
         전체 보기
-      </button>
+      </Button>
     </Panel>
   );
 }

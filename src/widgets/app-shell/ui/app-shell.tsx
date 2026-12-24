@@ -65,14 +65,14 @@ export function AppShell({
             aria-label="목록"
             data-tour="list"
             onBlur={flyout.onBlur}
-            className={`flex w-60 shrink-0 flex-col border-line border-r bg-panel ${flyout.narrow ? "absolute inset-y-0 left-16 z-10" : ""}`}
+            className={`flex w-60 shrink-0 flex-col border-border border-r bg-background ${flyout.narrow ? "absolute inset-y-0 left-16 z-10" : ""}`}
           >
             {list}
           </aside>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           {header && (
-            <div className="flex h-12 shrink-0 items-center gap-2.5 border-line border-b px-4">
+            <div className="flex h-12 shrink-0 items-center gap-2.5 border-border border-b px-4">
               {header}
             </div>
           )}
@@ -85,7 +85,7 @@ export function AppShell({
                 // 조작 요소가 없는 캔버스도 Tab 으로 닿고 키보드로 굴릴 수 있어야 한다.
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
                 tabIndex={0}
-                className={`relative min-h-0 min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-2 ${section ? "bg-canvas" : "bg-panel"}`}
+                className={`relative min-h-0 min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-2 ${section ? "bg-canvas" : "bg-background"}`}
               >
                 {children}
               </main>
@@ -97,7 +97,7 @@ export function AppShell({
                 data-tour="panel"
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
                 tabIndex={0}
-                className="w-72 shrink-0 overflow-y-auto border-line border-l bg-panel focus-visible:-outline-offset-2"
+                className="w-72 shrink-0 overflow-y-auto border-border border-l bg-background focus-visible:-outline-offset-2"
               >
                 {panel}
               </aside>

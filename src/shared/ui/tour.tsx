@@ -132,7 +132,7 @@ export function Tour({
         event.preventDefault();
       }}
       data-tauri-drag-region="false"
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none select-none bg-transparent p-0 text-body text-ink backdrop:bg-transparent"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none select-none bg-transparent p-0 text-sm text-foreground backdrop:bg-transparent"
     >
       {step && at && (
         <>
@@ -155,14 +155,14 @@ export function Tour({
           />
           <div
             ref={card}
-            className="absolute rounded-box border border-field bg-panel px-4 pt-3 pb-3"
+            className="absolute rounded-xl border border-border bg-background shadow-lg px-4 pt-3 pb-3"
             style={{ width: CARD_WIDTH, ...placeCard(at, height) }}
           >
             <div aria-live="polite">
-              <p className="text-label text-sub">
+              <p className="text-xs text-muted-foreground">
                 {index + 1} / {shown.length}
               </p>
-              <h2 id={titleId} className="font-semibold text-title">
+              <h2 id={titleId} className="font-semibold text-base">
                 {step.title}
               </h2>
               <p id={bodyId} className="mt-1 break-keep">

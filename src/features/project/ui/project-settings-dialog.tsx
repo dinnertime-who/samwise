@@ -105,7 +105,9 @@ export function ProjectSettingsDialog({
           />
         </Field>
         <div className="mb-1 flex">
-          <span className="w-21 shrink-0 text-sub leading-7.5">검수 주소</span>
+          <span className="w-18 shrink-0 text-muted-foreground leading-7.5">
+            검수 주소
+          </span>
           <div className="min-w-0 flex-1">
             <AddressField
               label="검수 주소"
@@ -113,7 +115,7 @@ export function ProjectSettingsDialog({
               value={saved?.inspectionUrl ?? ""}
               onCommit={changeUrl}
             >
-              <p className="mt-1 text-label text-sub">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {addressNote(scenarios.length - own, own)}
               </p>
             </AddressField>
@@ -131,7 +133,7 @@ export function ProjectSettingsDialog({
             프로젝트 지우기
           </Button>
           {last && (
-            <p className="text-label text-sub">
+            <p className="text-xs text-muted-foreground">
               마지막 프로젝트는 지울 수 없습니다. 다른 프로젝트를 만든 뒤 지워
               주세요.
             </p>
@@ -154,11 +156,7 @@ export function ProjectSettingsDialog({
         onClose={() => setConfirming(false)}
         actions={
           !blocked && (
-            <Button
-              size="lg"
-              disabledReason={waitingReason(preview)}
-              onClick={remove}
-            >
+            <Button disabledReason={waitingReason(preview)} onClick={remove}>
               프로젝트 지우기
             </Button>
           )
@@ -172,7 +170,7 @@ export function ProjectSettingsDialog({
               페이지 {project.pageCount}개와 시나리오 {project.scenarioCount}
               개가 함께 지워집니다.
             </p>
-            <p className="mt-1 text-sub">
+            <p className="mt-1 text-muted-foreground">
               projects/{project.folder} 폴더를 휴지통으로 옮깁니다.
             </p>
             <DeletionNote preview={preview} />

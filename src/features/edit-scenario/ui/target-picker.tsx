@@ -1,5 +1,5 @@
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Icon, Truncate } from "../../../shared/ui";
+import { Button, DialogTitle, Icon, Modal, Truncate } from "../../../shared/ui";
 import type { ElementPath } from "../../../shared/ui-spec";
 import {
   SpecFrame,
@@ -65,7 +65,6 @@ export function TargetPicker({
   onPick: (path: ElementPath) => void;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [area, setArea] = useState<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
@@ -79,17 +78,6 @@ export function TargetPicker({
   const marked = useBox(handle, stage, hover ?? current, scale);
   const allowed = (path: ElementPath) =>
     kind === "any" || context.expansion.spec.elements[path]?.type === "Input";
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    element.showModal();
-    const wanted =
-      list.current?.querySelector<HTMLElement>("[aria-current=true]") ??
-      list.current?.querySelector<HTMLElement>("button:not([aria-disabled])");
-    wanted?.focus();
-    return () => element.close();
-  }, []);
 
   useEffect(() => {
     if (!area) return;
@@ -118,28 +106,25 @@ export function TargetPicker({
     handle?.pathAt(event.clientX, event.clientY) ?? null;
 
   return (
-    <dialog
-      ref={dialog}
-      aria-label={title}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      className="m-auto flex h-[calc(100vh-64px)] w-[calc(100vw-64px)] max-w-295 flex-col rounded-box bg-panel text-ink"
+    <Modal
+      onClose={onClose}
+      firstFocus={(content) =>
+        content.querySelector<HTMLElement>("li [aria-current=true]") ??
+        content.querySelector<HTMLElement>("li button:not([aria-disabled])")
+      }
+      className="flex h-[calc(100vh-64px)] w-[calc(100vw-64px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-295"
     >
-      <div className="flex h-12 shrink-0 items-center gap-3 border-line border-b px-4">
-        <h2 className="min-w-0 flex-1 truncate font-semibold text-title">
+      <div className="flex h-12 shrink-0 items-center gap-3 border-border border-b px-4">
+        <DialogTitle className="min-w-0 flex-1 truncate font-semibold">
           {title}
-        </h2>
-        <p role="status" className="text-label text-sub">
+        </DialogTitle>
+        <p role="status" className="text-xs text-muted-foreground">
           {kind === "input" &&
             (refused
               ? "입력창만 고를 수 있습니다."
               : "글자를 넣을 입력창을 고릅니다.")}
         </p>
-        <Button size="lg" onClick={onClose}>
-          취소
-        </Button>
+        <Button onClick={onClose}>취소</Button>
       </div>
       <div className="flex min-h-0 flex-1">
         <div
@@ -165,7 +150,7 @@ export function TargetPicker({
               }}
             >
               <div
-                className="bg-panel"
+                className="bg-background"
                 style={{
                   width,
                   transform: `scale(${scale})`,
@@ -184,7 +169,7 @@ export function TargetPicker({
               {marked && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute outline-2 outline-design outline-solid ring-1 ring-panel"
+                  className="pointer-events-none absolute outline-2 outline-design outline-solid ring-1 ring-background"
                   style={marked}
                 />
               )}
@@ -194,7 +179,7 @@ export function TargetPicker({
         <ul
           ref={list}
           aria-label="요소 목록"
-          className="w-72 shrink-0 overflow-y-auto border-line border-l py-2"
+          className="w-72 shrink-0 overflow-y-auto border-border border-l p-2"
         >
           {rows.map((row) => (
             <li key={row.path}>
@@ -207,8 +192,8 @@ export function TargetPicker({
                 onClick={() => pick(row.path)}
                 onFocus={() => setHover(row.path)}
                 onMouseEnter={() => setHover(row.path)}
-                className="flex h-7 w-full items-center gap-2 pr-3 text-left hover:bg-chrome focus-visible:-outline-offset-2 aria-disabled:text-sub aria-[current=true]:bg-pick aria-[current=true]:font-semibold"
-                style={{ paddingLeft: 16 + row.depth * 18 }}
+                className="flex h-7 w-full items-center gap-2 rounded-md pr-2 text-left hover:bg-muted focus-visible:-outline-offset-2 aria-disabled:text-muted-foreground aria-[current=true]:bg-pick aria-[current=true]:font-semibold"
+                style={{ paddingLeft: 8 + row.depth * 18 }}
               >
                 <Icon name={row.icon} size={14} />
                 <Truncate text={row.label} />
@@ -217,6 +202,6 @@ export function TargetPicker({
           ))}
         </ul>
       </div>
-    </dialog>
+    </Modal>
   );
 }

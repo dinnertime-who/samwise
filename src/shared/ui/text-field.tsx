@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
+import { Input } from "#kit/input";
 import { useDraft } from "../lib/use-draft";
-import { CONTROL } from "./control";
 
 type TextFieldProps = Omit<
   ComponentProps<"input">,
@@ -12,13 +12,7 @@ type TextFieldProps = Omit<
   onCommit: (value: string) => void;
 };
 
-export function TextField({
-  label,
-  value,
-  onCommit,
-  className = "",
-  ...rest
-}: TextFieldProps) {
+export function TextField({ label, value, onCommit, ...rest }: TextFieldProps) {
   const { inputProps } = useDraft({
     value,
     onCommit,
@@ -26,13 +20,12 @@ export function TextField({
     parse: (text) => text,
   });
   return (
-    <input
+    <Input
       {...rest}
       {...inputProps}
       type="text"
       aria-label={label}
       spellCheck={false}
-      className={`${CONTROL} ${className}`}
     />
   );
 }

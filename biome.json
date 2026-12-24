@@ -38,6 +38,12 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/shared/ui/kit/**"],
+      "linter": { "enabled": false }
+    }
+  ],
   "css": {
     "parser": { "tailwindDirectives": true }
   }

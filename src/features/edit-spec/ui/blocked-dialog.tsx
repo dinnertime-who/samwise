@@ -89,7 +89,6 @@ export function BlockedDialog({ editor }: { editor: SpecEditor }) {
         actions={
           unreadable && (
             <Button
-              size="lg"
               onClick={() =>
                 revealWorkspace().catch((error) => showAlert(errorLine(error)))
               }
@@ -104,7 +103,10 @@ export function BlockedDialog({ editor }: { editor: SpecEditor }) {
             <p>{text?.reason}</p>
             <ul className="mt-2 max-h-60 overflow-y-auto">
               {rows(library, blocked).map((row) => (
-                <li key={row} className="break-all border-line border-t py-1.5">
+                <li
+                  key={row}
+                  className="break-all border-border border-t py-1.5"
+                >
                   {row}
                 </li>
               ))}

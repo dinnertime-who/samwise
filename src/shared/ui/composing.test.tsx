@@ -49,7 +49,12 @@ test.each(Object.entries(fields))(
     );
     // 분류 칸은 '새 분류…'를 고르면 입력칸이 된다.
     const select = view.queryByLabelText("분류");
-    if (select) fireEvent.change(select, { target: { value: "\n" } });
+    if (select) {
+      fireEvent.keyDown(select, { key: "ArrowDown" });
+      const add = view.getByRole("option", { name: "새 분류…" });
+      fireEvent.keyDown(add, { key: "Enter" });
+      outside.mockClear();
+    }
     const input = view.getByLabelText(/^(칸( 색)?|새 분류 이름)$/);
     fireEvent.change(input, { target: { value: "222222" } });
 

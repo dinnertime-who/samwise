@@ -84,7 +84,6 @@ function SaveFailureDialog() {
       actions={
         !conflict && (
           <Button
-            size="lg"
             variant="primary"
             data-autofocus
             onClick={() => {
@@ -130,7 +129,7 @@ function SecretStoreDialog({
       cancelLabel="닫기"
       onClose={onClose}
       actions={
-        <Button size="lg" variant="primary" data-autofocus onClick={onRetry}>
+        <Button variant="primary" data-autofocus onClick={onRetry}>
           다시 시도
         </Button>
       }
@@ -138,7 +137,9 @@ function SecretStoreDialog({
       {block && (
         <>
           <p>{STORE_HELP[block.unavailable]}</p>
-          <p className="mt-1 break-all text-label text-sub">{block.message}</p>
+          <p className="mt-1 break-all text-xs text-muted-foreground">
+            {block.message}
+          </p>
         </>
       )}
     </Dialog>
@@ -191,7 +192,6 @@ function RefusedDialog({
       actions={
         state?.refusal.noUrl && (
           <Button
-            size="lg"
             variant="primary"
             data-autofocus
             onClick={() => {

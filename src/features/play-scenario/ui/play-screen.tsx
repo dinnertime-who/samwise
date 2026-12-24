@@ -51,7 +51,7 @@ function Target({
   };
   // 흰 선은 안팎에 둔다. 파란 버튼 위에서도 테두리가 보인다.
   const mark =
-    "absolute border-2 border-design ring-1 ring-panel inset-ring-1 inset-ring-panel";
+    "absolute border-2 border-design ring-1 ring-background inset-ring-1 inset-ring-background";
   if (!onPress) {
     return <div aria-hidden="true" data-next className={mark} style={style} />;
   }
@@ -129,7 +129,7 @@ export function PlayScreen({
             key={pageKey}
             ref={setScroller}
             data-screen
-            className={`overflow-auto bg-panel ${shown.turned ? "animate-page-in" : ""}`}
+            className={`overflow-auto bg-background ${shown.turned ? "animate-page-in" : ""}`}
             style={{ ...viewport, ...style.content }}
           >
             {/* biome-ignore lint/a11y/noStaticElementInteractions: 누른 곳 때문에 초점이 빠지지 않게 한다 */}

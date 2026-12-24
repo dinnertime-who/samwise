@@ -1,4 +1,5 @@
 import { redoDocument, undoDocument } from "../entities/workspace";
+import { modalOpen } from "../shared/lib/overlay";
 
 const TYPING = "input, textarea, [contenteditable]";
 
@@ -9,8 +10,7 @@ export function bindUndoKeys(): void {
       return;
     }
     const target = event.target as HTMLElement;
-    if (target.closest(TYPING) || document.querySelector("dialog[open]"))
-      return;
+    if (target.closest(TYPING) || modalOpen()) return;
     event.preventDefault();
     if (event.shiftKey) redoDocument();
     else undoDocument();

@@ -31,7 +31,7 @@ export function ScenarioExample() {
         <div className="grid w-full grid-cols-[1fr_240px_1fr] items-center">
           <div className="flex items-center gap-2.5">
             <IconButton icon="back" label="페이지로 돌아가기" />
-            <h2 className="truncate font-semibold text-title">관리자 로그인</h2>
+            <h2 className="truncate font-semibold text-base">관리자 로그인</h2>
           </div>
           <span className="w-full">
             <Segmented
@@ -42,13 +42,11 @@ export function ScenarioExample() {
             />
           </span>
           <div className="flex items-center justify-end gap-3">
-            <p className="text-right text-label text-sub">
-              <span className="block text-ink">localhost:3000</span>
+            <p className="text-right text-xs text-muted-foreground">
+              <span className="block text-foreground">localhost:3000</span>
               프로젝트 주소
             </p>
-            <Button variant="primary" size="lg">
-              검수 시작
-            </Button>
+            <Button variant="primary">검수 시작</Button>
           </div>
         </div>
       }

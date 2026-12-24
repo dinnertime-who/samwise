@@ -9,12 +9,10 @@ const DRAG = 4;
 /** 누른 채 옮겨 놓으면 `drop`에 놓은 화면 좌표를 알린다. */
 function drag(start: PointerEvent, drop: (x: number, y: number) => void) {
   const { clientX, clientY } = start;
-  const popup = (start.target as Element).closest<HTMLElement>("[popover]");
   const up = (event: globalThis.PointerEvent) => {
     window.removeEventListener("pointerup", up);
     const moved = Math.hypot(event.clientX - clientX, event.clientY - clientY);
     if (moved <= DRAG) return;
-    popup?.hidePopover();
     drop(event.clientX, event.clientY);
   };
   window.addEventListener("pointerup", up);
@@ -43,15 +41,19 @@ export function PlacePage({
       icon: "page" as const,
       onSelect: () => onPlace(page.id),
       onPointerDown: positionAt
-        ? (event: PointerEvent) =>
-            drag(event, (x, y) => {
-              const at = positionAt(x, y);
-              if (at) onPlace(page.id, at);
-            })
+        ? (event: PointerEvent, closeThen: (action: () => void) => void) =>
+            drag(event, (x, y) =>
+              closeThen(() => {
+                const at = positionAt(x, y);
+                if (at) onPlace(page.id, at);
+              }),
+            )
         : undefined,
     }));
   if (items.length === 0) {
-    return <p className="text-caption">페이지를 먼저 만들어 주세요.</p>;
+    return (
+      <p className="text-muted-foreground">페이지를 먼저 만들어 주세요.</p>
+    );
   }
   return (
     <MenuButton

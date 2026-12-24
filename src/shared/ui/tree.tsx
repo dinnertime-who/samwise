@@ -137,7 +137,7 @@ export function Tree({
           {section.title && (
             <div
               aria-hidden="true"
-              className="truncate px-4 pt-3 pb-1 text-label text-sub"
+              className="truncate px-4 pt-3.5 pb-1 text-xs text-muted-foreground"
             >
               {section.title}
             </div>
@@ -160,7 +160,7 @@ export function Tree({
   );
 }
 
-const ROW = "mx-2 flex h-7 items-center gap-2 rounded-control pr-2 text-left";
+const ROW = "mx-2 flex h-7 items-center gap-2 rounded-md pr-2 text-left";
 
 function TreeItem({
   row,
@@ -180,9 +180,9 @@ function TreeItem({
   onToggle: (id: string) => void;
 }) {
   const { node, depth, expanded } = row;
-  let tone = "hover:bg-chrome [&_svg]:text-sub";
-  if (open) tone = "bg-hit font-semibold [&_svg]:text-caption";
-  if (selected) tone = "bg-pick font-semibold text-pick-ink";
+  let tone = "hover:bg-muted [&_svg]:text-muted-foreground";
+  if (open) tone = "bg-accent font-medium [&_svg]:text-muted-foreground";
+  if (selected) tone = "bg-pick font-medium text-pick-ink";
   return (
     <button
       {...attributes}
@@ -231,7 +231,11 @@ function TreeItem({
           <Tag key={text}>{text}</Tag>
         ),
       )}
-      {node.tag && <Tag>{node.tag}</Tag>}
+      {node.tag && (
+        <span className="shrink-0 font-normal text-2xs text-muted-foreground">
+          {node.tag}
+        </span>
+      )}
       {node.tag && <span className="sr-only"> 소속</span>}
     </button>
   );
@@ -247,7 +251,7 @@ export function ListButton({
     <button
       type="button"
       {...rest}
-      className={`${ROW} w-[calc(100%-16px)] pl-2 text-sub hover:bg-chrome`}
+      className={`${ROW} w-[calc(100%-16px)] pl-2 text-muted-foreground hover:bg-muted hover:text-foreground`}
     >
       <Icon name={icon} />
       {children}

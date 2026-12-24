@@ -97,7 +97,7 @@ export function ComponentEditorPage({ shell }: { shell: Shell }) {
             onOpen={openDocument}
           />
           {editor && (
-            <div className="max-h-1/2 shrink-0 overflow-y-auto border-line border-t pb-2">
+            <div className="max-h-1/2 shrink-0 overflow-y-auto border-border border-t pb-2">
               <ElementTree editor={editor} />
             </div>
           )}

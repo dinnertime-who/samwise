@@ -42,7 +42,6 @@ export function ProblemNotice({ session }: { session: Session }) {
         onClose={() => setOpen(false)}
         actions={
           <Button
-            size="lg"
             onClick={() =>
               revealWorkspace().catch((error) => showAlert(errorLine(error)))
             }
@@ -53,9 +52,9 @@ export function ProblemNotice({ session }: { session: Session }) {
       >
         <ul className="max-h-80 overflow-y-auto">
           {list.map((row) => (
-            <li key={row.key} className="border-line border-t py-2">
+            <li key={row.key} className="border-border border-t py-2">
               <p className="break-all font-semibold">{row.where}</p>
-              <p className="text-sub">{row.why}</p>
+              <p className="text-muted-foreground">{row.why}</p>
             </li>
           ))}
         </ul>

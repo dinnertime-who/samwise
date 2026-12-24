@@ -31,7 +31,7 @@ function Ring({ box, className }: { box: Box; className: string }) {
       className={`pointer-events-none absolute border-3 ${className}`}
       style={{ left: x, top: y, width, height }}
     >
-      <span className="absolute inset-0 border-2 border-panel" />
+      <span className="absolute inset-0 border-2 border-background" />
     </span>
   );
 }
@@ -41,7 +41,11 @@ export function Shot({ src, alt, scale, actualSize, ring, onSize }: ShotProps) {
   const [size, setSize] = useState<Size | null>(null);
   const [broken, setBroken] = useState(false);
   if (broken) {
-    return <p className="m-auto p-4 text-sub">이미지를 읽지 못했습니다.</p>;
+    return (
+      <p className="m-auto p-4 text-muted-foreground">
+        이미지를 읽지 못했습니다.
+      </p>
+    );
   }
   const full = size ? size.width + PAD * 2 : undefined;
   return (

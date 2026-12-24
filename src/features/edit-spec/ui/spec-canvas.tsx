@@ -25,7 +25,7 @@ function useKeys(editor: SpecEditor, area: HTMLElement | null) {
     const main = area?.closest("main");
     if (!main) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.target as Element).closest("dialog, input, select")) return;
+      if ((event.target as Element).closest("input, [role=combobox]")) return;
       const current = latest.current;
       const handled = handleSpecKey(event, {
         enter: () => current.enter(),
@@ -106,7 +106,7 @@ export function SpecCanvas({
         <div
           ref={setContent}
           data-scaled
-          className={`w-max ${paper ? "bg-panel" : ""}`}
+          className={`w-max ${paper ? "bg-background" : ""}`}
           style={style.content}
         >
           <SpecFrame

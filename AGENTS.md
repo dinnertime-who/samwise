@@ -9,6 +9,7 @@
 - 노드 편집: React Flow (`@xyflow/react`)
 - UI 스펙 렌더링과 AI UI 생성: json-render (`@json-render/core`, `@json-render/react`)
 - 스타일: Tailwind CSS v4
+- UI 부품: shadcn/ui (`radix-nova` 모양, Radix, lucide 아이콘)
 - 상태 관리: Zustand (`@json-render/zustand`)
 - 검수기(`inspector/`): Node 사이드카, Playwright (`playwright-core`)
 - 테스트: Vitest, Rust 테스트
@@ -38,6 +39,15 @@
 ## 파일 이름
 
 - `src/`의 파일과 폴더 이름은 kebab-case로 쓴다. 컴포넌트 이름은 PascalCase를 유지한다. 예: `user-card.tsx`에서 `UserCard`를 내보낸다. `pnpm check`가 파일 이름을 검사한다.
+
+## UI 부품
+
+- `src/shared/ui/kit/`은 shadcn CLI가 만든 원본이다. 직접 고치지 않으며 린트에서 뺀다. 추가는 `pnpm dlx shadcn@latest add <이름>`, 가져오기는 `#kit/<이름>`으로 한다. 쓰지 않는 부품은 두지 않는다.
+- 화면은 `src/shared/ui`의 감싼 부품을 먼저 쓴다. 한글 조합 중의 Enter와 Esc, 막힌 이유, 초점 되돌리기를 여기서 처리한다.
+- 버튼을 막을 때는 `disabled` 대신 `disabledReason`에 이유를 준다.
+- Radix는 문서에서 Esc를 먼저 받아 `defaultPrevented`로 만든다. Esc를 자기가 쓰는 입력칸은 `stopPropagation`으로 알린다.
+- 메뉴와 창은 `body` 아래에 그려진다. 화면 전체의 키나 누르기를 받는 코드는 `src/shared/lib/overlay.ts`로 그 안에서 온 것인지 확인한다.
+- 화면이 잠기면 애니메이션의 시계가 멈춘다. `scripts/app-driver.mjs`로 사진을 찍기 전에 `document.getAnimations()`를 끝낸다.
 
 ## Rust 구조
 

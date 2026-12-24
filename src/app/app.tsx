@@ -24,7 +24,7 @@ function Screen() {
   return (
     <AppShell>
       {view.phase === "opening" && (
-        <p role="status" className="pt-40 text-center text-sub">
+        <p role="status" className="pt-40 text-center text-muted-foreground">
           {view.name} 여는 중
         </p>
       )}

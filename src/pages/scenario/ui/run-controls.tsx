@@ -17,20 +17,20 @@ export function RunControls({
 }) {
   return (
     <>
-      <p className="min-w-0 text-right text-label leading-tight">
+      <p className="min-w-0 text-right text-xs leading-tight">
         {address ? (
           <>
             <span className="block truncate font-semibold">
               {shortAddress(address.url)}
             </span>
-            <span className="block truncate text-sub">
+            <span className="block truncate text-muted-foreground">
               {address.from === "project"
                 ? "프로젝트 주소"
                 : "이 시나리오에만 정한 주소"}
             </span>
           </>
         ) : (
-          <span className="text-sub">검수 주소 없음</span>
+          <span className="text-muted-foreground">검수 주소 없음</span>
         )}
       </p>
       <RunStatus

@@ -99,13 +99,13 @@ function Picked({
   const more = problems.length - SHOWN_PROBLEMS;
   return (
     <div className="px-3 pb-2.5">
-      <p className="break-all text-caption text-label">
+      <p className="break-all text-muted-foreground text-xs">
         {addressLine(project, scenario)}
       </p>
       {problems.length > 0 && (
         <ul
           aria-label="재생과 검수를 막는 이유"
-          className="mt-1.5 text-label text-ink"
+          className="mt-1.5 text-xs text-foreground"
         >
           {problems.slice(0, SHOWN_PROBLEMS).map((problem) => {
             const text = problemText(problem, scenario, project);
@@ -119,7 +119,7 @@ function Picked({
               </li>
             );
           })}
-          {more > 0 && <li className="text-caption">외 {more}개</li>}
+          {more > 0 && <li className="text-muted-foreground">외 {more}개</li>}
         </ul>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -272,7 +272,7 @@ export function ScenarioList({
       >
         {groups.map((group) => (
           <section key={group.id} aria-label={group.title}>
-            <h3 className="truncate px-4 pt-3 pb-1 text-label text-sub">
+            <h3 className="truncate px-4 pt-3 pb-1 text-xs text-muted-foreground">
               {group.title}
             </h3>
             {group.items.map((item) => {
@@ -283,7 +283,7 @@ export function ScenarioList({
               return (
                 <div
                   key={item.id}
-                  className={`mx-1.5 rounded-box ${picked ? "bg-pick" : ""}`}
+                  className={`mx-1.5 rounded-xl ${picked ? "bg-pick" : ""}`}
                 >
                   <button
                     {...itemProps(item.id)}
@@ -291,7 +291,7 @@ export function ScenarioList({
                     aria-pressed={picked}
                     onClick={() => onSelect(picked ? null : item.id)}
                     onDoubleClick={() => onOpen(item.id)}
-                    className="block w-full rounded-box px-3 py-2 text-left"
+                    className="block w-full rounded-xl px-3 py-2 text-left"
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="flex min-w-0 flex-1 font-semibold">
@@ -299,7 +299,7 @@ export function ScenarioList({
                       </span>
                       {mark?.(item.id, picked)}
                     </span>
-                    <span className="block text-caption text-label">
+                    <span className="block text-muted-foreground text-xs">
                       {item.summary}
                     </span>
                     {note?.(item.id, picked)}

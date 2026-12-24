@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { useTooltip } from "./tooltip";
+import { useEffect, useRef, useState } from "react";
+import { Tooltip } from "./tooltip";
 
 /**
  * 앞을 줄일 때는 `rtl` 칸에 넣고 글의 양 끝에 둬 차례를 지킨다. `<bdi>`로 감싸면 WebKit이
@@ -24,29 +24,28 @@ export function Truncate({
   className = "",
 }: TruncateProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const { show, hide, tooltip } = useTooltip(text);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const showIfCut = () => {
-      if (element.scrollWidth > element.clientWidth) show(element);
-    };
+    const show = () => setShown(element.scrollWidth > element.clientWidth);
+    const hide = () => setShown(false);
     const host = element.closest("button, a, [tabindex]");
-    element.addEventListener("mouseenter", showIfCut);
+    element.addEventListener("mouseenter", show);
     element.addEventListener("mouseleave", hide);
-    host?.addEventListener("focus", showIfCut);
+    host?.addEventListener("focus", show);
     host?.addEventListener("blur", hide);
     return () => {
-      element.removeEventListener("mouseenter", showIfCut);
+      element.removeEventListener("mouseenter", show);
       element.removeEventListener("mouseleave", hide);
-      host?.removeEventListener("focus", showIfCut);
+      host?.removeEventListener("focus", show);
       host?.removeEventListener("blur", hide);
     };
-  }, [show, hide]);
+  }, []);
 
   return (
-    <>
+    <Tooltip text={text} open={shown}>
       <span
         ref={ref}
         dir={keep === "end" ? "rtl" : undefined}
@@ -54,7 +53,6 @@ export function Truncate({
       >
         {keep === "end" ? `${LTR}${text}${LTR}` : <bdi dir="ltr">{text}</bdi>}
       </span>
-      {tooltip}
-    </>
+    </Tooltip>
   );
 }

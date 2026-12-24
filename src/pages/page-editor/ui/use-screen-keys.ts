@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { inOverlay } from "../../../shared/lib/overlay";
 import { useMediaQuery } from "../../../shared/lib/use-media-query";
 
 /** 창이 좁으면 목록의 Esc는 펼친 목록을 닫는 데 쓴다. */
@@ -14,7 +15,7 @@ export function useLeaveKey(selected: boolean, onLeave: () => void) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || latest.current.selected) return;
       const target = event.target as Element;
-      if (target.closest("dialog, [popover], input, select, textarea")) return;
+      if (inOverlay(target) || target.closest("input, textarea")) return;
       if (!target.closest(areas)) return;
       event.preventDefault();
       event.stopPropagation();

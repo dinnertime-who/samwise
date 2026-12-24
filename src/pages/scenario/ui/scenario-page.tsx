@@ -17,6 +17,7 @@ import { ScenarioPlayer } from "../../../features/play-scenario";
 import { ProjectSettingsDialog } from "../../../features/project";
 import { RoleDialog } from "../../../features/role";
 import { useFixSpot } from "../../../features/run-inspection";
+import { inOverlay } from "../../../shared/lib/overlay";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
 import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
@@ -59,9 +60,7 @@ function usePanelFocus() {
 /** 패널에서 Esc를 누르면 선택한 단계나 연결로 초점을 돌린다. */
 function leavePanel(event: KeyboardEvent, selection: StepSelection | null) {
   // 안쪽의 입력칸이나 메뉴, 창이 쓴 Esc는 넘긴다.
-  const taken =
-    event.defaultPrevented ||
-    (event.target as Element).closest("dialog, [popover]");
+  const taken = event.defaultPrevented || inOverlay(event.target);
   if (event.key !== "Escape" || taken || !selection) return;
   const holder = selection.type === "step" ? "step" : "connection";
   const id = CSS.escape(selection.id);
@@ -143,7 +142,7 @@ export function ScenarioPage({
             <IconButton icon="back" label="페이지 메인으로" onClick={onBack} />
             <div className="flex min-w-0 flex-col min-[1200px]:flex-row min-[1200px]:items-center min-[1200px]:gap-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <h1 className="flex min-w-0 font-semibold text-title">
+                <h1 className="flex min-w-0 font-semibold text-base">
                   <Truncate text={scenario.name || "이름 없음"} />
                 </h1>
                 {results.heading}

@@ -29,7 +29,7 @@ export function StaleSection({ editor }: { editor: SpecEditor }) {
   if (mine.length + theirs.length === 0) return null;
   return (
     <PanelSection title="남은 값">
-      <p className="mb-2 text-sub">
+      <p className="mb-2 text-muted-foreground">
         원본에서 없어진 요소에 바꾼 값이 남아 있습니다. 그리기에는 쓰지
         않습니다.
       </p>

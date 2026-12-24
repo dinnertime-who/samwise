@@ -35,7 +35,7 @@ export function StaleSettings({
   if (paths.length === 0) return null;
   return (
     <PanelSection title="남은 설정">
-      <p className="mb-2 text-sub">
+      <p className="mb-2 text-muted-foreground">
         없어진 요소에 요소별 설정이 남아 있습니다. 검사에는 쓰지 않습니다.
       </p>
       {paths.map((path) => (
@@ -91,7 +91,7 @@ export function InspectionSection({
             )
           }
         />
-        <p data-checked className="mt-1.5 mb-3 text-sub">
+        <p data-checked className="mt-1.5 mb-3 text-muted-foreground">
           {skipped ? SKIPPED[skipped] : checkedText(type, chosen)}
         </p>
         <Field label="선택자">
@@ -107,7 +107,9 @@ export function InspectionSection({
             onDone={endCoalescing}
           />
         </Field>
-        <p className="text-sub">{lookupText(type, setting?.mark)}</p>
+        <p className="text-muted-foreground">
+          {lookupText(type, setting?.mark)}
+        </p>
       </PanelSection>
       <StaleSettings page={page} paths={staleUnder(editor.expansion, path)} />
     </>

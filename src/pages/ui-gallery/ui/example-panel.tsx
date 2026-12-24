@@ -44,7 +44,7 @@ export function ExamplePanel({ onMove }: { onMove: () => void }) {
         actions={<Button variant="text">원본 열기</Button>}
       />
       <PanelSection title="소속">
-        <p className="flex items-center gap-3 text-sub">
+        <p className="flex items-center gap-3 text-muted-foreground">
           <Tag>워크스페이스</Tag>모든 프로젝트가 함께 씀
         </p>
         <Button variant="text" className="mt-2" onClick={onMove}>
@@ -55,7 +55,7 @@ export function ExamplePanel({ onMove }: { onMove: () => void }) {
         <Field label="글자" changed={text !== "버튼"}>
           <TextField label="글자" value={text} onCommit={setText} />
         </Field>
-        <div className="mb-2.5 ml-21 flex justify-between text-label text-sub">
+        <div className="mb-2.5 ml-18 flex justify-between text-xs text-muted-foreground">
           <span>원본은 '버튼'</span>
           <Button variant="text" icon="undo" onClick={() => setText("버튼")}>
             원본 값으로

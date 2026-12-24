@@ -108,7 +108,7 @@ export function ScenarioPlayer({
   return (
     <div ref={steps > 1 ? undefined : alone} className="flex h-full flex-col">
       {steps > 1 && (
-        <div className="flex h-12 shrink-0 items-center gap-2 border-line border-b bg-panel px-4">
+        <div className="flex h-12 shrink-0 items-center gap-2 border-border border-b bg-background px-4">
           <div className="w-36 shrink-0">
             <Segmented
               label="재생 방식"
@@ -139,11 +139,15 @@ export function ScenarioPlayer({
           >
             {done && (
               <>
-                <Icon name="check" size={14} className="text-sub" />
+                <Icon
+                  name="check"
+                  size={14}
+                  className="text-muted-foreground"
+                />
                 <span className="font-semibold">끝까지 재생함</span>
               </>
             )}
-            <span className="text-sub">
+            <span className="text-muted-foreground">
               {step + 1} / {steps} 단계
             </span>
             <span className="truncate">

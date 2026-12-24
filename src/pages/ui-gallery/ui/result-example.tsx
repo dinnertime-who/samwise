@@ -41,8 +41,8 @@ function Example({ result, imageBase, positions }: Stored) {
           <div className="flex min-w-0 items-center gap-2.5">
             <IconButton icon="back" label="페이지로 돌아가기" />
             <p className="truncate">
-              <span className="font-semibold text-title">{verdict.label}</span>{" "}
-              <span className="text-sub">{verdict.note}</span>
+              <span className="font-semibold text-base">{verdict.label}</span>{" "}
+              <span className="text-muted-foreground">{verdict.note}</span>
             </p>
           </div>
           <Segmented
@@ -51,7 +51,10 @@ function Example({ result, imageBase, positions }: Stored) {
             options={MODES}
             onChange={() => {}}
           />
-          <p data-asked className="truncate text-right text-label text-sub">
+          <p
+            data-asked
+            className="truncate text-right text-xs text-muted-foreground"
+          >
             {asked}
           </p>
         </div>

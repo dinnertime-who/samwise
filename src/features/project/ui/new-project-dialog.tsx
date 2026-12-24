@@ -34,7 +34,6 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       actions={
         <Button
-          size="lg"
           variant="primary"
           type="submit"
           form={formId}

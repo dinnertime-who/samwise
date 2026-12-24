@@ -164,13 +164,13 @@ export function PageNode({
   const strong = selected || highlighted;
   const height = knownHeight(expansion, viewport) ?? viewport.height;
 
-  let ring = { outline: `${px}px solid var(--color-field)`, boxShadow: "" };
+  let ring = { outline: `${px}px solid var(--input)`, boxShadow: "" };
   if (highlighted) {
-    ring = { outline: `${3 * px}px solid var(--color-design)`, boxShadow: "" };
+    ring = { outline: `${2 * px}px solid var(--color-design)`, boxShadow: "" };
   } else if (selected) {
     ring = {
       outline: `${2 * px}px solid var(--color-design)`,
-      boxShadow: `0 0 0 ${px}px var(--color-panel)`,
+      boxShadow: `0 0 0 ${px}px var(--background)`,
     };
   }
 
@@ -203,12 +203,12 @@ export function PageNode({
         }}
       >
         {highlighted && (
-          <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-tag bg-design px-1 font-semibold text-label text-panel">
+          <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-sm bg-design px-1 font-semibold text-xs text-primary-foreground">
             {order}
           </span>
         )}
         <span
-          className={`truncate ${strong ? "font-semibold text-ink" : "text-caption"}`}
+          className={`truncate ${strong ? "font-semibold text-foreground" : "text-muted-foreground"}`}
         >
           {name}
         </span>
@@ -217,7 +217,7 @@ export function PageNode({
         inert
         aria-hidden="true"
         data-page-frame
-        className={`pointer-events-none bg-panel ${dimmed ? "opacity-45" : ""}`}
+        className={`pointer-events-none bg-background ${dimmed ? "opacity-45" : ""}`}
         style={{ width: viewport.width, height: visible ? undefined : height }}
       >
         {visible && <PageContent expansion={expansion} viewport={viewport} />}

@@ -38,7 +38,7 @@ function Banner({ result }: { result: RunResult }) {
     return (
       <p
         role="status"
-        className="shrink-0 border-line border-b bg-panel px-4 py-2 text-actual"
+        className="shrink-0 border-border border-b bg-background px-4 py-2 text-actual"
       >
         <span className="font-semibold">로그인 준비 실패.</span>{" "}
         {failureText(failure)}
@@ -49,7 +49,7 @@ function Banner({ result }: { result: RunResult }) {
   return (
     <p
       role="status"
-      className="shrink-0 border-line border-b bg-panel px-4 py-2"
+      className="shrink-0 border-border border-b bg-background px-4 py-2"
     >
       <span className="font-semibold">취소함.</span> 끝난 페이지의 결과만
       보여줍니다. 이미 실행한 행동은 되돌리지 않습니다.
@@ -77,7 +77,7 @@ function Stopped({
         // 이미지를 키보드로 굴릴 수 있어야 한다.
         // biome-ignore lint/a11y/noNoninteractiveTabindex: 스크롤 영역
         tabIndex={0}
-        className="flex min-h-0 flex-1 overflow-auto rounded-item border border-line bg-chrome"
+        className="flex min-h-0 flex-1 overflow-auto rounded-lg border border-border bg-sidebar"
       >
         {failure.screenshot ? (
           <Shot
@@ -87,7 +87,7 @@ function Stopped({
             actualSize={false}
           />
         ) : (
-          <p className="m-auto p-4 text-sub">{NO_IMAGE}</p>
+          <p className="m-auto p-4 text-muted-foreground">{NO_IMAGE}</p>
         )}
       </section>
     </div>
@@ -132,7 +132,7 @@ function Body({
   }
   if (!page.screen) {
     return (
-      <p className="m-auto p-4 text-caption">
+      <p className="m-auto p-4 text-muted-foreground">
         확인 못 함. {unknownText(result)}
       </p>
     );
@@ -162,7 +162,7 @@ export function ResultView(props: ResultViewProps) {
       {!props.graph && <Banner result={result} />}
       {props.graph ?? (
         <div
-          className={`shrink-0 border-line border-b ${stale ? "stale-result" : ""}`}
+          className={`shrink-0 border-border border-b ${stale ? "stale-result" : ""}`}
         >
           <ResultGraph
             nodes={graphNodes(result)}

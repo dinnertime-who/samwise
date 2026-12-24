@@ -35,7 +35,7 @@ export function useOriginal(
 
 function Original({ text, onReset }: { text: string; onReset: () => void }) {
   return (
-    <div className="mb-2.5 ml-21 flex justify-between gap-2 text-label text-sub">
+    <div className="mb-2.5 ml-18 flex justify-between gap-2 text-xs text-muted-foreground">
       <span className="min-w-0 break-all">원본은 {text}</span>
       <Button variant="text" icon="undo" onClick={onReset}>
         원본 값으로

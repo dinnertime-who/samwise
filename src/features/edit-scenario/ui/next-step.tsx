@@ -49,7 +49,7 @@ export function NextStep({
           <Truncate text={shown} />
         </MenuButton>
       ) : (
-        <span className="text-label text-sub">
+        <span className="text-xs text-muted-foreground">
           페이지를 하나 더 놓으면 이을 수 있습니다.
         </span>
       )}

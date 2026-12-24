@@ -36,7 +36,7 @@ export function Progressing({
   const { progress } = state;
   const login = loginProgressText(progress, now);
   return (
-    <div className="shrink-0 border-line border-b">
+    <div className="shrink-0 border-border border-b">
       {(state.canceling || login) && (
         <p className="px-4 pt-2 font-semibold">
           {state.canceling ? "취소하는 중" : login}

@@ -11,7 +11,7 @@ import { Fold } from "./fold.tsx";
 function Passed() {
   return (
     <p className="flex items-center gap-2 pb-2">
-      <Icon name="check" size={14} className="text-sub" />
+      <Icon name="check" size={14} className="text-muted-foreground" />
       통과
     </p>
   );

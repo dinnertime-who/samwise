@@ -79,7 +79,7 @@ function useOnScreen(x: number, y: number, height: number): boolean {
   });
 }
 
-const HANDLE = "size-3.5! border-[1.5px]! border-sub! bg-panel!";
+const HANDLE = "size-3! border-[1.5px]! border-mark! bg-background!";
 
 export function StepNode({
   id,
@@ -121,7 +121,7 @@ export function StepNode({
       onFocus={(event) => {
         if (event.currentTarget.matches(":focus-visible")) actions?.focused(id);
       }}
-      className="rounded-box"
+      className="rounded-xl"
       style={{
         width: CARD_WIDTH,
         outlineWidth: 2 / zoom,
@@ -129,12 +129,12 @@ export function StepNode({
       }}
     >
       <div
-        className={`overflow-hidden rounded-box border bg-panel ${data.selected ? "border-design outline-2 outline-design outline-solid" : "border-field"}`}
+        className={`overflow-hidden rounded-xl border bg-background ${data.selected ? "border-design outline-2 outline-design outline-solid" : "border-input shadow-sm"}`}
       >
         <div
           inert
           aria-hidden="true"
-          className="pointer-events-none overflow-hidden border-line border-b"
+          className="pointer-events-none overflow-hidden border-border border-b"
           style={{ height }}
         >
           {visible && expansion && (
@@ -152,20 +152,22 @@ export function StepNode({
         <div aria-hidden="true" className="px-4 py-3">
           <div className="flex items-baseline gap-2">
             {order !== undefined && (
-              <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-tag bg-hit px-1 font-semibold text-label">
+              <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-sm bg-foreground px-1 font-semibold text-xs text-primary-foreground">
                 {order}
               </span>
             )}
-            <span className="min-w-0 flex-1 truncate font-semibold text-title">
+            <span className="min-w-0 flex-1 truncate font-semibold text-base">
               {name}
             </span>
-            {start && <span className="shrink-0 text-sub">시작</span>}
+            {start && (
+              <span className="shrink-0 text-xs text-muted-foreground">
+                시작
+              </span>
+            )}
           </div>
           {lines.length > 0 && (
             <>
-              <p className="mt-2 font-semibold text-label text-sub">
-                기대 결과
-              </p>
+              <p className="mt-2.5 text-xs text-muted-foreground">기대 결과</p>
               {lines.map((line, index) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: 같은 줄이 둘일 수 있다
                 <p key={index} className="truncate">

@@ -42,7 +42,7 @@ export function PasswordForm({
 
   return (
     <form onSubmit={submit} className="mt-2">
-      <p className="mb-1 break-all text-label">
+      <p className="mb-1 break-all text-xs">
         이 비밀번호는 {shortAddress(origin)}에만 입력합니다.
       </p>
       <div className="flex gap-2">

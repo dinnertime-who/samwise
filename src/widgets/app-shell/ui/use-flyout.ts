@@ -1,11 +1,12 @@
 import { type FocusEvent, useEffect, useRef, useState } from "react";
+import { inOverlay } from "../../../shared/lib/overlay";
 import { useMediaQuery } from "../../../shared/lib/use-media-query";
 
 /** 창 폭이 이보다 좁으면 목록을 접는다. */
 const NARROW = "(max-width: 1199px)";
 
 const FOCUSABLE =
-  '[role="treeitem"][tabindex="0"], button, input, select, [tabindex="0"]';
+  '[role="treeitem"][tabindex="0"], button, input, [tabindex="0"]';
 
 /**
  * 접힌 목록을 위로 잠깐 펼치는 동작. 펼치면 초점이 목록으로 가고,
@@ -30,9 +31,7 @@ export function useFlyout() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       // 안쪽의 입력칸이나 메뉴, 확인 창이 쓴 Esc 는 넘긴다.
-      const taken =
-        event.defaultPrevented ||
-        (event.target as Element).closest?.("dialog, [popover]");
+      const taken = event.defaultPrevented || inOverlay(event.target);
       if (event.key !== "Escape" || taken) return;
       setWanted(false);
       rail.current
@@ -42,7 +41,9 @@ export function useFlyout() {
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       const inside =
-        list.current?.contains(target) || rail.current?.contains(target);
+        list.current?.contains(target) ||
+        rail.current?.contains(target) ||
+        inOverlay(target);
       if (!inside) setWanted(false);
     };
     document.addEventListener("keydown", onKeyDown);
@@ -59,7 +60,7 @@ export function useFlyout() {
     const inside =
       list.current?.contains(next) ||
       rail.current?.contains(next) ||
-      next.closest("dialog");
+      inOverlay(next);
     if (!inside) setWanted(false);
   };
 

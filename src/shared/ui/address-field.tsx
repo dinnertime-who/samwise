@@ -1,7 +1,7 @@
 import { type ReactNode, useId, useState } from "react";
+import { Input } from "#kit/input";
 import { readAddress } from "../lib/address-text";
 import { takenByComposition } from "../lib/composing";
-import { CONTROL } from "./control";
 
 /**
  * 검수 주소의 입력칸. Enter 나 초점이 나갈 때 다듬은 주소를 알린다. 못 쓰는 주소는 알리지
@@ -41,7 +41,7 @@ export function AddressField({
 
   return (
     <div>
-      <input
+      <Input
         type="text"
         data-autofocus={autofocus}
         aria-label={label}
@@ -64,10 +64,9 @@ export function AddressField({
             setError(null);
           }
         }}
-        className={CONTROL}
       />
       {error && (
-        <p id={errorId} role="alert" className="mt-1 text-actual text-label">
+        <p id={errorId} role="alert" className="mt-1 text-actual text-xs">
           {error}
         </p>
       )}

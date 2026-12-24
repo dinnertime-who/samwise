@@ -110,7 +110,7 @@ function Heading({ view }: { view: ViewedRun }) {
     <>
       {verdict && <VerdictMark verdict={verdict} />}
       {verdict?.state === "passed" && verdict.note && (
-        <span className="flex min-w-0 text-label text-sub">
+        <span className="flex min-w-0 text-xs text-muted-foreground">
           <Truncate text={verdict.note} />
         </span>
       )}
@@ -130,8 +130,8 @@ function Meta({ view }: { view: ViewedRun }) {
   const { result, changed } = view;
   if (!result) return null;
   return (
-    <div className="flex min-w-0 shrink-0 items-center gap-2.5 text-label">
-      <span className="flex min-w-0 max-w-40 text-sub">
+    <div className="flex min-w-0 shrink-0 items-center gap-2.5 text-xs">
+      <span className="flex min-w-0 max-w-40 text-muted-foreground">
         <Truncate text={shortAddress(result.url)} />
       </span>
       {changed && <span className="shrink-0 font-semibold">검수 후 바뀜</span>}
@@ -183,7 +183,7 @@ function Content({
     return (
       <>
         {graph}
-        <p className="m-auto p-4 text-caption">
+        <p className="m-auto p-4 text-muted-foreground">
           검수가 끝나면 여기에 결과가 나옵니다.
         </p>
       </>
@@ -247,7 +247,7 @@ export function useResultsTab(
 
   return {
     heading: running ? (
-      <span className="shrink-0 text-caption">검수 중</span>
+      <span className="shrink-0 text-muted-foreground">검수 중</span>
     ) : (
       <Heading view={view} />
     ),
@@ -271,7 +271,7 @@ export function useResultsTab(
         {notice && (
           <p
             role="status"
-            className="shrink-0 break-words border-line border-b bg-panel px-4 py-2"
+            className="shrink-0 break-words border-border border-b bg-background px-4 py-2"
           >
             {notice}
           </p>

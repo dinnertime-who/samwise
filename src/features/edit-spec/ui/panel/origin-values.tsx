@@ -15,7 +15,7 @@ function Swatch({ color }: { color: Color | null }) {
     <span className="flex items-center gap-1.5">
       <span
         aria-hidden="true"
-        className="size-3.5 shrink-0 rounded-inner border border-field"
+        className="size-3.5 shrink-0 rounded-sm border border-foreground/15"
         // 사용자가 고른 색이라 테마의 역할 이름이 없다.
         style={{ backgroundColor: color }}
       />
@@ -71,7 +71,7 @@ export function OriginValues({
       <dl>
         {rows.map(([name, value]) => (
           <div key={name} className="flex min-h-6.5 items-center">
-            <dt className="w-21 shrink-0 text-sub">{name}</dt>
+            <dt className="w-18 shrink-0 text-muted-foreground">{name}</dt>
             <dd className="min-w-0 break-all">{value}</dd>
           </div>
         ))}

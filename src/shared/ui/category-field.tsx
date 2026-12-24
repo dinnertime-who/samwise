@@ -58,7 +58,7 @@ export function CategoryField({
     if (adding || !refocus.current) return;
     refocus.current = false;
     if (document.activeElement === document.body) {
-      box.current?.querySelector("select")?.focus();
+      box.current?.querySelector<HTMLElement>("[role=combobox]")?.focus();
     }
   }, [adding]);
 

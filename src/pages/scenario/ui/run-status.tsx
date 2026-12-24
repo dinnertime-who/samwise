@@ -7,7 +7,7 @@ import { useOwnInspection } from "./use-own-inspection";
 import { VerdictMark } from "./verdict-mark";
 
 const note = (text: string) => (
-  <span className="flex items-center gap-1 text-caption">
+  <span className="flex items-center gap-1 text-muted-foreground">
     <Icon name="warning" size={14} />
     {text}
   </span>
@@ -39,7 +39,7 @@ export function RunStatus({
     shown = (
       <>
         {note("검수 중단됨")}
-        <span className="flex max-w-32 text-caption">
+        <span className="flex max-w-32 text-muted-foreground">
           <Truncate text={state.reason} />
         </span>
       </>
@@ -54,7 +54,7 @@ export function RunStatus({
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2 text-label leading-tight">
+    <div className="flex shrink-0 items-center gap-2 text-xs leading-tight">
       {/* 늘 있어야 바뀐 글을 화면 읽기 프로그램이 읽는다. */}
       <div role="status" className="min-w-0 empty:sr-only">
         {shown}

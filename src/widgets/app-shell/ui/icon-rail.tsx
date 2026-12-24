@@ -1,5 +1,5 @@
 import { useRovingFocus } from "../../../shared/lib/use-roving-focus";
-import { Icon, type IconName } from "../../../shared/ui";
+import { Button, Icon, type IconName } from "../../../shared/ui";
 
 export type Section = "components" | "pages";
 
@@ -25,21 +25,21 @@ export function IconRail({
       {...containerProps}
       aria-label="메뉴"
       data-tour="menu"
-      className="flex w-16 shrink-0 select-none flex-col gap-1 border-line border-r bg-chrome px-1.5 py-2"
+      className="flex w-16 shrink-0 select-none flex-col gap-1 border-border border-r bg-sidebar px-1.5 py-2"
     >
       {ITEMS.map((item) => (
-        <button
+        <Button
           {...itemProps(item.section)}
           key={item.section}
-          type="button"
+          variant="ghost"
           data-section={item.section}
           aria-current={item.section === current ? "page" : undefined}
           onClick={() => onSelect(item.section)}
-          className="flex flex-col items-center gap-0.75 rounded-item pt-2 pb-1.5 text-mini text-sub hover:text-ink aria-[current=page]:bg-hit aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+          className="h-auto flex-col gap-0.75 px-0 pt-2 pb-1.5 font-normal text-2xs text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground"
         >
           <Icon name={item.icon} size={20} />
           {item.label}
-        </button>
+        </Button>
       ))}
     </nav>
   );

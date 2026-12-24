@@ -23,7 +23,7 @@ function Header({
   return (
     <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-4">
       {target.type === "inner" ? (
-        <h2 className="truncate font-semibold text-title">{label}</h2>
+        <h2 className="truncate font-semibold text-base">{label}</h2>
       ) : (
         <LiveTextField
           label="요소 이름"
@@ -31,7 +31,7 @@ function Header({
           placeholder={defaultName(editor, target.path, target)}
           onType={(name) => editor.rename(name, `name:${target.path}`)}
           onDone={editor.endTyping}
-          className="-ml-2.25 border-transparent font-semibold text-title placeholder:text-ink! hover:border-line focus:border-field"
+          className="-ml-2.5 border-transparent font-semibold placeholder:text-foreground hover:border-input md:text-base"
         />
       )}
       {component && (
@@ -61,7 +61,7 @@ export function ElementPanel({
 }: {
   editor: SpecEditor;
   onOpenSource: (ref: SpecRef) => void;
-  /** 거짓이면 이름 줄 없이 '값' 구역부터 그린다. */
+  /** 거짓이면 이름 줄 없이 값 구역부터 그린다. */
   header?: boolean;
   /** 페이지의 요소별 설정이 들어갈 구역 */
   children?: ReactNode;
@@ -86,9 +86,7 @@ export function ElementPanel({
         </PanelSection>
       )}
       {target.type === "own" ? (
-        <PanelSection title="값">
-          <ElementValues editor={editor} element={target.element} />
-        </PanelSection>
+        <ElementValues editor={editor} element={target.element} />
       ) : (
         <PlacedSections editor={editor} target={target} />
       )}

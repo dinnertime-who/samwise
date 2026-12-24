@@ -35,7 +35,7 @@ function Line({ axis, x, y, length, value }: MeasureLine & { value: number }) {
       <div className="absolute bg-design" style={tick(0)} />
       <div className="absolute bg-design" style={tick(length - 1)} />
       <span
-        className="absolute rounded-inner bg-panel px-0.5 font-semibold text-design text-mini"
+        className="absolute rounded-sm bg-background px-0.5 font-semibold text-design text-2xs"
         style={label}
       >
         {shown(value)}
@@ -62,7 +62,7 @@ function Handle({
       style={{ left: x, top: rect.top, height: rect.height }}
       onPointerDown={(event) => onGrab(side, event)}
     >
-      <div className="h-4 w-2 shrink-0 rounded-inner border-2 border-design bg-panel" />
+      <div className="h-4 w-2 shrink-0 rounded-sm border-2 border-design bg-background" />
     </div>
   );
 }
@@ -103,7 +103,7 @@ export function Overlay({
     <>
       <div
         data-selection
-        className="absolute rounded-inner border-2 border-design shadow-[inset_0_0_0_1px_var(--color-panel)]"
+        className="absolute rounded-sm border-2 border-design shadow-[inset_0_0_0_1px_var(--background)]"
         style={{
           left: rect.left - RING,
           top: rect.top - RING,
@@ -123,7 +123,7 @@ export function Overlay({
       ))}
       <span
         data-size
-        className="absolute -translate-x-1/2 whitespace-nowrap rounded-tag bg-design px-2 py-0.5 text-label text-panel"
+        className="absolute -translate-x-1/2 whitespace-nowrap rounded-sm bg-design px-2 py-0.5 text-xs text-primary-foreground"
         style={{ left: rect.left + rect.width / 2, top: bottom + BADGE_GAP }}
       >
         {shown(design.width)} × {shown(design.height)}

@@ -10,7 +10,7 @@ export function PanelHeader({
 }) {
   return (
     <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-4">
-      <h2 className="truncate font-semibold text-title">{title}</h2>
+      <h2 className="truncate font-semibold text-base">{title}</h2>
       {actions && (
         <div className="flex gap-0.5 has-[>button[aria-label]]:-mr-1.5">
           {actions}
@@ -21,7 +21,9 @@ export function PanelHeader({
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h3 className="mb-2 font-semibold text-label text-sub">{children}</h3>;
+  return (
+    <h3 className="mb-2.5 font-semibold text-foreground text-xs">{children}</h3>
+  );
 }
 
 /** 패널의 구역. 위쪽 1px 선으로 나눈다. */
@@ -33,7 +35,7 @@ export function PanelSection({
   children: ReactNode;
 }) {
   return (
-    <section className="border-line border-t px-4 pt-3 pb-3.5">
+    <section className="border-border border-t px-4 pt-4 pb-3.5">
       {title && <SectionTitle>{title}</SectionTitle>}
       {children}
     </section>
@@ -54,9 +56,9 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="mb-1 flex min-h-7.5 items-center">
+    <div className="mb-1 flex min-h-8 items-center">
       <span
-        className={`w-21 shrink-0 ${changed ? "font-semibold text-ink" : "text-sub"}`}
+        className={`w-18 shrink-0 ${changed ? "font-semibold text-foreground" : "text-muted-foreground"}`}
       >
         {changed && (
           <span className="mr-1.5 inline-block size-1.5 rounded-full bg-design align-middle" />

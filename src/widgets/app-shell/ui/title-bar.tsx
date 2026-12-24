@@ -15,12 +15,12 @@ export function TitleBar({
     <header
       data-tauri-drag-region="deep"
       data-tour="titlebar"
-      className="relative flex h-9 shrink-0 select-none items-center justify-end border-line border-b bg-chrome"
+      className={`relative flex h-9 shrink-0 select-none items-center justify-end ${center ? "border-border border-b bg-sidebar" : ""}`}
     >
-      <div className="absolute left-1/2 flex max-w-[calc(100%-360px)] -translate-x-1/2 items-center gap-0.5 text-sub">
+      <div className="absolute left-1/2 flex max-w-[calc(100%-360px)] -translate-x-1/2 items-center gap-0.5 text-muted-foreground">
         {center}
       </div>
-      <div className="flex items-center gap-2 pr-2.5 text-label text-sub">
+      <div className="flex items-center gap-2 pr-2.5 text-xs text-muted-foreground">
         {right}
       </div>
     </header>

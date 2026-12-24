@@ -47,7 +47,7 @@ export function HelpMenu() {
   useEffect(loadOnboarding, []);
 
   return (
-    <div className="contents text-ink" data-tauri-drag-region="false">
+    <div className="contents text-foreground" data-tauri-drag-region="false">
       <MenuButton
         label="도움말"
         trigger="icon"

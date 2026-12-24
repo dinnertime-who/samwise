@@ -36,14 +36,20 @@ export function ElementName({
       type="button"
       aria-pressed={picked}
       onClick={() => picking.onPick(picked ? null : path)}
-      className={`-mx-1.5 block w-[calc(100%+0.75rem)] break-words rounded-control px-1.5 py-0.5 text-left ${picked ? "bg-pick text-pick-ink" : "hover:bg-chrome"}`}
+      className={`-mx-1.5 block w-[calc(100%+0.75rem)] break-words rounded-md px-1.5 py-0.5 text-left ${picked ? "bg-pick text-pick-ink" : "hover:bg-muted"}`}
     >
       {lead && (
-        <span className={picked ? "text-caption" : "text-sub"}>{lead} / </span>
+        <span
+          className={picked ? "text-muted-foreground" : "text-muted-foreground"}
+        >
+          {lead} /{" "}
+        </span>
       )}
       <span className="font-semibold">{name[name.length - 1]}</span>
       {note && (
-        <span className={`block ${picked ? "text-caption" : "text-sub"}`}>
+        <span
+          className={`block ${picked ? "text-muted-foreground" : "text-muted-foreground"}`}
+        >
           {note}
         </span>
       )}
@@ -61,7 +67,7 @@ function Value({ lines }: { lines: ValueLine[] }) {
           {line.swatch && (
             <span
               aria-hidden="true"
-              className="mt-0.75 size-3.5 shrink-0 rounded-tag border border-field"
+              className="mt-0.75 size-3.5 shrink-0 rounded-sm border border-foreground/15"
               style={{ background: css(line.swatch) }}
             />
           )}
@@ -90,10 +96,10 @@ function Values({ rows }: { rows: ValueRow[] }) {
       <tbody>
         {rows.map((value) => (
           <tr key={value.property}>
-            <th className="py-0.5 pr-1 text-left align-top font-normal text-sub">
+            <th className="py-0.5 pr-1 text-left align-top font-normal text-muted-foreground">
               {value.label}
               {value.relativeTo && (
-                <span className="block break-words text-label">
+                <span className="block break-words text-xs">
                   '{value.relativeTo}' 기준
                 </span>
               )}

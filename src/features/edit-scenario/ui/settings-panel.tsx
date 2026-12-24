@@ -70,7 +70,7 @@ function RoleNote({ source, role }: { source: Scenario; role: RoleDocument }) {
     password = status.state === "missing" ? summary : `비밀번호: ${summary}`;
   }
   return (
-    <p className="mb-2 pl-21 text-label text-sub">
+    <p className="mb-2 pl-21 text-xs text-muted-foreground">
       <span className="block">이 권한을 쓰는 시나리오 {using}개</span>
       <span className="block">{password}</span>
     </p>
@@ -184,7 +184,7 @@ function AddressSection({
           />
         </div>
       )}
-      <p className="mt-1 break-all text-label text-sub">
+      <p className="mt-1 break-all text-xs text-muted-foreground">
         {projectUrl
           ? `프로젝트 주소는 ${shortAddress(projectUrl)}입니다.`
           : "프로젝트 주소가 없습니다."}

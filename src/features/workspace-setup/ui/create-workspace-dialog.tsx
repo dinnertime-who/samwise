@@ -79,7 +79,6 @@ export function CreateWorkspaceDialog(props: Props) {
       onClose={onClose}
       actions={
         <Button
-          size="lg"
           variant="primary"
           type="submit"
           form={formId}
@@ -99,7 +98,7 @@ export function CreateWorkspaceDialog(props: Props) {
           />
         </Field>
         <Field label="위치">
-          <span className="min-w-0 flex-1 truncate text-sub">
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">
             {form.location ? (
               <Truncate text={shortenPath(form.location)} keep="end" />
             ) : (
@@ -113,7 +112,7 @@ export function CreateWorkspaceDialog(props: Props) {
           )}
         </Field>
         {!here && (
-          <p className="mb-2 pl-21 text-label text-sub">
+          <p className="mb-2 pl-18 text-xs text-muted-foreground">
             고른 위치에 워크스페이스 이름으로 폴더를 만듭니다.
           </p>
         )}

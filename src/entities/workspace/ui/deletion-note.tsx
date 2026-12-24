@@ -46,7 +46,7 @@ export function DeletionNote({ preview }: { preview: Preview }) {
   return (
     <div aria-live="polite" className="mt-2 min-h-20 break-keep">
       {preview.state === "loading" && (
-        <p className="text-sub">
+        <p className="text-muted-foreground">
           이 기기에서 함께 지울 것을 확인하는 중입니다.
         </p>
       )}

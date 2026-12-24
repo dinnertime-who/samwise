@@ -40,9 +40,9 @@ export function Checklist({ onGo }: { onGo: (section: Section) => void }) {
   return (
     <section
       aria-label="처음 해 보기"
-      className="absolute right-4 bottom-4 z-5 w-60 select-none rounded-box border border-line bg-panel py-1.5"
+      className="absolute right-4 bottom-4 z-5 w-66 select-none break-keep rounded-xl border border-border bg-background p-1.5 shadow-lg"
     >
-      <div className="flex items-center justify-between pr-1.5 pl-3">
+      <div className="flex items-center justify-between pb-0.5 pl-2.5">
         <h2 className="font-semibold">처음 해 보기</h2>
         <IconButton
           icon="close"
@@ -58,20 +58,22 @@ export function Checklist({ onGo }: { onGo: (section: Section) => void }) {
               <button
                 type="button"
                 onClick={() => go(item)}
-                className="flex min-h-7 w-full gap-2 px-3 py-1 text-left hover:bg-hit focus-visible:-outline-offset-2"
+                className="flex min-h-7 w-full gap-2.5 rounded-md px-2.5 py-1.25 text-left hover:bg-accent focus-visible:-outline-offset-2"
               >
-                <span className="flex h-4.75 w-3.5 shrink-0 items-center">
+                <span className="grid h-4.75 w-4 shrink-0 place-items-center">
                   {done ? (
-                    <Icon name="check" size={14} className="text-sub" />
+                    <span className="grid size-4 place-items-center rounded-full bg-accent text-muted-foreground">
+                      <Icon name="check" size={12} />
+                    </span>
                   ) : (
-                    <span className="size-3 rounded-full border border-field" />
+                    <span className="size-4 rounded-full border border-mark" />
                   )}
                 </span>
-                <span className={done ? "text-sub" : undefined}>
+                <span className={done ? "text-muted-foreground" : undefined}>
                   {item.label}
                   {done && <span className="sr-only">, 함</span>}
-                  {item.note && (
-                    <span className="block text-label text-sub">
+                  {item.note && !done && (
+                    <span className="block text-xs text-muted-foreground">
                       {item.note}
                     </span>
                   )}

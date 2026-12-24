@@ -13,7 +13,9 @@ export function BlockedList({
   if (items.length === 0) return null;
   return (
     <>
-      <h3 className="px-4 pt-3 pb-1 text-label text-sub">열 수 없음</h3>
+      <h3 className="px-4 pt-3 pb-1 text-xs text-muted-foreground">
+        열 수 없음
+      </h3>
       <ul aria-label={label}>
         {items.map((item) => (
           <li key={item.key} className="mx-2 flex gap-2 px-2 py-1">
@@ -23,7 +25,7 @@ export function BlockedList({
                 <Truncate text={item.name} className="flex-1" />
                 {item.tag && <Tag>{item.tag}</Tag>}
               </div>
-              <p className="break-keep text-label text-sub [overflow-wrap:anywhere]">
+              <p className="break-keep text-xs text-muted-foreground [overflow-wrap:anywhere]">
                 {item.reason}
               </p>
             </div>

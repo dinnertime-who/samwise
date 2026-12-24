@@ -17,12 +17,12 @@ export function TargetButton({
 }) {
   return (
     <Button
-      variant="text"
+      variant="field"
       icon="target"
       aria-label={
         target === null ? `${of}의 대상 고르기` : `${of}의 대상: ${name}`
       }
-      className="max-w-full"
+      className="mt-1"
       onClick={onClick}
     >
       {target === null ? "대상 고르기" : <Truncate text={name} keep="end" />}

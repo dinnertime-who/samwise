@@ -44,21 +44,21 @@ export function TextStyleFields({
         value={props.fontFamily}
         onChange={(fontFamily) => set({ fontFamily })}
       />
-      <Field label="크기">
-        <NumberField
-          label="크기"
-          value={props.fontSize}
-          min={1}
-          onCommit={(fontSize) => set({ fontSize })}
-        />
-      </Field>
-      <Field label="굵기">
-        <Select
-          label="굵기"
-          value={String(props.fontWeight)}
-          options={weights.map((w) => ({ value: `${w}`, label: `${w}` }))}
-          onChange={(weight) => set({ fontWeight: Number(weight) })}
-        />
+      <Field label="크기, 굵기">
+        <div className="grid w-full grid-cols-2 gap-1.5">
+          <NumberField
+            label="크기"
+            value={props.fontSize}
+            min={1}
+            onCommit={(fontSize) => set({ fontSize })}
+          />
+          <Select
+            label="굵기"
+            value={String(props.fontWeight)}
+            options={weights.map((w) => ({ value: `${w}`, label: `${w}` }))}
+            onChange={(weight) => set({ fontWeight: Number(weight) })}
+          />
+        </div>
       </Field>
       <Field label="글자색">
         <ColorField

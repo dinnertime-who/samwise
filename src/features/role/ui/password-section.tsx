@@ -27,7 +27,7 @@ function StatusText({ text }: { text: PasswordText }) {
       <div className="min-w-0 break-keep">
         <p className="font-semibold">{text.summary}</p>
         {text.details.map((line) => (
-          <p key={line} className="break-words text-label text-sub">
+          <p key={line} className="break-words text-xs text-muted-foreground">
             {line}
           </p>
         ))}
@@ -141,15 +141,17 @@ export function PasswordSection({
       ref={section}
       tabIndex={-1}
       aria-label="비밀번호"
-      className="mt-3 min-h-24 border-line border-t pt-3"
+      className="mt-3 min-h-24 border-border border-t pt-3"
     >
       <SectionTitle>비밀번호</SectionTitle>
       {!status && !failure && (
-        <p className="text-sub">보안 저장소를 확인하는 중입니다.</p>
+        <p className="text-muted-foreground">
+          보안 저장소를 확인하는 중입니다.
+        </p>
       )}
       {status && <StatusText text={passwordText(status, address)} />}
       {status && status.state !== "unavailable" && origin === null && (
-        <p className="mt-1.5 break-keep text-label">
+        <p className="mt-1.5 break-keep text-xs">
           검수 주소가 없어 등록할 수 없습니다. 시나리오 설정이나 프로젝트
           설정에서 검수 주소를 정해 주세요.
         </p>

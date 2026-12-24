@@ -58,7 +58,6 @@ function ToWorkspaceDialog({
       actions={
         <Button
           variant="primary"
-          size="lg"
           onClick={() => {
             onClose();
             moveComponents({ ids: plan.ids, to: null });
@@ -70,7 +69,7 @@ function ToWorkspaceDialog({
         </Button>
       }
     >
-      <p className="text-sub">
+      <p className="text-muted-foreground">
         모든 프로젝트의 목록에 나오고, 고치면 쓰는 곳이 모두 바뀝니다. 지금 쓰는
         페이지는 그대로입니다.
       </p>
@@ -80,7 +79,10 @@ function ToWorkspaceDialog({
           <ul className="max-h-60 overflow-y-auto">
             {inner.map(({ document }) => (
               <li key={document.id} className="flex h-7 items-center gap-2">
-                <Icon name={iconOf(document)} className="text-sub" />
+                <Icon
+                  name={iconOf(document)}
+                  className="text-muted-foreground"
+                />
                 {document.name}
               </li>
             ))}
@@ -103,7 +105,7 @@ function ToProject({
 
   if (!check.ok) {
     return (
-      <div className="text-label text-sub">
+      <div className="text-xs text-muted-foreground">
         <p>이 프로젝트로 옮길 수 없습니다.</p>
         {check.blockers.map((blocker) => (
           <p key={blocker.reason} className="break-all">
@@ -125,7 +127,6 @@ function ToProject({
         actions={
           <Button
             variant="primary"
-            size="lg"
             onClick={() => {
               setConfirming(false);
               moveComponents({ ids: [id], to: projectId });
@@ -135,7 +136,7 @@ function ToProject({
           </Button>
         }
       >
-        <p className="text-sub">
+        <p className="text-muted-foreground">
           '{names.project(projectId)}'에서만 쓸 수 있고 다른 프로젝트의
           목록에서는 빠집니다. 지금 쓰는 페이지는 그대로입니다.
         </p>

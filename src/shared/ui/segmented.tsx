@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { useRovingFocus } from "../lib/use-roving-focus";
-import { useTooltip } from "./tooltip";
+import { useRef } from "react";
+import { ToggleGroup, ToggleGroupItem } from "#kit/toggle-group";
+import { Tooltip } from "./tooltip";
 
 export type Segment<V extends string> = {
   value: V;
@@ -15,75 +15,49 @@ type SegmentedProps<V extends string> = {
   onChange: (value: V) => void;
 };
 
-/** 화살표로 옮기면 바로 고른다. */
+/** 하나는 늘 골라져 있다. 화살표로 옮기면 바로 고른다. */
 export function Segmented<V extends string>({
   label,
   value,
   options,
   onChange,
 }: SegmentedProps<V>) {
-  const choose = (key: string) => {
-    const option = options.find((item) => item.value === key);
+  // 화살표가 옮긴 초점만 고르기로 본다. Tab으로 들어온 초점은 고르지 않는다.
+  const byArrow = useRef(false);
+  const choose = (next: string) => {
+    const option = options.find((item) => item.value === next);
     if (option && !option.disabledReason && option.value !== value) {
       onChange(option.value);
     }
   };
-  const { containerProps, itemProps } = useRovingFocus({
-    keys: options.map((option) => option.value),
-    preferred: value,
-    axis: "both",
-    onMove: choose,
-  });
-  const { show, hide, tooltip } = useTooltipFor(options);
-
   return (
-    <div
-      {...containerProps}
-      role="radiogroup"
+    <ToggleGroup
+      type="single"
       aria-label={label}
-      className="flex h-7.5 w-full min-w-0 rounded-control border border-field bg-panel p-0.5"
+      value={value}
+      onValueChange={choose}
+      spacing={0}
+      onKeyDownCapture={(event) => {
+        byArrow.current = event.key.startsWith("Arrow");
+      }}
+      onKeyUp={() => {
+        byArrow.current = false;
+      }}
+      className="h-8 w-full min-w-0 rounded-lg bg-muted p-[3px]"
     >
-      {options.map((option) => {
-        const props = itemProps(option.value);
-        return (
-          // biome-ignore lint/a11y/useSemanticElements: 화살표 이동과 모양을 직접 다룬다
-          <button
-            {...props}
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={option.value === value}
+      {options.map((option) => (
+        <Tooltip key={option.value} text={option.disabledReason}>
+          <ToggleGroupItem
+            value={option.value}
             aria-disabled={option.disabledReason ? true : undefined}
             aria-description={option.disabledReason}
-            onClick={() => choose(option.value)}
-            onFocus={(event) => {
-              props.onFocus();
-              show(event.currentTarget, option.value);
-            }}
-            onBlur={hide}
-            onMouseEnter={(event) => show(event.currentTarget, option.value)}
-            onMouseLeave={hide}
-            className="flex-1 whitespace-nowrap rounded-inner px-2 aria-checked:bg-hit aria-checked:font-semibold aria-disabled:text-sub"
+            onFocus={() => byArrow.current && choose(option.value)}
+            className="h-full min-w-0 flex-1 rounded-md! font-normal text-muted-foreground hover:bg-transparent aria-checked:bg-background aria-checked:font-medium aria-checked:text-foreground aria-checked:shadow-sm aria-disabled:opacity-50"
           >
             {option.label}
-          </button>
-        );
-      })}
-      {tooltip}
-    </div>
+          </ToggleGroupItem>
+        </Tooltip>
+      ))}
+    </ToggleGroup>
   );
-}
-
-function useTooltipFor<V extends string>(options: readonly Segment<V>[]) {
-  const [value, setValue] = useState<V | null>(null);
-  const reason = options.find((item) => item.value === value)?.disabledReason;
-  const { show, hide, tooltip } = useTooltip(reason);
-  return {
-    show: (anchor: Element, next: V) => {
-      setValue(next);
-      show(anchor);
-    },
-    hide,
-    tooltip,
-  };
 }

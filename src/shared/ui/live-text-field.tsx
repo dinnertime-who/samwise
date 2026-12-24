@@ -1,6 +1,6 @@
 import { type ComponentProps, useRef, useState } from "react";
+import { Input } from "#kit/input";
 import { takenByComposition } from "../lib/composing";
-import { CONTROL } from "./control";
 
 type LiveTextFieldProps = Omit<
   ComponentProps<"input">,
@@ -23,7 +23,6 @@ export function LiveTextField({
   value,
   onType,
   onDone,
-  className = "",
   ...rest
 }: LiveTextFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -35,7 +34,7 @@ export function LiveTextField({
   };
 
   return (
-    <input
+    <Input
       {...rest}
       type="text"
       value={draft ?? value}
@@ -62,7 +61,6 @@ export function LiveTextField({
           finish();
         }
       }}
-      className={`${CONTROL} ${className}`}
     />
   );
 }

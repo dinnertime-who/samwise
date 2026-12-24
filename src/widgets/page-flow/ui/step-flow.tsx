@@ -116,7 +116,7 @@ function Canvas({
             type: MarkerType.Arrow,
             width: 16,
             height: 16,
-            color: selected ? "var(--color-design)" : "var(--color-sub)",
+            color: selected ? "var(--color-design)" : "var(--muted-foreground)",
           },
         };
       }),
@@ -276,7 +276,7 @@ function Canvas({
             multiSelectionKeyCode={null}
             proOptions={{ hideAttribution: true }}
           >
-            <Background gap={20} size={1} color="var(--color-field)" />
+            <Background gap={20} size={1} color="var(--color-dot)" />
             <ZoomBar />
           </ReactFlow>
           {children}

@@ -57,7 +57,7 @@ function Pane(props: PaneProps) {
         // biome-ignore lint/a11y/noNoninteractiveTabindex: 스크롤 영역
         tabIndex={0}
         onScroll={props.onScroll}
-        className="flex min-h-0 flex-1 overflow-auto rounded-item border border-line bg-chrome"
+        className="flex min-h-0 flex-1 overflow-auto rounded-lg border border-border bg-sidebar"
       >
         {screen.image ? (
           <Shot
@@ -69,10 +69,12 @@ function Pane(props: PaneProps) {
             onSize={props.onSize}
           />
         ) : (
-          <p className="m-auto p-4 text-center text-sub">{NO_IMAGE}</p>
+          <p className="m-auto p-4 text-center text-muted-foreground">
+            {NO_IMAGE}
+          </p>
         )}
       </section>
-      <p className="h-6 shrink-0 pt-1 text-caption text-label">{note}</p>
+      <p className="h-6 shrink-0 pt-1 text-muted-foreground text-xs">{note}</p>
     </div>
   );
 }

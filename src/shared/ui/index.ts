@@ -1,10 +1,11 @@
+export { Kbd, KbdGroup } from "#kit/kbd";
 export { AddressField } from "./address-field";
 export { BlockedList } from "./blocked-list";
 export { Button, IconButton } from "./button";
 export { CategoryField } from "./category-field";
 export { Checkbox } from "./checkbox";
 export { ColorField, type ColorValue } from "./color-field";
-export { Dialog } from "./dialog";
+export { Dialog, DialogTitle, Modal } from "./dialog";
 export { EmptyState } from "./empty-state";
 export { ICON_NAMES, Icon, type IconName } from "./icon";
 export { LiveTextField } from "./live-text-field";

@@ -145,7 +145,7 @@ export function ScenarioGraph({
       {refused && (
         <div
           role="alert"
-          className="absolute top-3 left-1/2 z-10 flex max-w-120 -translate-x-1/2 items-center gap-2 rounded-box border border-field bg-panel py-1 pr-1 pl-3"
+          className="absolute top-3 left-1/2 z-10 flex max-w-120 -translate-x-1/2 items-center gap-2 rounded-xl border border-border bg-background shadow-lg py-1 pr-1 pl-3"
         >
           <span>{refused}</span>
           <IconButton

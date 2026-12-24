@@ -41,13 +41,13 @@ function ExpectationRow({
   onRemove: () => void;
 }) {
   return (
-    <li className="border-line border-b py-2">
+    <li className="border-border border-b py-2">
       <div className="flex items-center gap-1">
         <span className="flex-1 font-semibold">{TYPE[item.type]}</span>
         <IconButton icon="close" label="기대 결과 지우기" onClick={onRemove} />
       </div>
       {item.type === "path" ? (
-        <p className="break-all text-caption">{item.path}</p>
+        <p className="break-all text-muted-foreground">{item.path}</p>
       ) : (
         <TargetButton
           of={`${index + 1}번 기대 결과`}
@@ -105,10 +105,10 @@ export function StepPanel({
       <PanelSection title="기대 결과">
         <ul>
           {page && (
-            <li className="border-line border-b py-2">
+            <li className="border-border border-b py-2">
               <p className="font-semibold">URL 경로</p>
-              <p className="break-all text-caption">{page.path}</p>
-              <p className="text-label text-sub">
+              <p className="break-all text-muted-foreground">{page.path}</p>
+              <p className="text-xs text-muted-foreground">
                 도착하면 늘 검사합니다. 경로는 페이지에서 고칩니다.
               </p>
             </li>

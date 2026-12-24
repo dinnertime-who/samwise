@@ -1,7 +1,8 @@
 import type { KeyboardEvent } from "react";
+import { Input } from "#kit/input";
+import { InputGroupInput } from "#kit/input-group";
 import { parseNumber, type Range, stepNumber } from "../lib/number-input";
 import { useDraft } from "../lib/use-draft";
-import { CONTROL } from "./control";
 
 type NumberFieldProps = Range & {
   label: string;
@@ -9,7 +10,8 @@ type NumberFieldProps = Range & {
   value: number | null;
   onCommit: (value: number) => void;
   disabled?: boolean;
-  /** 주면 입력칸의 공통 모양 대신 쓴다. */
+  /** InputGroup 안에 놓는 칸이면 테두리를 묶음이 그린다. */
+  grouped?: boolean;
   className?: string;
 };
 
@@ -21,8 +23,10 @@ export function NumberField({
   min,
   max,
   disabled,
-  className = CONTROL,
+  grouped = false,
+  className,
 }: NumberFieldProps) {
+  const Box = grouped ? InputGroupInput : Input;
   const range = { min, max };
   const { text, setDraft, inputProps } = useDraft<number | null>({
     value,
@@ -52,7 +56,7 @@ export function NumberField({
   };
 
   return (
-    <input
+    <Box
       {...inputProps}
       onKeyDown={onKeyDown}
       type="text"

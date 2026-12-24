@@ -1,0 +1,80 @@
+/*
+ * shared/ui/kit 의 shadcn 부품이 쓰는 변형. 아래의 data-* 는 shadcn 패키지의 tailwind.css 에서
+ * 이 앱이 쓰는 부분이다. 그 패키지는 명령줄 도구라 앱에 넣지 않는다.
+ */
+@import "tw-animate-css";
+
+/* 밝은 화면만 있다. 기본값대로 두면 운영체제가 어두운 화면일 때 dark: 가 켜진다. */
+@custom-variant dark (&:is(.dark *));
+
+/* 마우스를 쓰는 동안 앱이 옮긴 초점은 표시하지 않는다. 글자를 치는 칸은 늘 표시한다. */
+@custom-variant focus-visible {
+  &:focus-visible:where(html:not([data-pointer]) *, input, textarea) {
+    @slot;
+  }
+}
+
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-checked {
+  &:where([data-state="checked"]),
+  &:where([data-checked]:not([data-checked="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-unchecked {
+  &:where([data-state="unchecked"]),
+  &:where([data-unchecked]:not([data-unchecked="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-selected {
+  &:where([data-selected="true"]) {
+    @slot;
+  }
+}
+
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-active {
+  &:where([data-state="active"]),
+  &:where([data-active]:not([data-active="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) {
+    @slot;
+  }
+}
+
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) {
+    @slot;
+  }
+}
+
+/* 닫을 때는 움직이지 않는다. 메뉴에서 고른 일은 메뉴가 없어진 뒤에 시작한다. */
+[data-slot][data-state="closed"] {
+  animation: none;
+}

@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { Icon } from "./icon";
+import { Checkbox as KitCheckbox } from "#kit/checkbox";
+import { Label } from "#kit/label";
 
 type CheckboxProps = {
   label: string;
@@ -16,30 +17,22 @@ export function Checkbox({
   disabledReason,
 }: CheckboxProps) {
   const id = useId();
+  const reasonId = useId();
   return (
     <div>
-      <label className="flex min-h-7.5 items-center gap-2">
-        <span className="relative grid size-3.5 shrink-0 place-items-center">
-          <input
-            type="checkbox"
-            checked={checked}
-            aria-disabled={disabledReason ? true : undefined}
-            aria-describedby={disabledReason ? id : undefined}
-            onChange={(event) =>
-              !disabledReason && onChange(event.currentTarget.checked)
-            }
-            className="peer absolute inset-0 appearance-none rounded-inner border border-field bg-panel checked:border-design checked:bg-design aria-disabled:border-line aria-disabled:checked:bg-sub"
-          />
-          <Icon
-            name="check"
-            size={14}
-            className="pointer-events-none relative hidden text-panel peer-checked:block"
-          />
-        </span>
+      <Label htmlFor={id} className="min-h-8 font-normal">
+        <KitCheckbox
+          id={id}
+          checked={checked}
+          aria-disabled={disabledReason ? true : undefined}
+          aria-describedby={disabledReason ? reasonId : undefined}
+          onCheckedChange={(next) => !disabledReason && onChange(next === true)}
+          className="border-mark aria-disabled:opacity-50"
+        />
         {label}
-      </label>
+      </Label>
       {disabledReason && (
-        <p id={id} className="pl-5.5 text-label text-sub">
+        <p id={reasonId} className="pl-6 text-muted-foreground text-xs">
           {disabledReason}
         </p>
       )}

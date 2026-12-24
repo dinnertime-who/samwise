@@ -63,7 +63,7 @@ export function ExampleList() {
           onOpen={setOpened}
         />
       </div>
-      <div className="max-h-1/2 shrink-0 overflow-y-auto border-line border-t pb-2">
+      <div className="max-h-1/2 shrink-0 overflow-y-auto border-border border-t pb-2">
         <PanelHeader title={`${opened}의 요소`} />
         <Tree
           label={`${opened}의 요소`}

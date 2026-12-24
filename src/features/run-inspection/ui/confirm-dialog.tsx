@@ -3,16 +3,16 @@ import { Button, Dialog } from "../../../shared/ui";
 import { changeGroups, type StepView, stepViews } from "../model/plan-view";
 import { ScrollArea } from "./scroll-area";
 
-const HEADING = "mt-3 mb-1 font-semibold text-label text-sub";
+const HEADING = "mt-3 mb-1 font-semibold text-xs text-muted-foreground";
 
 function Steps({ steps }: { steps: StepView[] }) {
   return (
     <ol>
       {steps.map((step) => (
-        <li key={step.key} className="border-line border-t py-1.5">
+        <li key={step.key} className="border-border border-t py-1.5">
           <p className="break-all">
             <span className="font-semibold">{step.title}</span>{" "}
-            <span className="text-label text-sub">{step.path}</span>
+            <span className="text-xs text-muted-foreground">{step.path}</span>
           </p>
           <ul className="pl-3.5">
             {step.expectations.map((text, index) => (
@@ -21,7 +21,7 @@ function Steps({ steps }: { steps: StepView[] }) {
                 key={`e${index}`}
                 className="whitespace-pre-wrap break-all"
               >
-                <span className="text-sub">기대 </span>
+                <span className="text-muted-foreground">기대 </span>
                 {text}
               </li>
             ))}
@@ -31,7 +31,7 @@ function Steps({ steps }: { steps: StepView[] }) {
                 key={`a${index}`}
                 className="whitespace-pre-wrap break-all"
               >
-                <span className="text-sub">행동 </span>
+                <span className="text-muted-foreground">행동 </span>
                 {text}
               </li>
             ))}
@@ -58,7 +58,7 @@ function Changes({
         <p>아래의 전체 행동과 기대 결과를 확인해 주세요.</p>
       )}
       {groups.length > 0 && (
-        <ul className="rounded-box border border-field px-2.5 py-1">
+        <ul className="rounded-lg border border-border px-3 py-1.5">
           {groups.map((group) => (
             <li key={group.key} className="py-0.5">
               <p className="font-semibold">{group.title}</p>
@@ -71,11 +71,13 @@ function Changes({
                   >
                     <span className="font-semibold">{line.kind}</span>{" "}
                     {line.subject && (
-                      <span className="text-sub">{line.subject} </span>
+                      <span className="text-muted-foreground">
+                        {line.subject}{" "}
+                      </span>
                     )}
                     {line.text}
                     {line.detail && (
-                      <span className="block text-label text-sub">
+                      <span className="block text-xs text-muted-foreground">
                         {line.detail}
                       </span>
                     )}
@@ -109,7 +111,7 @@ export function ConfirmDialog({
       onClose={onCancel}
       actions={
         display && (
-          <Button size="lg" variant="primary" onClick={onRun}>
+          <Button variant="primary" onClick={onRun}>
             {new URL(display.url).host}에서 실행
           </Button>
         )
@@ -118,7 +120,7 @@ export function ConfirmDialog({
       {confirming && display && (
         <ScrollArea label="실행할 내용">
           <p className="break-all font-semibold">{display.url}</p>
-          <p className="text-label text-sub">
+          <p className="text-xs text-muted-foreground">
             {display.urlFrom === "project"
               ? "프로젝트 주소"
               : "이 시나리오에만 정한 주소"}

@@ -14,12 +14,12 @@ import {
 const HEIGHT = 180;
 
 const STATE: Record<NodeState, { icon: IconName; text: string }> = {
-  waiting: { icon: "minus", text: "text-sub" },
+  waiting: { icon: "minus", text: "text-muted-foreground" },
   running: { icon: "chevron-right", text: "font-semibold text-design" },
-  done: { icon: "check", text: "text-sub" },
-  passed: { icon: "check", text: "text-sub" },
+  done: { icon: "check", text: "text-muted-foreground" },
+  passed: { icon: "check", text: "text-muted-foreground" },
   failed: { icon: "close", text: "text-actual" },
-  unknown: { icon: "help", text: "text-sub" },
+  unknown: { icon: "help", text: "text-muted-foreground" },
 };
 
 type ResultGraphProps = {
@@ -45,7 +45,7 @@ function Link({
   const { d, arrow, middle } = linkPath(from, to);
   return (
     <g
-      className={failed ? "text-actual" : "text-sub"}
+      className={failed ? "text-actual" : "text-muted-foreground"}
       stroke="currentColor"
       strokeWidth={failed ? 2 : 1.5}
       fill="none"
@@ -55,7 +55,7 @@ function Link({
       <path d={arrow} />
       {failed && (
         <g transform={`translate(${middle.x} ${middle.y})`}>
-          <circle r="9" className="fill-panel" />
+          <circle r="9" className="fill-background" />
           <path d="m-3.5-3.5 7 7m0-7-7 7" />
         </g>
       )}
@@ -79,15 +79,18 @@ function Node({
   const border =
     node.state === "failed"
       ? "border-2 border-actual px-5.25 pt-2.25"
-      : "border border-field px-5.5 pt-2.5";
-  const quiet = selected && text.includes("text-sub") ? "text-caption" : text;
+      : "border border-input px-5.5 pt-2.5 shadow-xs";
+  const quiet =
+    selected && text.includes("text-muted-foreground")
+      ? "text-muted-foreground"
+      : text;
   return (
     <button
       {...rest}
       type="button"
       aria-pressed={selected}
       data-running={node.state === "running" || undefined}
-      className={`absolute flex flex-col overflow-hidden rounded-box text-left ${selected ? "bg-pick" : "bg-panel"} ${border}`}
+      className={`absolute flex flex-col overflow-hidden rounded-xl text-left ${selected ? "bg-pick" : "bg-background"} ${border}`}
       style={{ left: at.x, top: at.y, ...NODE }}
     >
       <span className="flex w-full min-w-0 font-semibold">

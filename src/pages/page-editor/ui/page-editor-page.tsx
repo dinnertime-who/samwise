@@ -171,7 +171,7 @@ export function PageEditorPage({
       header={
         <>
           <IconButton icon="back" label={backLabel} onClick={onBack} />
-          <h1 className="min-w-0 flex-1 font-semibold text-title">
+          <h1 className="min-w-0 flex-1 font-semibold text-base">
             <Truncate text={shownName(page?.name ?? "")} />
           </h1>
           <div className="w-36 shrink-0">
@@ -185,7 +185,10 @@ export function PageEditorPage({
               onChange={setWanted}
             />
           </div>
-          <p data-scale className="w-18 shrink-0 text-right text-sub">
+          <p
+            data-scale
+            className="w-18 shrink-0 text-right text-muted-foreground"
+          >
             비율 {Math.round(scale * 100)}%
           </p>
         </>
@@ -203,7 +206,7 @@ export function PageEditorPage({
           {editor && (
             <div
               ref={setTree}
-              className="max-h-1/2 shrink-0 overflow-y-auto border-line border-t pb-2"
+              className="max-h-1/2 shrink-0 overflow-y-auto border-border border-t pb-2"
             >
               <ElementTree
                 editor={editor}

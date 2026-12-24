@@ -23,8 +23,10 @@ const SIDES = [
 
 function Part({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <section className="border-line border-b px-6 py-4">
-      <h2 className="mb-3 font-semibold text-label text-sub">{name}</h2>
+    <section className="border-border border-b px-6 py-4">
+      <h2 className="mb-3 font-semibold text-xs text-muted-foreground">
+        {name}
+      </h2>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
     </section>
   );
@@ -38,7 +40,7 @@ export function PartsCatalog() {
 
   return (
     <main className="h-full overflow-y-auto">
-      <p className="px-6 pt-4 font-bold text-app">samwise</p>
+      <p className="px-6 pt-4 font-bold text-2xl">samwise</p>
       <p className="px-6 pb-2">
         <a className="text-design underline" href="?ui=editor">
           컴포넌트 편집 배치 예 열기
@@ -48,10 +50,8 @@ export function PartsCatalog() {
         </a>
       </p>
       <Part name="버튼">
-        <Button variant="primary" size="lg">
-          새 워크스페이스 만들기
-        </Button>
-        <Button size="lg">폴더 열기</Button>
+        <Button variant="primary">새 워크스페이스 만들기</Button>
+        <Button>폴더 열기</Button>
         <Button icon="plus">행동 추가</Button>
         <Button size="sm">편집</Button>
         <Button variant="text">프로젝트 지우기</Button>
@@ -85,10 +85,10 @@ export function PartsCatalog() {
         <Tag>프로젝트</Tag>
       </Part>
       <Part name="긴 이름">
-        <button type="button" className="flex w-40 rounded-control">
+        <button type="button" className="flex w-40 rounded-md">
           <Truncate text="비밀번호를 잊은 사용자를 위한 안내 카드" />
         </button>
-        <button type="button" className="flex w-40 rounded-control">
+        <button type="button" className="flex w-40 rounded-md">
           <Truncate text="대시보드 카드 / 최근 활동 / 기본 버튼" keep="end" />
         </button>
       </Part>
@@ -124,7 +124,7 @@ export function PartsCatalog() {
           cancelLabel="닫기"
           onClose={() => setOpen(false)}
         >
-          <p className="mb-2 text-sub">
+          <p className="mb-2 text-muted-foreground">
             Esc 는 숫자 입력칸의 고치던 값을 먼저 되돌리고, 다음에 창을 닫는다.
           </p>
           <NumberField label="페이지 수" value={count} onCommit={setCount} />
@@ -134,7 +134,7 @@ export function PartsCatalog() {
         {ICON_NAMES.map((name) => (
           <span key={name} className="flex w-20 flex-col items-center gap-1">
             <Icon name={name} size={20} />
-            <span className="text-mini text-sub">{name}</span>
+            <span className="text-2xs text-muted-foreground">{name}</span>
           </span>
         ))}
       </Part>

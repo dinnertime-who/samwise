@@ -107,7 +107,7 @@ export function ComponentList({
         />
       ) : (
         <>
-          <div className="flex gap-1.5 px-4 pb-0.5">
+          <div className="flex gap-1 px-2 pb-0.5">
             <Select
               label="소속 필터"
               size="sm"

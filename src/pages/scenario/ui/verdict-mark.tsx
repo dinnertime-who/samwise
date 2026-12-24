@@ -3,9 +3,9 @@ import { Icon, type IconName } from "../../../shared/ui";
 
 const MARK: Record<VerdictSummary["state"], { icon: IconName; tone: string }> =
   {
-    passed: { icon: "check", tone: "text-caption" },
+    passed: { icon: "check", tone: "text-muted-foreground" },
     failed: { icon: "close", tone: "font-semibold text-actual" },
-    canceled: { icon: "warning", tone: "text-caption" },
+    canceled: { icon: "warning", tone: "text-muted-foreground" },
   };
 
 /** 판정. 아이콘과 글자로 알린다. */

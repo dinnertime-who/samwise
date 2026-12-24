@@ -78,7 +78,7 @@ function NewRoleForm({
       />
       {/* 입력칸에서 Enter로 만든다. */}
       <button type="submit" hidden />
-      <p className="mt-2 text-label text-sub">
+      <p className="mt-2 text-xs text-muted-foreground">
         비밀번호는 권한을 만든 뒤 이 창에서 등록합니다.
       </p>
     </form>
@@ -144,8 +144,10 @@ function UsageRow({
   onDelete: () => void;
 }) {
   return (
-    <div className="mt-3 flex items-center justify-between gap-2 border-line border-t pt-3">
-      <p className="text-label text-sub">이 권한을 쓰는 시나리오 {using}개</p>
+    <div className="mt-3 flex items-center justify-between gap-2 border-border border-t pt-3">
+      <p className="text-xs text-muted-foreground">
+        이 권한을 쓰는 시나리오 {using}개
+      </p>
       <Button variant="text" onClick={onDelete}>
         권한 지우기
       </Button>
@@ -243,7 +245,6 @@ export function RoleDialog({
         actions={
           !id && (
             <Button
-              size="lg"
               variant="primary"
               type="submit"
               form={formId}

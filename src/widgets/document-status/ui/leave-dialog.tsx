@@ -54,12 +54,11 @@ export function LeaveDialog() {
       onClose={() => prompt.answer(lost ? "retry" : "cancel")}
       actions={
         <>
-          <Button size="lg" onClick={() => prompt.answer("discard")}>
+          <Button onClick={() => prompt.answer("discard")}>
             {DISCARD[prompt.intent]}
           </Button>
           {!lost && (
             <Button
-              size="lg"
               variant="primary"
               data-autofocus
               onClick={() => prompt.answer("retry")}

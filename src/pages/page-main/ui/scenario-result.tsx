@@ -67,11 +67,11 @@ export function ScenarioMark({ projectId, scenarioId, picked }: Props) {
   const mark = markOf(latest);
   if (!mark) return null;
   // `faded`는 `panel` 위에서만 쓴다.
-  let tone = "text-caption";
+  let tone = "text-muted-foreground";
   if (changed && !picked && !latest.phase) tone = "text-faded";
   else if (mark.failed) tone = "font-semibold text-actual";
   return (
-    <span className={`flex shrink-0 items-center gap-1 text-label ${tone}`}>
+    <span className={`flex shrink-0 items-center gap-1 text-xs ${tone}`}>
       {mark.icon && <Icon name={mark.icon} size={14} />}
       {mark.text}
     </span>
@@ -85,14 +85,14 @@ export function ScenarioNote({ projectId, scenarioId, picked }: Props) {
   const changed = useChanged(projectId, scenarioId, result?.specHash);
   if (!(run && result)) return null;
   const { note } = verdictSummary(result);
-  const tone = changed && !picked ? "text-faded" : "text-caption";
+  const tone = changed && !picked ? "text-faded" : "text-muted-foreground";
   return (
     <>
-      <span className={`block text-label ${tone}`}>
+      <span className={`block text-xs ${tone}`}>
         {timeText(run.finishedAt, Date.now())} 검수{note && `, ${note}`}
       </span>
       {changed && (
-        <span className="block font-semibold text-label">검수 후 바뀜</span>
+        <span className="block font-semibold text-xs">검수 후 바뀜</span>
       )}
     </>
   );

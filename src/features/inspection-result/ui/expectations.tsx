@@ -21,7 +21,7 @@ export function Expectations({
             <Icon
               name={met ? "check" : "close"}
               size={14}
-              className={`mt-0.5 ${met ? "text-sub" : "text-actual"}`}
+              className={`mt-0.5 ${met ? "text-muted-foreground" : "text-actual"}`}
             />
             <span className={`min-w-0 break-words ${met ? "" : "text-actual"}`}>
               {expectationText(item)}
