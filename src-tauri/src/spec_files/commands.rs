@@ -39,11 +39,6 @@ pub fn move_component(
 }
 
 #[tauri::command(async)]
-pub fn trash_spec(store: Store<'_>, r#ref: SpecRef, expected_hash: String) -> Result<()> {
-    store.locked()?.trash_spec(&r#ref, &expected_hash)
-}
-
-#[tauri::command(async)]
 pub fn reveal_spec(store: Store<'_>, r#ref: SpecRef) -> Result<()> {
     let path = {
         let locked = store.locked()?;

@@ -9,8 +9,8 @@ use serde_json::value::RawValue;
 use super::open::{OpenedWorkspace, create_project_folder};
 use crate::error::{AppError, Result};
 use crate::spec_files::{
-    FolderName, Id, ProblemReason, SpecStore, check_no_symlink, hash_of, parse_header, scan,
-    write_file,
+    FolderName, Id, Locked, ProblemReason, SpecStore, check_no_symlink, hash_of, parse_header,
+    scan, write_file,
 };
 
 /// `text`는 화면이 만든 `project.json`의 내용이다.
@@ -83,9 +83,8 @@ fn replace_id(text: &str, id: &Id) -> std::result::Result<String, ProblemReason>
     Ok(replaced)
 }
 
-/// 프로젝트 폴더를 휴지통으로 옮긴다. 마지막 프로젝트는 지우지 않는다.
-pub fn trash_project(store: &SpecStore, project_id: &Id) -> Result<OpenedWorkspace> {
-    let mut locked = store.locked()?;
+/// 지울 수 있는 프로젝트의 폴더. 워크스페이스 기준이다. 마지막 프로젝트는 지우지 않는다.
+pub(super) fn trashable_folder(locked: &Locked<'_>, project_id: &Id) -> Result<PathBuf> {
     let current = scan(locked.root())?;
     let openable = current.openable_projects();
     let folder = openable
@@ -96,7 +95,12 @@ pub fn trash_project(store: &SpecStore, project_id: &Id) -> Result<OpenedWorkspa
     }
     let relative: PathBuf = ["projects", folder.as_str()].iter().collect();
     check_no_symlink(locked.root(), &relative)?;
-    locked.trash(&locked.root().join(&relative))?;
+    Ok(relative)
+}
+
+/// `trashable_folder`가 돌려준 폴더를 휴지통으로 옮긴다.
+pub(super) fn trash_folder(locked: &mut Locked<'_>, folder: &Path) -> Result<OpenedWorkspace> {
+    locked.trash(&locked.root().join(folder))?;
     let scan = locked.rescan()?;
     Ok(OpenedWorkspace::new(locked.root(), scan))
 }

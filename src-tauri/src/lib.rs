@@ -28,6 +28,7 @@ pub fn run() {
             }
             secrets::manage(app.handle());
             inspector::manage(app.handle())?;
+            workspace::commands::resume_cleanup(app.handle(), None);
             #[cfg(all(debug_assertions, target_os = "macos"))]
             dev_driver::run_from_args(app.handle());
             Ok(())
@@ -36,7 +37,6 @@ pub fn run() {
             spec_files::commands::read_spec,
             spec_files::commands::save_spec,
             spec_files::commands::move_component,
-            spec_files::commands::trash_spec,
             spec_files::commands::reveal_spec,
             spec_files::commands::list_fonts,
             workspace::commands::choose_folder,
@@ -56,6 +56,8 @@ pub fn run() {
             workspace::commands::remember_project,
             quit::commands::watch_quit,
             quit::commands::answer_quit,
+            workspace::commands::trash_spec,
+            workspace::commands::deletion_preview,
             secrets::commands::register_password,
             secrets::commands::remove_password,
             secrets::commands::password_status,

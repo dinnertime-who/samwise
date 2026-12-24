@@ -5,13 +5,21 @@ use serde_json::Value;
 use tempfile::TempDir;
 
 use super::app_state::{AppStatePatch, AppStateStore, ComponentList, Onboarding, Scope, Tour};
-use super::open::{FirstProject, create_workspace, create_workspace_here, open_workspace};
-use super::projects::{create_project, reset_project_id, trash_project};
+use super::open::{
+    FirstProject, OpenedWorkspace, create_workspace, create_workspace_here, open_workspace,
+};
+use super::projects::{create_project, reset_project_id, trash_folder, trashable_folder};
 use crate::error::{AppError, Result};
 use crate::spec_files::{Id, ProblemReason, SpecRef, SpecStore};
 
 fn remove(path: &Path) -> Result<()> {
     fs::remove_dir_all(path).map_err(|error| AppError::TrashFailed(error.to_string()))
+}
+
+fn trash_project(store: &SpecStore, project_id: &Id) -> Result<OpenedWorkspace> {
+    let mut locked = store.locked()?;
+    let folder = trashable_folder(&locked, project_id)?;
+    trash_folder(&mut locked, &folder)
 }
 
 const FIRST: FirstProject<'static> = FirstProject {

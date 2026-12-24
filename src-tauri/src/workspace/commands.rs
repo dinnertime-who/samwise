@@ -7,13 +7,16 @@ use tauri_plugin_dialog::DialogExt;
 
 use super::app_files;
 use super::app_state::{AppState, AppStatePatch, AppStateStore};
+use super::deletion::{DeletionPreview, Device};
 use super::open::{self, FirstProject, OpenedWorkspace};
 use super::projects;
 use crate::cleanup::Cleanup;
 use crate::error::{AppError, Result};
-use crate::inspector::Runner;
+use crate::inspector::{Results, Runner};
+use crate::run_approval::Approvals;
+use crate::secrets::SecretStore;
 use crate::spec_files::commands::reveal;
-use crate::spec_files::{FolderWatcher, Id, SpecStore, move_to_trash, watch_folder};
+use crate::spec_files::{FolderWatcher, Id, SpecRef, SpecStore, move_to_trash, watch_folder};
 use crate::webview::app_origin;
 
 const CHANGED_EVENT: &str = "workspace-changed";
@@ -37,6 +40,30 @@ pub fn manage(app: &AppHandle) -> tauri::Result<()> {
 
 fn store(app: &AppHandle) -> Arc<SpecStore> {
     Arc::clone(&app.state::<Arc<SpecStore>>())
+}
+
+fn device(app: &AppHandle) -> Result<Device> {
+    let app_data = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| AppError::WriteFailed(error.to_string()))?;
+    Ok(Device {
+        approvals: Approvals::new(&app_data),
+        results: Results::new(&app_data),
+        secrets: Arc::clone(&app.state::<Arc<dyn SecretStore>>()),
+        cleanup: Arc::clone(&app.state::<Arc<Cleanup>>()),
+    })
+}
+
+/// 미뤄 둔 지우기를 이어서 한다. 보안 저장소가 창을 띄울 수 있어 다른 스레드에서 한다.
+pub fn resume_cleanup(app: &AppHandle, opened: Option<(PathBuf, Id)>) {
+    let app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let opened = opened.as_ref().map(|(root, id)| (root.as_path(), id));
+        if let Err(error) = device(&app).and_then(|device| device.resume(opened)) {
+            eprintln!("{error}");
+        }
+    });
 }
 
 /// `samwise-file` 주소의 요청. 메인 스레드에서 불리므로 읽기는 다른 스레드에서 한다.
@@ -73,6 +100,7 @@ fn opened(app: &AppHandle, opened: OpenedWorkspace) -> OpenedWorkspace {
     if let Err(error) = workspaces.app_state.record_opened(&opened) {
         eprintln!("{error}");
     }
+    resume_cleanup(app, Some((PathBuf::from(&opened.path), opened.id.clone())));
     let watched = app.clone();
     let watcher = watch_folder(Path::new(&opened.path), move || {
         if let Some(changes) = store(&watched).poll_changes()
@@ -177,8 +205,32 @@ pub fn reset_project_id(app: AppHandle, folder: String) -> Result<OpenedWorkspac
 
 #[tauri::command(async)]
 pub fn trash_project(app: AppHandle, project_id: Id) -> Result<OpenedWorkspace> {
-    let workspace = projects::trash_project(&store(&app), &project_id)?;
+    let runner = app.state::<Arc<Runner>>();
+    let hold = runner.hold()?;
+    let workspace = device(&app)?.trash_project(&hold, &store(&app), &project_id)?;
+    runner.discard_canceled(|key| key.project_id == project_id);
     Ok(record_projects(&app, workspace))
+}
+
+/// 시나리오와 권한은 이 기기의 것도 함께 지우고, 검수 중에는 지우지 않는다.
+#[tauri::command(async)]
+pub fn trash_spec(app: AppHandle, r#ref: SpecRef, expected_hash: String) -> Result<()> {
+    if !matches!(r#ref, SpecRef::Scenario { .. } | SpecRef::Role { .. }) {
+        return store(&app).locked()?.trash_spec(&r#ref, &expected_hash);
+    }
+    let runner = app.state::<Arc<Runner>>();
+    let hold = runner.hold()?;
+    device(&app)?.trash_spec(&hold, &store(&app), &r#ref, &expected_hash)?;
+    if let SpecRef::Scenario { project_id, id } = &r#ref {
+        runner.discard_canceled(|key| key.project_id == *project_id && key.scenario_id == *id);
+    }
+    Ok(())
+}
+
+/// 프로젝트는 `{ kind: "project" }`로 묻는다.
+#[tauri::command(async)]
+pub fn deletion_preview(app: AppHandle, r#ref: SpecRef) -> Result<DeletionPreview> {
+    device(&app)?.preview(&store(&app), &r#ref)
 }
 
 #[tauri::command(async)]

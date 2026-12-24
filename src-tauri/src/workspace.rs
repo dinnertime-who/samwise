@@ -3,6 +3,9 @@
 pub mod app_files;
 mod app_state;
 pub mod commands;
+mod deletion;
+#[cfg(test)]
+mod deletion_tests;
 mod open;
 mod projects;
 #[cfg(test)]
