@@ -53,13 +53,16 @@ function Handle({
   onGrab: (side: Side, event: PointerEvent) => void;
 }) {
   const x = side === "left" ? rect.left - 2 : rect.left + rect.width + 2;
+  // 잡는 곳은 변 전체다. 화면보다 긴 요소는 가운데 표시가 안 보일 수 있다.
   return (
     <div
       data-handle={side}
-      className="pointer-events-auto absolute h-4 w-2 -translate-1/2 cursor-ew-resize rounded-inner border-2 border-design bg-panel"
-      style={{ left: x, top: rect.top + rect.height / 2 }}
+      className="pointer-events-auto absolute flex w-2 -translate-x-1/2 cursor-ew-resize items-center justify-center"
+      style={{ left: x, top: rect.top, height: rect.height }}
       onPointerDown={(event) => onGrab(side, event)}
-    />
+    >
+      <div className="h-4 w-2 shrink-0 rounded-inner border-2 border-design bg-panel" />
+    </div>
   );
 }
 

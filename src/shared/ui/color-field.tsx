@@ -39,7 +39,7 @@ export function ColorField({
   });
 
   return (
-    <div className="flex h-7.5 w-full min-w-0 items-center gap-1 rounded-control border border-field bg-panel pl-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink has-[input:focus-visible]:outline-offset-2">
+    <div className="flex h-7.5 w-full min-w-0 items-center gap-1 rounded-control border border-field bg-panel pl-1.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink has-[input:focus-visible]:outline-offset-2">
       <span
         aria-hidden="true"
         className="size-3.5 shrink-0 rounded-inner border border-field"
@@ -66,7 +66,7 @@ export function ColorField({
             min={0}
             max={100}
             onCommit={(opacity) => onCommit({ ...value, opacity })}
-            className={`${INNER} w-7 text-right`}
+            className={`${INNER} w-6 text-right`}
           />
           <span aria-hidden="true" className="-ml-1.5 text-sub">
             %
@@ -75,7 +75,7 @@ export function ColorField({
             <IconButton
               icon="close"
               label={`${label} 없음`}
-              className="-ml-1 size-6"
+              className="-ml-1 size-5"
               onClick={() => onCommit(null)}
             />
           )}
