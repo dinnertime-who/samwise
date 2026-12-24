@@ -27,7 +27,15 @@ export function ComponentEditorPage({ shell }: { shell: Shell }) {
           (item) => item.owner === ref.projectId && item.document.id === ref.id,
         )
       : undefined;
-  const hasAny = Boolean(contents?.components.length);
+  const projectId = useWorkspace((state) =>
+    state.view.phase === "open" ? state.view.session.projectId : null,
+  );
+  // 목록에 나오는 것과 같은 범위를 센다.
+  const hasAny = Boolean(
+    contents?.components.some(
+      (item) => item.owner === null || item.owner === projectId,
+    ),
+  );
 
   return (
     <AppShell

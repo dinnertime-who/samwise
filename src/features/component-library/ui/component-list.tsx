@@ -77,7 +77,9 @@ function Blocked({ items }: { items: ListItem[] }) {
                 <Truncate text={item.name} className="flex-1" />
                 <Tag>{tagOf(item.owner)}</Tag>
               </div>
-              <p className="break-keep text-label text-sub">{item.blocked}</p>
+              <p className="break-keep text-label text-sub [overflow-wrap:anywhere]">
+                {item.blocked}
+              </p>
             </div>
           </li>
         ))}
