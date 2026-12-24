@@ -28,3 +28,14 @@ export function centerOn(box: Box, view: { width: number; height: number }) {
     top: along(box.y, box.height, view.height),
   };
 }
+
+/**
+ * 함께 굴러가는 창이 갈 자리. `target`(시작에서 같은 거리)을 향하되, 이번에 옮긴 만큼(`moved`)을
+ * 넘지 않고 반대로 가지 않는다. 길이가 달라 한쪽이 끝에 걸린 뒤에도 긴 쪽이 튀지 않는다.
+ */
+export function follow(now: number, moved: number, target: number): number {
+  const wanted = target - now;
+  const low = Math.min(0, moved);
+  const high = Math.max(0, moved);
+  return now + Math.min(high, Math.max(low, wanted));
+}

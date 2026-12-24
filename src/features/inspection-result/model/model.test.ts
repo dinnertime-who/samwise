@@ -6,12 +6,13 @@ import type {
   RunResult,
   ScreenResult,
 } from "../../../shared/inspection";
+import { follow } from "./frame.ts";
 import { graphLayout, NODE } from "./graph-layout.ts";
 import { notFoundText } from "./reasons.ts";
 import { screenDifferences } from "./screen.ts";
 import { initialSelection } from "./selection.ts";
 import { valueLines } from "./values.ts";
-import { failedInto, failureAt, graphNodes } from "./verdict.ts";
+import { failedInto, failureAt, failurePages, graphNodes } from "./verdict.ts";
 
 const button = (path: string, name?: string): DesignElement => ({
   path,
@@ -177,6 +178,20 @@ describe("동작 실패", () => {
     expect(failureAt(result, "a")).not.toBeNull();
     expect(failureAt(result, "b")).not.toBeNull();
   });
+
+  it("로그인 준비의 단계 id가 겹쳐도 이 결과의 페이지로 보지 않는다", () => {
+    const login = failure({ login: true });
+    expect(failurePages(run({ failure: login }), login)).toEqual({});
+  });
+});
+
+it("길이가 다른 창을 함께 굴려도 긴 쪽이 튀지 않는다", () => {
+  // 짧은 쪽이 500에서 끝에 걸린 뒤 10만큼 되돌리면 긴 쪽도 10만큼만 간다.
+  expect(follow(1000, -10, 490)).toBe(990);
+  // 걸리지 않으면 옮긴 만큼 그대로다.
+  expect(follow(30, 40, 70)).toBe(70);
+  // 이미 끝에 걸린 쪽은 반대로 가지 않는다.
+  expect(follow(500, -500, 500)).toBe(500);
 });
 
 describe("그래프의 세로 자리", () => {

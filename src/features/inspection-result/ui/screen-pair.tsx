@@ -6,9 +6,8 @@ import { centerOn } from "../model/frame.ts";
 import { PAD, Shot, type Size } from "./shot.tsx";
 import { useSyncedScroll } from "./use-synced-scroll.ts";
 
-/** 비밀번호를 가릴 수 없으면 검수기가 화면을 남기지 않는다. */
-export const NO_IMAGE =
-  "비밀번호를 안전하게 가릴 수 없어 화면을 찍지 않았습니다.";
+/** 검수기는 비밀번호를 가리지 못하거나 찍는 데 실패하면 화면을 남기지 않는다. */
+export const NO_IMAGE = "화면을 안전하게 찍지 못해 남기지 않았습니다.";
 
 const SIDES = {
   design: {

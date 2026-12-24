@@ -92,7 +92,7 @@ function Node({
       </span>
       {/* 글이 자주 바뀌어도 크기가 그대로이게 두 줄의 자리 안에서만 바뀐다. */}
       <span
-        className={`mt-0.5 flex w-full min-w-0 items-start gap-1.5 leading-4 ${quiet}`}
+        className={`flex w-full min-w-0 items-start gap-1.5 leading-4 ${quiet}`}
       >
         <Icon name={icon} size={14} className="mt-px" />
         <span className="line-clamp-2 min-w-0">{node.note}</span>

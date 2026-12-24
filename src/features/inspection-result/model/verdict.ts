@@ -44,6 +44,23 @@ export function failureAt(result: RunResult, stepId: Id): ActionFailure | null {
   return failure.login || failedStepId(result) === stepId ? failure : null;
 }
 
+/**
+ * 실패한 행동이 있는 페이지(`from`)와 도착하려던 페이지(`to`). 로그인 준비의 단계는 이 결과의
+ * 페이지가 아니므로 둘 다 없다. 두 시나리오의 단계 id는 겹칠 수 있다.
+ */
+export function failurePages(
+  { pages }: RunResult,
+  { login, at }: ActionFailure,
+): { from?: PageResult; to?: PageResult } {
+  if (login) return {};
+  const fromId = at.type === "connection" ? at.fromStepId : at.stepId;
+  const toId = at.type === "connection" ? at.toStepId : at.stepId;
+  return {
+    from: pages.find((page) => page.stepId === fromId),
+    to: pages.find((page) => page.stepId === toId),
+  };
+}
+
 /** 비교하지 못한 페이지의 이유 */
 export function unknownText({ failure }: RunResult): string {
   if (failure?.login) {

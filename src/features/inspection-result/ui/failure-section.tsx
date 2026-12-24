@@ -3,21 +3,12 @@ import type { ActionFailure, RunResult } from "../../../shared/inspection";
 import { Button, Icon, PanelSection } from "../../../shared/ui";
 import type { ElementPath, Id } from "../../../shared/ui-spec";
 import { actionLine, failureText } from "../model/reasons.ts";
+import { failurePages } from "../model/verdict.ts";
 import { Expectations } from "./expectations.tsx";
 
 export interface FixActions {
   onSetSelector(pageId: Id, path: ElementPath): void;
   onFixExpectations(stepId: Id): void;
-}
-
-/** 실패한 행동이 있는 페이지와 고칠 단계. 로그인 준비의 실패면 이 결과에 없다. */
-function places(result: RunResult, { at }: ActionFailure) {
-  const fromId = at.type === "connection" ? at.fromStepId : at.stepId;
-  const toId = at.type === "connection" ? at.toStepId : at.stepId;
-  return {
-    from: result.pages.find((page) => page.stepId === fromId),
-    to: result.pages.find((page) => page.stepId === toId),
-  };
 }
 
 function FixButton({
@@ -26,7 +17,7 @@ function FixButton({
   onSetSelector,
   onFixExpectations,
 }: { result: RunResult; failure: ActionFailure } & FixActions) {
-  const { from, to } = places(result, failure);
+  const { from, to } = failurePages(result, failure);
   const { reason } = failure;
   if (reason.kind === "targetNotFound" && from) {
     return (
@@ -52,11 +43,8 @@ export function FailureSection({
   failure,
   ...fix
 }: { result: RunResult; failure: ActionFailure } & FixActions) {
-  const { from } = places(result, failure);
-  const reason = failureText(
-    failure,
-    failure.login ? [] : from?.screen?.elements,
-  );
+  const { from } = failurePages(result, failure);
+  const reason = failureText(failure, from?.screen?.elements);
   return (
     <>
       <PanelSection title={failure.login ? "로그인 준비 실패" : "동작 실패"}>

@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useRef } from "react";
+import { follow } from "../model/frame.ts";
 
 interface Position {
   left: number;
@@ -35,6 +36,11 @@ export function useSyncedScroll(
     { left: 0, top: 0 },
     { left: 0, top: 0 },
   ]);
+  /** 창마다 마지막으로 본 자리 */
+  const last = useRef<Position[]>([
+    { left: 0, top: 0 },
+    { left: 0, top: 0 },
+  ]);
   /** 이쪽에서 옮겨서 생긴 이벤트는 따라가지 않는다. */
   const echo = useRef<(Position | null)[]>([null, null]);
 
@@ -45,6 +51,7 @@ export function useSyncedScroll(
         if (!element) return;
         echo.current[index] = moveTo(element, position);
         base.current[index] = read(element);
+        last.current[index] = read(element);
       });
     },
     [panes],
@@ -58,12 +65,19 @@ export function useSyncedScroll(
       const expected = echo.current[index];
       echo.current[index] = null;
       const now = read(element);
+      const before = last.current[index] as Position;
+      last.current[index] = now;
       if (expected && same(expected, now)) return;
       const from = base.current[index] as Position;
       const to = base.current[1 - index] as Position;
+      const at = read(other);
       echo.current[1 - index] = moveTo(other, {
-        left: to.left + now.left - from.left,
-        top: to.top + now.top - from.top,
+        left: follow(
+          at.left,
+          now.left - before.left,
+          to.left + now.left - from.left,
+        ),
+        top: follow(at.top, now.top - before.top, to.top + now.top - from.top),
       });
     },
     [panes],
