@@ -5,6 +5,9 @@ import { Icon, type IconName } from "./icon";
 import { Tag } from "./tag";
 import { Truncate } from "./truncate";
 
+/** `icon`이 있으면 자리를 아껴 아이콘만 보이고, 글은 화면 읽기 프로그램이 읽는다. */
+export type TreeNote = { text: string; icon?: IconName };
+
 export type TreeNode = {
   id: string;
   label: string;
@@ -12,6 +15,8 @@ export type TreeNode = {
   tag?: string;
   /** 있으면 경고 아이콘을 붙이고 화면 읽기 프로그램에 이 글을 읽는다. */
   warning?: string;
+  /** 줄 끝에 붙이는 말 */
+  notes?: TreeNote[];
   children?: TreeNode[];
 };
 
@@ -201,6 +206,16 @@ function TreeItem({
           <Icon name="warning" size={14} />
           <span className="sr-only">{node.warning}</span>
         </>
+      )}
+      {node.notes?.map(({ text, icon }) =>
+        icon ? (
+          <span key={text} title={text} className="flex shrink-0">
+            <Icon name={icon} size={14} />
+            <span className="sr-only">{text}</span>
+          </span>
+        ) : (
+          <Tag key={text}>{text}</Tag>
+        ),
       )}
       {node.tag && <Tag>{node.tag}</Tag>}
       {node.tag && <span className="sr-only"> 소속</span>}

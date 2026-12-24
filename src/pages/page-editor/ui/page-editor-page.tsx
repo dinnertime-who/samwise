@@ -24,6 +24,8 @@ import {
 import { AppShell } from "../../../widgets/app-shell";
 import { findSpot } from "../../../widgets/page-flow";
 import { fitScale, viewportKey, viewportLabel } from "../model/screen";
+import { orphanSettings, settingNotes } from "../model/settings";
+import { InspectionSection, StaleSettings } from "./inspection-section";
 import { useAreaSize } from "./use-area-size";
 import { useLeaveKey } from "./use-screen-keys";
 
@@ -164,7 +166,14 @@ export function PageEditorPage({
               ref={setTree}
               className="max-h-1/2 shrink-0 overflow-y-auto border-line border-t pb-2"
             >
-              <ElementTree editor={editor} />
+              <ElementTree
+                editor={editor}
+                notesOf={(path) => {
+                  const target = editor.at(path).target;
+                  const placed = target?.type === "placement";
+                  return page ? settingNotes(page, path, placed) : [];
+                }}
+              />
             </div>
           )}
         </>
@@ -173,9 +182,17 @@ export function PageEditorPage({
         editor &&
         page &&
         (editor.target ? (
-          <ElementPanel editor={editor} onOpenSource={onOpenSource} />
+          <ElementPanel editor={editor} onOpenSource={onOpenSource}>
+            <InspectionSection editor={editor} page={page} />
+          </ElementPanel>
         ) : (
-          <PageInfo key={page.id} page={page} projectId={projectId} />
+          <>
+            <PageInfo key={page.id} page={page} projectId={projectId} />
+            <StaleSettings
+              page={page}
+              paths={orphanSettings(editor.expansion)}
+            />
+          </>
         ))
       }
     >

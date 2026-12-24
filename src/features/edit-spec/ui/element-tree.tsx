@@ -1,5 +1,10 @@
 import { useEffect, useRef } from "react";
-import { PanelHeader, Tree, type TreeNode } from "../../../shared/ui";
+import {
+  PanelHeader,
+  Tree,
+  type TreeNode,
+  type TreeNote,
+} from "../../../shared/ui";
 import type { ElementPath } from "../../../shared/ui-spec";
 import { elementIcon, elementLabel } from "../lib/labels.ts";
 import { handleSpecKey } from "../lib/spec-keys.ts";
@@ -11,16 +16,22 @@ import { useTreeDrag } from "./use-tree-drag.ts";
 function warningOf(editor: SpecEditor, path: ElementPath): string | undefined {
   const { unresolved, stale } = editor.expansion;
   if (unresolved.some((item) => item.path === path)) return "그리지 못한 자리";
-  const left = stale.some(
-    (item) => item.type === "override" && item.placement === path,
+  const left = stale.find((item) =>
+    item.type === "override"
+      ? item.placement === path
+      : item.path.startsWith(`${path}/`),
   );
-  return left ? "없어진 안쪽 요소에 남은 값이 있음" : undefined;
+  if (!left) return undefined;
+  return left.type === "override"
+    ? "없어진 안쪽 요소에 남은 값이 있음"
+    : "없어진 안쪽 요소에 남은 설정이 있음";
 }
 
 function buildNode(
   editor: SpecEditor,
   entered: ReadonlySet<ElementPath>,
   path: ElementPath,
+  notesOf: NotesOf,
 ): TreeNode {
   const target = targetAt(editor, path);
   return {
@@ -28,21 +39,33 @@ function buildNode(
     label: elementLabel(editor, path, target),
     icon: elementIcon(editor, path, target),
     warning: warningOf(editor, path),
+    notes: notesOf(path),
     children: visibleChildren(editor.expansion, entered, path).map((child) =>
-      buildNode(editor, entered, child),
+      buildNode(editor, entered, child, notesOf),
     ),
   };
 }
 
+/** 그 줄에 붙일 말 */
+type NotesOf = (path: ElementPath) => TreeNote[];
+
+const none: NotesOf = () => [];
+
 /** 문서가 가진 요소의 트리와 '요소 추가' */
-export function ElementTree({ editor }: { editor: SpecEditor }) {
+export function ElementTree({
+  editor,
+  notesOf = none,
+}: {
+  editor: SpecEditor;
+  notesOf?: NotesOf;
+}) {
   const { document, expansion, selected } = editor;
   const list = useRef<HTMLDivElement>(null);
   /** 키로 바꾼 뒤에는 선택한 줄로 초점을 옮긴다. 옮기거나 지운 줄은 초점을 잃는다. */
   const follow = useRef(false);
   const drag = useTreeDrag(editor, list);
   const entered = enteredPaths(expansion, selected);
-  const root = buildNode(editor, entered, document.spec.root);
+  const root = buildNode(editor, entered, document.spec.root, notesOf);
 
   useEffect(() => {
     if (!(follow.current && selected)) return;
