@@ -67,7 +67,7 @@ export function SpecCanvas({
   const areaWidth = useWidth(area);
   const layout = useLayout(editor, handle, stage);
   const pointer = useCanvasPointer(editor, handle, stage);
-  const resize = useResize(editor);
+  const resize = useResize(editor, area);
   useKeys(editor, area);
   editor.sizes.current = (path) =>
     handle?.find(path)?.getBoundingClientRect() ?? null;
@@ -95,6 +95,7 @@ export function SpecCanvas({
           width={width === "area" ? Math.max(0, areaWidth - MARGIN * 2) : width}
           minHeight={minHeight}
           interactive={false}
+          showEmpty
           unresolvedLabel={unresolvedText}
         />
         <div className="pointer-events-none absolute inset-0">

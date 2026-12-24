@@ -31,7 +31,7 @@ function Header({
           placeholder={defaultName(editor, target.path, target)}
           onType={(name) => editor.rename(name, `name:${target.path}`)}
           onDone={editor.endTyping}
-          className="-ml-2.25 border-transparent font-semibold text-title placeholder:text-ink hover:border-line focus:border-field"
+          className="-ml-2.25 border-transparent font-semibold text-title placeholder:text-ink! hover:border-line focus:border-field"
         />
       )}
       {component && (

@@ -32,6 +32,8 @@ export interface SpecFrameProps extends RenderOptions {
   /** "content"면 내용만큼이다 */
   width: number | "content";
   minHeight: number;
+  /** 편집 화면에서 빈 컨테이너를 점선 상자로 보여준다. 실제 모습에는 없는 크기다. */
+  showEmpty?: boolean;
   /** 설계를 그리는 언어. 없으면 이 문서의 언어다 */
   lang?: string;
   /** 그림자 영역을 만든 다음에 채워진다 */
@@ -62,6 +64,7 @@ export function SpecFrame({
   minHeight,
   interactive,
   unresolvedLabel,
+  showEmpty = false,
   lang = document.documentElement.lang,
   ref,
 }: SpecFrameProps) {
@@ -94,7 +97,7 @@ export function SpecFrame({
             {/* 호스트의 `all: initial`은 언어도 되돌린다. 언어에 따라 기본 글꼴이 다르다. */}
             <div
               lang={lang}
-              className="sw-frame"
+              className={showEmpty ? "sw-frame sw-show-empty" : "sw-frame"}
               style={{
                 width: width === "content" ? "max-content" : width,
                 minHeight,

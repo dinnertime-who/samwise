@@ -31,7 +31,7 @@ const unfocusable = {
 function Container(renderProps: ComponentRenderProps): ReactNode {
   const { props, style } = read("Container", renderProps);
   return (
-    <div data-path={props.path} style={style}>
+    <div className="sw-container" data-path={props.path} style={style}>
       {renderProps.children}
       {props.notice !== null && (
         <div className="sw-notice" data-path={props.path}>

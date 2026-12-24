@@ -48,6 +48,14 @@ input::placeholder {
   opacity: 1;
 }
 
+/* 자식도 여백도 없는 컨테이너는 크기가 0이라 고르거나 안에 놓을 수 없다. */
+.sw-show-empty .sw-container:empty {
+  min-width: 48px;
+  min-height: 48px;
+  outline: 1px dashed #7c8793;
+  outline-offset: -1px;
+}
+
 .sw-notice {
   border: 1px dashed #dc2626;
   padding: 4px 8px;
