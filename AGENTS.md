@@ -28,8 +28,9 @@
 - `pnpm build`: 타입 검사와 프론트엔드 빌드
 - `pnpm tauri build`: 배포용 앱 빌드
 - `pnpm build:inspector`: 검수기(`inspector/`)와 설계 페이지(`src/app/design-page/`)를 묶고 Node, playwright-core와 함께 `src-tauri/`에 둔다. 이 파일들이 없으면 Rust가 컴파일되지 않으므로 `cargo` 명령을 직접 쓰기 전에 한 번 실행한다
-- `pnpm build:app-driver`: 실제 앱(WebKit)을 스크립트로 조작할 수 있는 개발용 빌드. `scripts/app-driver.mjs`의 `launchApp()`으로 켜서 화면을 읽고, 키를 누르고, 사진을 찍는다. `home`을 넘기면 사용자의 앱 데이터를 쓰지 않는다
-- `pnpm test`: Vitest 실행. Rust 테스트는 `src-tauri/`에서 `cargo test`
+- `pnpm build:app-driver`: 실제 앱(WebKit)을 스크립트로 조작할 수 있는 개발용 빌드. `scripts/app-driver.mjs`의 `launchApp()`으로 켜서 화면을 읽고, 키를 누르고, 사진을 찍는다. `home`을 넘기면 사용자의 앱 데이터를 쓰지 않는다. 이렇게 켠 앱은 비밀번호를 메모리에만 두고, 환경 변수 `SAMWISE_KEYCHAIN`에 키체인 파일 경로를 주면 그 파일을 쓴다. 사용자의 키체인은 쓰지 않는다. Chromium은 `<home>/Library/Application Support/dev.dinnertime.samwise/browsers`에서 찾는다
+- `pnpm test`: Vitest 실행. Rust 테스트는 `src-tauri/`에서 `cargo test`. 검수기를 부르는 테스트는 `resources/`의 묶음을 쓰므로 `inspector/`나 `src/shared/`를 고친 뒤에는 `pnpm build:inspector`를 먼저 실행한다
+- `PLAYWRIGHT_BROWSERS_PATH=<Chromium을 받은 폴더> cargo test -- --ignored`: Rust부터 Chromium까지 이어서 도는 전체 검수. `pnpm test:browser`의 검수기 테스트도 같은 환경 변수를 쓴다
 - `pnpm test:browser`: 실제 브라우저가 필요한 테스트(`inspector/test/*.browser.test.ts`). playwright-core가 요구하는 버전의 Chromium headless shell을 `PLAYWRIGHT_BROWSERS_PATH`(없으면 macOS는 `~/Library/Caches/ms-playwright`)에서 찾는다. 없으면 `pnpm exec playwright-core install chromium-headless-shell`로 받는다. `pnpm test`에는 들어가지 않는다
 - `pnpm check`: Biome 린트, 포맷, import 정렬 검사
 - `pnpm check:fix`: 위 검사에서 자동 수정 가능한 항목 수정
@@ -40,8 +41,8 @@
 
 ## Rust 구조
 
-- `src-tauri/src/`는 기능별 모듈로 나눈다: `workspace`(폴더 열기, 프로젝트, 지우기), `spec_files`(파일 읽기와 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료, 결과), `quit`(종료 요청을 저장이 끝날 때까지 미루기). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
-- 모듈은 `spec_files.rs`와 `spec_files/` 폴더로 구성하고 `mod.rs`는 쓰지 않는다. `spec_files.rs`에는 밖에 공개할 것만 적고, 다른 기능은 공개된 것만 쓴다. 기능끼리 서로 순환해서 참조하지 않는다. `workspace`가 나머지를 부르고, `inspector`가 `spec_files`, `secrets`, `run_approval`을 부른다.
+- `src-tauri/src/`는 기능별 모듈로 나눈다: `workspace`(폴더 열기, 프로젝트, 지우기), `spec_files`(파일 읽기와 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료, 결과), `quit`(종료 요청을 저장이 끝날 때까지 미루기), `cleanup`(이 기기에서 지울 것의 기록). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
+- 모듈은 `spec_files.rs`와 `spec_files/` 폴더로 구성하고 `mod.rs`는 쓰지 않는다. `spec_files.rs`에는 밖에 공개할 것만 적고, 다른 기능은 공개된 것만 쓴다. 기능끼리 서로 순환해서 참조하지 않는다. `workspace`가 나머지를 부르고, `inspector`가 `spec_files`, `secrets`, `run_approval`, `cleanup`을 부른다. `secrets`는 `spec_files`와 `cleanup`을 부른다.
 - `#[tauri::command]` 함수는 각 기능의 `commands.rs`에 두고 얇게 유지한다. 로직은 Tauri 없이 테스트할 수 있는 일반 함수로 둔다.
 - 명령 이름은 모듈로 구분되지 않으므로 앱 전체에서 겹치지 않게 짓는다. 예: `load`가 아니라 `load_spec`.
 - `lib.rs`는 앱 조립과 명령 등록만 맡는다.
