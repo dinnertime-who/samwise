@@ -104,6 +104,12 @@ export function launchApp({ home } = {}) {
       const [keyCode, characters] = KEYS[key];
       return send({ type: "key", keyCode, characters, modifiers });
     },
+    /** 초점이 있는 입력칸에 글자를 친다. 한글 조합은 거치지 않는다. */
+    type: async (text) => {
+      for (const characters of text) {
+        await send({ type: "key", keyCode: 0, characters, modifiers: [] });
+      }
+    },
     /** 조건 함수가 참을 돌려줄 때까지 기다린다. */
     waitFor: async (fn, ...args) => {
       const until = Date.now() + 5000;
