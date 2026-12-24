@@ -197,6 +197,10 @@ impl Locked<'_> {
         &self.state().root
     }
 
+    pub fn workspace_id(&self) -> &Id {
+        &self.state().seen.workspace_id
+    }
+
     /// 폴더를 다시 읽고, 돌려준 모습을 화면이 아는 것으로 삼는다.
     pub fn rescan(&mut self) -> Result<Scan> {
         let scan = scan(self.root())?;

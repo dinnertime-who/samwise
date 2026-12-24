@@ -6,6 +6,7 @@ mod error;
 mod inspector;
 mod quit;
 mod run_approval;
+mod secrets;
 mod spec_files;
 mod webview;
 mod workspace;
@@ -25,6 +26,7 @@ pub fn run() {
             if let Err(error) = quit::install(app.handle()) {
                 eprintln!("{error}");
             }
+            secrets::manage(app.handle());
             #[cfg(debug_assertions)]
             {
                 inspector::dev::manage(app.handle())?;
@@ -58,6 +60,9 @@ pub fn run() {
             workspace::commands::remember_project,
             quit::commands::watch_quit,
             quit::commands::answer_quit,
+            secrets::commands::register_password,
+            secrets::commands::remove_password,
+            secrets::commands::password_status,
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")

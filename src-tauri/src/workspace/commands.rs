@@ -9,6 +9,7 @@ use super::app_files;
 use super::app_state::{AppState, AppStatePatch, AppStateStore};
 use super::open::{self, FirstProject, OpenedWorkspace};
 use super::projects;
+use crate::cleanup::Cleanup;
 use crate::error::{AppError, Result};
 use crate::spec_files::commands::reveal;
 use crate::spec_files::{FolderWatcher, Id, SpecStore, move_to_trash, watch_folder};
@@ -24,8 +25,10 @@ pub struct Workspaces {
 /// 명령이 쓰는 상태를 앱에 등록한다.
 pub fn manage(app: &AppHandle) -> tauri::Result<()> {
     app.manage(Arc::new(SpecStore::new(move_to_trash)));
+    let app_data = app.path().app_data_dir()?;
+    app.manage(Arc::new(Cleanup::new(&app_data)));
     app.manage(Workspaces {
-        app_state: AppStateStore::new(&app.path().app_data_dir()?),
+        app_state: AppStateStore::new(&app_data),
         watcher: Mutex::new(None),
     });
     Ok(())

@@ -2,6 +2,7 @@ use std::path::Path;
 
 use serde::ser::{Serialize, SerializeStruct, Serializer};
 
+use crate::secrets::{StoreError, Unavailable};
 use crate::spec_files::ProblemReason;
 
 /// 화면으로 넘기는 오류. `code`로 종류를 구분하고 `message`를 보여준다.
@@ -13,19 +14,23 @@ pub enum AppError {
     InspectorStopped,
     #[error("검수기의 메시지를 읽지 못했습니다: {0}")]
     InspectorMessage(#[from] serde_json::Error),
-    #[cfg(any(debug_assertions, test))]
     #[error("이미 검수 중입니다")]
     InspectorBusy,
     #[cfg(any(debug_assertions, test))]
     #[error("지금은 localhost와 127.0.0.1만 검수할 수 있습니다: {0}")]
     NotLocalOrigin(String),
-    #[cfg(any(debug_assertions, test))]
     #[error("테스트 계정의 비밀번호가 없습니다")]
     PasswordMissing,
-    #[cfg(any(debug_assertions, test))]
+    #[error("비밀번호를 등록한 출처가 검수 주소와 다릅니다")]
+    PasswordOriginMismatch,
+    #[error("http나 https 주소가 아닙니다")]
+    InvalidAddress,
+    #[error("보안 저장소를 열 수 없습니다: {0}")]
+    SecretStore(#[from] StoreError),
+    #[error("검수 중에는 지울 수 없습니다")]
+    DeleteWhileInspecting,
     #[error("이미 Chromium을 받고 있습니다")]
     BrowserDownloadBusy,
-    #[cfg(any(debug_assertions, test))]
     #[error("Chromium을 받지 못했습니다: {0}")]
     BrowserDownload(String),
     #[error("폴더를 찾지 못했습니다: {0}")]
@@ -92,15 +97,19 @@ impl AppError {
             Self::InspectorStart(_) => "inspectorStart",
             Self::InspectorStopped => "inspectorStopped",
             Self::InspectorMessage(_) => "inspectorMessage",
-            #[cfg(any(debug_assertions, test))]
             Self::InspectorBusy => "inspectorBusy",
             #[cfg(any(debug_assertions, test))]
             Self::NotLocalOrigin(_) => "notLocalOrigin",
-            #[cfg(any(debug_assertions, test))]
             Self::PasswordMissing => "passwordMissing",
-            #[cfg(any(debug_assertions, test))]
+            Self::PasswordOriginMismatch => "passwordOriginMismatch",
+            Self::InvalidAddress => "invalidAddress",
+            Self::SecretStore(error) => match error.reason {
+                Unavailable::Locked => "secretStoreLocked",
+                Unavailable::Denied => "secretStoreDenied",
+                Unavailable::Failed => "secretStore",
+            },
+            Self::DeleteWhileInspecting => "deleteWhileInspecting",
             Self::BrowserDownloadBusy => "browserDownloadBusy",
-            #[cfg(any(debug_assertions, test))]
             Self::BrowserDownload(_) => "browserDownload",
             Self::FolderMissing(_) => "folderMissing",
             Self::NotWorkspace(_) => "notWorkspace",
