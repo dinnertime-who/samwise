@@ -1,7 +1,11 @@
 import { createStore } from "zustand/vanilla";
 import type { AppError, RecentWorkspace } from "../../../shared/api/index.ts";
 import type { ParseIssue } from "../../../shared/ui-spec/index.ts";
-import { type EditorState, INITIAL_STATE } from "./editing/index.ts";
+import {
+  type CloseNotice,
+  type EditorState,
+  INITIAL_STATE,
+} from "./editing/index.ts";
 import type { Session } from "./session.ts";
 
 /** 워크스페이스를 열지 못한 이유. */
@@ -46,6 +50,8 @@ export interface WorkspaceStore {
   leavePrompt: LeavePrompt | null;
   /** 늘어나면 프로젝트 메뉴를 연다. */
   projectMenuRequest: number;
+  /** 이미 봤거나 지나간 '닫았습니다' 알림 */
+  dismissedNotice: CloseNotice | null;
   /** 작업 영역 위에 알릴 것 */
   alert: string | null;
 }
@@ -58,6 +64,7 @@ export const workspaceStore = createStore<WorkspaceStore>()(() => ({
   leavePrompt: null,
   projectMenuRequest: 0,
   alert: null,
+  dismissedNotice: null,
 }));
 
 export function sessionNow(): Session | null {

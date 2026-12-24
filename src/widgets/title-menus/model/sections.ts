@@ -4,6 +4,7 @@ import {
   type ProjectItem,
   problemText,
   REASON_TEXT,
+  recentName,
   reportOpenFailure,
   type Session,
   selectProject,
@@ -24,10 +25,10 @@ export type MenuDialog =
 type Show = (dialog: MenuDialog) => void;
 
 function recentItem(recent: RecentWorkspace, current: string): MenuItem {
-  const { path, name, missing } = recent;
+  const { path, missing } = recent;
   return {
     id: path,
-    label: name,
+    label: recentName(recent),
     checked: path === current,
     hint: missing ? "폴더를 찾을 수 없음" : shortenPath(path),
     onSelect: () => {

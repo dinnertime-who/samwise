@@ -13,6 +13,7 @@ export {
   problemText,
   REASON_TEXT,
 } from "./lib/error-text.ts";
+export { recentName } from "./lib/recent-name.ts";
 export { type RefKey, refKey } from "./lib/ref-key.ts";
 export { watchChanges } from "./model/changes.ts";
 export {
@@ -36,7 +37,12 @@ export type {
   Resolution,
   SaveStatus,
 } from "./model/editing/index.ts";
-export { closeDocument, leaveDocument, openDocument } from "./model/leave.ts";
+export {
+  closeDocument,
+  dismissCloseNotice,
+  leaveDocument,
+  openDocument,
+} from "./model/leave.ts";
 export {
   createNewWorkspace,
   forgetRecent,

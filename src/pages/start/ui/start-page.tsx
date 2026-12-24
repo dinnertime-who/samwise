@@ -3,6 +3,7 @@ import {
   dismissAlert,
   forgetRecent,
   openWorkspaceAt,
+  recentName,
   useWorkspace,
 } from "../../../entities/workspace";
 import {
@@ -76,11 +77,7 @@ function RecentText({ workspace }: { workspace: RecentWorkspace }) {
     <>
       <Icon name="folder" className="shrink-0 text-sub" />
       <span className="flex min-w-0 flex-1 flex-col text-left">
-        <Truncate
-          // `samwise.json`에 이름이 없으면 폴더 이름을 쓴다.
-          text={workspace.name || (workspace.path.split("/").pop() ?? "")}
-          className="font-semibold"
-        />
+        <Truncate text={recentName(workspace)} className="font-semibold" />
         <Truncate
           text={shortenPath(workspace.path)}
           keep="end"

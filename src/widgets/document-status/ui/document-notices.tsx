@@ -1,7 +1,7 @@
-import { useState } from "react";
 import {
   type CloseNotice,
   dismissAlert,
+  dismissCloseNotice,
   REASON_TEXT,
   useWorkspace,
 } from "../../../entities/workspace";
@@ -11,7 +11,7 @@ import { ConflictNotice, reveal } from "./conflict-notice";
 import { ProblemNotice } from "./problem-notice";
 
 function ClosedNotice({ notice }: { notice: CloseNotice }) {
-  const [dismissed, setDismissed] = useState<CloseNotice | null>(null);
+  const dismissed = useWorkspace((state) => state.dismissedNotice);
   if (dismissed === notice) return null;
   const name = fileName(notice.ref);
   let message = `${name} 파일이 앱 밖에서 지워져 닫았습니다.`;
@@ -32,7 +32,7 @@ function ClosedNotice({ notice }: { notice: CloseNotice }) {
           {notice.reason === "broken" && (
             <Button onClick={() => reveal(notice.ref)}>폴더 보기</Button>
           )}
-          <Button onClick={() => setDismissed(notice)}>닫기</Button>
+          <Button onClick={dismissCloseNotice}>닫기</Button>
         </>
       }
     />

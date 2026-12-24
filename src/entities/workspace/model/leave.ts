@@ -79,6 +79,15 @@ export async function leaveDocument(
 /** `leaveDocument`가 참인 뒤에만 부른다. */
 export function closeDocument(): void {
   editor.discardAndClose();
+  dismissCloseNotice();
+}
+
+/** 문서가 밖의 변경 때문에 닫혔다는 알림을 치운다. */
+export function dismissCloseNotice(): void {
+  const state = editor.getState();
+  if (state.phase === "closed") {
+    workspaceStore.setState({ dismissedNotice: state.notice });
+  }
 }
 
 /** 앞의 문서를 저장한 뒤 연다. 거짓이면 열지 않았다. */
