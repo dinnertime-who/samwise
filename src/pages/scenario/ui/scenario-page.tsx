@@ -186,6 +186,8 @@ export function ScenarioPage({
                   onSelect={(next) => {
                     setSelection(next);
                     if (next) focusPanel();
+                    // 지우면 누른 버튼도 사라진다. 입력칸에 두면 ⌘Z가 지운 것을 되돌리지 못한다.
+                    else document.querySelector("main")?.focus();
                   }}
                   onOpenPage={onOpenPage}
                   onEditRole={(roleId) => setRoleDialog({ roleId })}
