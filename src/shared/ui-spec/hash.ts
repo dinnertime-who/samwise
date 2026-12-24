@@ -15,8 +15,18 @@ import { own } from "./record.ts";
 export interface HashRequest {
   projectId: Id;
   scenarioId: Id;
-  /** 글꼴 이름마다 `fonts/` 파일 내용의 해시. 기기 글꼴은 넣지 않는다 */
-  fontHashes: Readonly<Record<string, string>>;
+  /** `fonts/`의 글꼴 파일 전부. 기기 글꼴은 넣지 않는다 */
+  fonts: readonly HashFont[];
+}
+
+/** 글꼴 파일 하나에서 그려지는 모양을 정하는 값 */
+export interface HashFont {
+  family: string;
+  weightMin: number;
+  weightMax: number;
+  italic: boolean;
+  /** 파일 내용의 해시 */
+  hash: string;
 }
 
 interface Projection {
@@ -78,13 +88,23 @@ function projectFlow(projection: Projection, scenario: ScenarioDocument) {
   };
 }
 
+/** 한 글꼴의 파일 전부. 넘긴 순서와 상관없이 같은 글자가 된다. */
+function familyFiles(files: readonly HashFont[], family: string): string[] {
+  return files
+    .filter((file) => file.family === family)
+    .map(({ weightMin, weightMax, italic, hash }) =>
+      canonicalJson({ weightMin, weightMax, italic, hash }),
+    )
+    .sort();
+}
+
 /**
  * 검수 결과가 지금 명세의 것인지 판단하는 값. 검수기와 화면이 함께 쓴다.
  * 로그인 준비는 검수하는 시나리오의 주소, 계정, 화면 크기를 쓴다.
  */
 export function scenarioHash(
   workspace: WorkspaceContents,
-  { projectId, scenarioId, fontHashes }: HashRequest,
+  { projectId, scenarioId, fonts: files }: HashRequest,
 ): string {
   const project = findProject(workspace, projectId);
   const scenario = project?.scenarios.find((item) => item.id === scenarioId);
@@ -105,6 +125,6 @@ export function scenarioHash(
   };
   const fonts = [...projection.fonts]
     .sort()
-    .map((family) => [family, own(fontHashes, family) ?? null]);
+    .map((family) => [family, familyFiles(files, family)]);
   return bytesToHex(sha256(utf8ToBytes(canonicalJson({ ...value, fonts }))));
 }

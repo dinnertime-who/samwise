@@ -4,6 +4,7 @@ import {
   createElement,
   createScenario,
   createStep,
+  type HashFont,
   scenarioHash,
   type WorkspaceContents,
 } from "./index.ts";
@@ -46,12 +47,18 @@ function fixture(): WorkspaceContents {
   return contents;
 }
 
-const hash = (contents: WorkspaceContents, font = "f1") =>
-  scenarioHash(contents, {
-    projectId: PROJECT,
-    scenarioId: "flow",
-    fontHashes: { "sans-serif": font, unused: font },
-  });
+const fontFile = (hash: string, weight = 400, family = "sans-serif") => ({
+  family,
+  weightMin: weight,
+  weightMax: weight,
+  italic: false,
+  hash,
+});
+
+const hash = (
+  contents: WorkspaceContents,
+  fonts: HashFont[] = [fontFile("regular"), fontFile("bold", 700)],
+) => scenarioHash(contents, { projectId: PROJECT, scenarioId: "flow", fonts });
 
 /** 객체의 키 순서를 모두 거꾸로 한다. */
 const reversed = (value: unknown): unknown => {
@@ -122,7 +129,22 @@ describe("오래된 결과를 가리는 해시", () => {
     expect(changed(change)).toBe(true);
   });
 
-  test("쓰는 글꼴 파일이 바뀌면 달라진다", () => {
-    expect(hash(base, "f2")).not.toBe(hash(base, "f1"));
+  const regular = fontFile("regular");
+  const bold = fontFile("bold", 700);
+
+  test.each<[string, HashFont[]]>([
+    ["파일 하나가 바뀌면", [regular, fontFile("other", 700)]],
+    ["파일을 더하면", [regular, bold, fontFile("black", 900)]],
+    ["파일을 빼면", [regular]],
+    ["같은 파일의 굵기가 다르면", [regular, fontFile("bold", 800)]],
+    ["같은 파일이 기울임이면", [regular, { ...bold, italic: true }]],
+  ])("쓰는 글꼴의 %s 달라진다", (_, fonts) => {
+    expect(hash(base, fonts)).not.toBe(hash(base));
+  });
+
+  test("글꼴 파일의 순서, 그 밖의 값, 쓰지 않는 글꼴은 넣지 않는다", () => {
+    const withAddress = { ...bold, fileName: "b.ttf", url: "x", path: "/tmp" };
+    const unused = fontFile("unused", 400, "unused");
+    expect(hash(base, [withAddress, unused, regular])).toBe(hash(base));
   });
 });

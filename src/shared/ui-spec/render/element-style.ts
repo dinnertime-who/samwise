@@ -1,3 +1,4 @@
+import { isGenericFamily } from "../format/font-families.ts";
 import type { BaseElement, Size } from "../index.ts";
 
 /** 부모 컨테이너가 쌓는 방향. null은 틀에 바로 놓인 맨 바깥 요소다. */
@@ -8,19 +9,6 @@ export type ElementStyle = Record<string, string | number>;
 type Dimension = "width" | "height";
 type Axis = "main" | "cross";
 type TextProps = Extract<BaseElement, { type: "Text" }>["props"];
-
-const GENERIC_FAMILIES = new Set([
-  "serif",
-  "sans-serif",
-  "monospace",
-  "cursive",
-  "fantasy",
-  "system-ui",
-  "ui-serif",
-  "ui-sans-serif",
-  "ui-monospace",
-  "ui-rounded",
-]);
 
 /**
  * 내용만큼의 높이는 줄어들지 않는다. 줄어들면 글자가 아래 요소와 겹친다.
@@ -91,7 +79,7 @@ function boxStyle({ props }: BaseElement): ElementStyle {
 }
 
 function fontStack(family: string): string {
-  return GENERIC_FAMILIES.has(family) ? family : `"${family}", sans-serif`;
+  return isGenericFamily(family) ? family : `"${family}", sans-serif`;
 }
 
 function textStyle(props: Omit<TextProps, "text">): ElementStyle {

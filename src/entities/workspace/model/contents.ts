@@ -1,28 +1,22 @@
-import type {
-  ComponentDocument,
-  Id,
-  PageDocument,
-  ProjectContents,
-  RoleDocument,
-  ScenarioDocument,
-  UnreadableFile,
-  WorkspaceContents,
+import {
+  assembleContents,
+  type ContentsSource,
+  type DocumentRef,
+  type Id,
+  locateFile,
+  type UnreadableFile,
+  type WorkspaceContents,
 } from "../../../shared/ui-spec/index.ts";
 import { problemText } from "../lib/error-text.ts";
 import { refKey } from "../lib/ref-key.ts";
 import type { EditorState, Loaded } from "./editing/index.ts";
-import {
-  type DocumentFileKind,
-  locate,
-  type Problem,
-  type Session,
-} from "./session.ts";
+import type { DocumentFileKind, Problem, Session } from "./session.ts";
 
 function unreadableOf(
   session: Session,
   problem: Problem,
 ): UnreadableFile | null {
-  if (problem.type === "file") return locate(session.entries, problem.path);
+  if (problem.type === "file") return locateFile(session.entries, problem.path);
   const { ref } = problem;
   if (ref.kind === "workspace") return null;
   return {
@@ -31,6 +25,13 @@ function unreadableOf(
     id: "id" in ref ? ref.id : null,
   };
 }
+
+type ContentsDocument =
+  ContentsSource["documents"] extends Iterable<infer Item>
+    ? Item extends { document: infer Document }
+      ? Document
+      : never
+    : never;
 
 /** 연 문서는 파일의 내용 대신 고치는 중인 내용을 쓴다. */
 function withDraft(
@@ -50,61 +51,34 @@ function withDraft(
   return documents;
 }
 
-function openProjects(session: Session): Map<Id, ProjectContents> {
-  const projects = new Map<Id, ProjectContents>();
-  for (const { id, problem } of session.projects) {
+function openProjects(session: Session) {
+  return session.projects.flatMap(({ id, problem }) => {
     const file = id && !problem ? session.projectFiles.get(id) : undefined;
-    if (!id || !file) continue;
+    if (!id || !file) return [];
     const { inspectionUrl } = file.document;
-    projects.set(id, {
-      id,
-      ...(inspectionUrl !== undefined && { inspectionUrl }),
-      pages: [],
-      roles: [],
-      scenarios: [],
-    });
-  }
-  return projects;
-}
-
-function place(
-  contents: WorkspaceContents,
-  projects: Map<Id, ProjectContents>,
-  { ref, document }: Loaded<DocumentFileKind>,
-): void {
-  if (ref.kind === "component") {
-    contents.components.push({
-      owner: ref.projectId,
-      document: document as ComponentDocument,
-    });
-  } else if (ref.kind === "page") {
-    projects.get(ref.projectId)?.pages.push(document as PageDocument);
-  } else if (ref.kind === "role") {
-    projects.get(ref.projectId)?.roles.push(document as RoleDocument);
-  } else if (ref.kind === "scenario") {
-    projects.get(ref.projectId)?.scenarios.push(document as ScenarioDocument);
-  }
+    return [{ id, inspectionUrl }];
+  });
 }
 
 function build(
   session: Session,
   editing: EditorState | null,
 ): WorkspaceContents {
-  const projects = openProjects(session);
-  const contents: WorkspaceContents = {
-    projects: [...projects.values()],
-    components: [],
-    unreadable: [],
-  };
   const documents = withDraft(session, editing);
-  for (const loaded of documents.values()) place(contents, projects, loaded);
-  for (const problem of session.problems) {
+  const unreadable = session.problems.flatMap((problem) => {
     const file = unreadableOf(session, problem);
     const shown =
       problem.type === "format" && documents.has(refKey(problem.ref));
-    if (file && !shown) contents.unreadable.push(file);
-  }
-  return contents;
+    return file && !shown ? [file] : [];
+  });
+  return assembleContents({
+    projects: openProjects(session),
+    documents: [...documents.values()].map(({ ref, document }) => ({
+      ref: ref as DocumentRef,
+      document: document as ContentsDocument,
+    })),
+    unreadable,
+  });
 }
 
 interface Cache {

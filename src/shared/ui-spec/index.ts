@@ -75,6 +75,7 @@ export type {
   Spec,
   SpecElement,
 } from "./format/elements.ts";
+export { isGenericFamily } from "./format/font-families.ts";
 export {
   type InspectionUrlResult,
   normalizeInspectionUrl,
@@ -93,12 +94,17 @@ export type {
   Viewport,
 } from "./format/primitives.ts";
 export { serializeDocument } from "./format/serialize.ts";
-export { type HashRequest, scenarioHash } from "./hash.ts";
+export { type HashFont, type HashRequest, scenarioHash } from "./hash.ts";
 export {
   type AddableComponent,
   type AdditionHost,
   listAddableComponents,
 } from "./library/addable.ts";
+export {
+  assembleContents,
+  type ContentsSource,
+  locateFile,
+} from "./library/assemble.ts";
 export {
   checkMoveToProject,
   type MoveBlocker,

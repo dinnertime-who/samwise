@@ -9,9 +9,9 @@ import type {
 import {
   type DocumentKind,
   type Id,
+  locateFile,
   type ParseIssue,
   parseDocument,
-  type UnreadableFile,
 } from "../../../shared/ui-spec/index.ts";
 import { type RefKey, refKey } from "../lib/ref-key.ts";
 import type { Loaded } from "./editing/index.ts";
@@ -65,29 +65,6 @@ export type SessionResult =
   | { ok: true; session: Session }
   | { ok: false; error: AppError; issues: ParseIssue[] };
 
-const KINDS: Record<string, UnreadableFile["kind"]> = {
-  components: "component",
-  pages: "page",
-  roles: "role",
-  scenarios: "scenario",
-};
-
-const ID = /^[a-z0-9]{1,64}$/;
-
-/** `components/x.json`이나 `projects/<폴더>/pages/x.json` 같은 문제의 위치를 나눈다. */
-export function locate(entries: ProjectEntry[], path: string): UnreadableFile {
-  const parts = path.split("/");
-  let projectId: Id | null = null;
-  if (parts[0] === "projects") {
-    projectId = entries.find(({ folder }) => folder === parts[1])?.id ?? null;
-    parts.splice(0, 2);
-  }
-  const kind = KINDS[parts[0] ?? ""];
-  if (!kind) return { kind: "project", projectId, id: null };
-  const stem = parts[1]?.replace(/\.json$/, "") ?? "";
-  return { kind, projectId, id: ID.test(stem) ? stem : null };
-}
-
 /** `path`의 문제가 `ref`의 파일에 관한 것인지. */
 function concerns(
   entries: ProjectEntry[],
@@ -95,7 +72,7 @@ function concerns(
   ref: SpecRef,
 ): boolean {
   if (ref.kind === "workspace") return false;
-  const at = locate(entries, path);
+  const at = locateFile(entries, path);
   if (at.kind !== ref.kind || at.projectId !== ref.projectId) return false;
   return ref.kind === "project"
     ? path.endsWith("/project.json")
