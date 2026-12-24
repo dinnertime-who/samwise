@@ -1,0 +1,111 @@
+import {
+  ActionProvider,
+  Renderer,
+  StateProvider,
+  VisibilityProvider,
+} from "@json-render/react";
+import {
+  type Ref,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+import type { ElementPath, Expansion } from "../index.ts";
+import baseStyle from "./base.css?inline";
+import { registry } from "./components.tsx";
+import { type RenderOptions, toRenderSpec } from "./render-spec.ts";
+
+export interface SpecFrameHandle {
+  host: HTMLElement;
+  root: ShadowRoot;
+  /** 그 경로의 요소 */
+  find(path: ElementPath): HTMLElement | null;
+  /** 화면 좌표에서 가장 안쪽 요소의 경로 */
+  pathAt(clientX: number, clientY: number): ElementPath | null;
+}
+
+export interface SpecFrameProps extends RenderOptions {
+  expansion: Expansion;
+  /** "content"면 내용만큼이다 */
+  width: number | "content";
+  minHeight: number;
+  /** 그림자 영역을 만든 다음에 채워진다 */
+  ref?: Ref<SpecFrameHandle | null>;
+}
+
+function createHandle(host: HTMLElement, root: ShadowRoot): SpecFrameHandle {
+  return {
+    host,
+    root,
+    find: (path) =>
+      root.querySelector<HTMLElement>(`[data-path="${CSS.escape(path)}"]`),
+    pathAt: (clientX, clientY) => {
+      const hit = root.elementFromPoint(clientX, clientY);
+      if (!hit || !root.contains(hit)) return null;
+      return hit.closest("[data-path]")?.getAttribute("data-path") ?? null;
+    },
+  };
+}
+
+/**
+ * 편집, 재생, 설계 페이지가 함께 쓰는 그리는 틀. 호스트의 스타일은 모두 초기화하므로
+ * 위치나 배율은 바깥에 감싼 요소에 준다.
+ */
+export function SpecFrame({
+  expansion,
+  width,
+  minHeight,
+  interactive,
+  unresolvedLabel,
+  ref,
+}: SpecFrameProps) {
+  const host = useRef<HTMLDivElement>(null);
+  const [root, setRoot] = useState<ShadowRoot | null>(null);
+
+  useLayoutEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    setRoot(element.shadowRoot ?? element.attachShadow({ mode: "open" }));
+  }, []);
+
+  useImperativeHandle<SpecFrameHandle | null, SpecFrameHandle | null>(
+    ref,
+    () => (root && host.current ? createHandle(host.current, root) : null),
+    [root],
+  );
+
+  const spec = useMemo(
+    () => toRenderSpec(expansion, { interactive, unresolvedLabel }),
+    [expansion, interactive, unresolvedLabel],
+  );
+
+  return (
+    <div ref={host}>
+      {root &&
+        createPortal(
+          <>
+            <style>{baseStyle}</style>
+            <div
+              className="sw-frame"
+              style={{
+                width: width === "content" ? "max-content" : width,
+                minHeight,
+              }}
+            >
+              <StateProvider>
+                <VisibilityProvider>
+                  <ActionProvider>
+                    <Renderer spec={spec} registry={registry} />
+                  </ActionProvider>
+                </VisibilityProvider>
+              </StateProvider>
+            </div>
+          </>,
+          root,
+        )}
+    </div>
+  );
+}
