@@ -27,9 +27,10 @@
 - `pnpm tauri dev`: 앱 실행 (개발 모드)
 - `pnpm build`: 타입 검사와 프론트엔드 빌드
 - `pnpm tauri build`: 배포용 앱 빌드
-- `pnpm build:inspector`: 검수기(`inspector/`)를 묶고 Node, playwright-core와 함께 `src-tauri/`에 둔다. 이 파일들이 없으면 Rust가 컴파일되지 않으므로 `cargo` 명령을 직접 쓰기 전에 한 번 실행한다
+- `pnpm build:inspector`: 검수기(`inspector/`)와 설계 페이지(`src/app/design-page/`)를 묶고 Node, playwright-core와 함께 `src-tauri/`에 둔다. 이 파일들이 없으면 Rust가 컴파일되지 않으므로 `cargo` 명령을 직접 쓰기 전에 한 번 실행한다
 - `pnpm build:app-driver`: 실제 앱(WebKit)을 스크립트로 조작할 수 있는 개발용 빌드. `scripts/app-driver.mjs`의 `launchApp()`으로 켜서 화면을 읽고, 키를 누르고, 사진을 찍는다. `home`을 넘기면 사용자의 앱 데이터를 쓰지 않는다
 - `pnpm test`: Vitest 실행. Rust 테스트는 `src-tauri/`에서 `cargo test`
+- `pnpm test:browser`: 실제 브라우저가 필요한 테스트(`inspector/test/*.browser.test.ts`). playwright-core가 요구하는 버전의 Chromium headless shell을 `PLAYWRIGHT_BROWSERS_PATH`(없으면 macOS는 `~/Library/Caches/ms-playwright`)에서 찾는다. 없으면 `pnpm exec playwright-core install chromium-headless-shell`로 받는다. `pnpm test`에는 들어가지 않는다
 - `pnpm check`: Biome 린트, 포맷, import 정렬 검사
 - `pnpm check:fix`: 위 검사에서 자동 수정 가능한 항목 수정
 
@@ -56,6 +57,12 @@ Pragmatic Rust Guidelines를 참고하되 아래는 이 프로젝트 규칙이 �
 
 - 이 프로젝트에서는 테스트를 추가하거나 범위를 넓힐 때 사용자 승인을 받지 않는다. 전역 지침의 "테스트 추가 — 사용자 사전 승인 필수"보다 이 규칙이 우선한다.
 - 기능을 만들 때 필요한 테스트를 함께 작성하고, 무엇을 추가했는지 작업 결과에 적는다.
+
+## 검수기
+
+- 검수 결과의 형식과 설계 페이지의 약속은 `src/shared/inspection/`이 갖는다. 검수기가 만들고 화면이 읽으므로, 화면이 `inspector/`를 가져오지 않게 `src/` 쪽에 둔다.
+- `inspector/src/measure/page/`의 함수는 글이 그대로 브라우저로 간다. 바깥의 이름(import한 값, 모듈의 상수)을 쓰지 않는다.
+- 비밀번호를 다루는 입력창의 값은 페이지 밖으로 내보내지 않는다. 입력창 안쪽을 CDP로 읽는 것도 하지 않는다.
 
 ## 설계 원칙
 
