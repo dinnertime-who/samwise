@@ -32,7 +32,8 @@ export function defaultName(
   }
   // 요소 하나뿐인 컴포넌트의 그 요소는 컴포넌트 자신이다.
   const { spec, name } = context.document;
-  if (path === spec.root && Object.keys(spec.elements).length === 1 && name) {
+  const single = Object.keys(spec.elements).length === 1;
+  if (context.host.componentId && path === spec.root && single && name) {
     return name;
   }
   const origin = context.expansion.origins[path];
