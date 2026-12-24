@@ -10,6 +10,8 @@ export type TreeNode = {
   label: string;
   icon?: IconName;
   tag?: string;
+  /** 있으면 경고 아이콘을 붙이고 화면 읽기 프로그램에 이 글을 읽는다. */
+  warning?: string;
   children?: TreeNode[];
 };
 
@@ -29,6 +31,10 @@ type TreeProps = {
   selectedId?: string;
   /** Enter 나 클릭 */
   onOpen: (id: string) => void;
+  /** 항목에 초점이 있을 때 먼저 본다. 참을 돌려주면 트리의 키 처리를 하지 않는다. */
+  onItemKeyDown?: (event: KeyboardEvent, id: string) => boolean;
+  /** 항목에 더하는 속성. 끌어 옮기기와 두 번 클릭에 쓴다. */
+  itemAttributes?: (id: string) => ComponentProps<"button">;
 };
 
 type Row = TreeRow & { node: TreeNode };
@@ -51,7 +57,15 @@ function visibleRows(
  * 트리와 목록. ↑↓ Home End 로 옮기고 ←→ 로 접고 펼치며 Enter 로 연다.
  * 자식이 없는 항목만 주면 평평한 목록이다.
  */
-export function Tree({ label, groups, openId, selectedId, onOpen }: TreeProps) {
+export function Tree({
+  label,
+  groups,
+  openId,
+  selectedId,
+  onOpen,
+  onItemKeyDown,
+  itemAttributes,
+}: TreeProps) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const sections = groups.map((group) => ({
     ...group,
@@ -75,6 +89,11 @@ export function Tree({ label, groups, openId, selectedId, onOpen }: TreeProps) {
   const onKeyDown = (event: KeyboardEvent) => {
     const items = rovingItems(event.currentTarget);
     const from = items.indexOf(event.target as HTMLElement);
+    const row = rows[from];
+    if (row && onItemKeyDown?.(event, row.id)) {
+      event.preventDefault();
+      return;
+    }
     const result = event.altKey ? null : treeArrow(event.key, rows, from);
     if (!result) {
       containerProps.onKeyDown(event);
@@ -111,6 +130,7 @@ export function Tree({ label, groups, openId, selectedId, onOpen }: TreeProps) {
               open={row.id === openId}
               selected={row.id === selectedId}
               roving={itemProps(row.id)}
+              attributes={itemAttributes?.(row.id)}
               onOpen={onOpen}
               onToggle={toggle}
             />
@@ -128,6 +148,7 @@ function TreeItem({
   open,
   selected,
   roving,
+  attributes,
   onOpen,
   onToggle,
 }: {
@@ -135,6 +156,7 @@ function TreeItem({
   open: boolean;
   selected: boolean;
   roving: object;
+  attributes?: ComponentProps<"button">;
   onOpen: (id: string) => void;
   onToggle: (id: string) => void;
 }) {
@@ -144,6 +166,7 @@ function TreeItem({
   if (selected) tone = "bg-pick font-semibold text-pick-ink";
   return (
     <button
+      {...attributes}
       {...roving}
       type="button"
       role="treeitem"
@@ -173,6 +196,12 @@ function TreeItem({
         </span>
       )}
       <Truncate text={node.label} className="flex-1" />
+      {node.warning && (
+        <>
+          <Icon name="warning" size={14} />
+          <span className="sr-only">{node.warning}</span>
+        </>
+      )}
       {node.tag && <Tag>{node.tag}</Tag>}
       {node.tag && <span className="sr-only"> 소속</span>}
     </button>

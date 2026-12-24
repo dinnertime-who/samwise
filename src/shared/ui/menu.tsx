@@ -40,9 +40,9 @@ type MenuButtonProps = {
   openRequest?: number;
   /**
    * 여는 버튼의 모양. 'icon'은 `children`에 아이콘을 주고 `label`로 읽힌다.
-   * 'primary'는 주요 버튼이다.
+   * 'primary'는 주요 버튼, 'row'는 목록 끝의 한 줄이다.
    */
-  trigger?: "title" | "icon" | "primary";
+  trigger?: "title" | "icon" | "primary" | "row";
 };
 
 const TRIGGER = {
@@ -51,10 +51,13 @@ const TRIGGER = {
   icon: "grid size-7 shrink-0 place-items-center rounded-control text-sub hover:bg-chrome hover:text-ink aria-expanded:bg-chrome",
   primary:
     "inline-flex h-7.5 shrink-0 items-center rounded-control bg-design px-3 font-semibold text-panel hover:bg-pick-ink",
+  row: "mx-2 flex h-7 w-[calc(100%-16px)] items-center gap-2 rounded-control pr-2 pl-2 text-left text-sub hover:bg-chrome aria-expanded:bg-chrome",
 };
 
 const GAP = 4;
 const EDGE = 8;
+/** 아래에 이만큼 남으면 위가 더 넓어도 아래로 연다. */
+const ENOUGH = 320;
 
 /**
  * 창 제목줄에서 여는 모양의 메뉴. 화살표, Home, End, 첫 글자로 옮기고
@@ -101,8 +104,15 @@ export function MenuButton({
     if (!at || !element) return;
     const left = Math.min(at.left, window.innerWidth - width - EDGE);
     element.style.left = `${Math.max(EDGE, left)}px`;
-    element.style.top = `${at.bottom + GAP}px`;
-    element.style.maxHeight = `${window.innerHeight - at.bottom - GAP - EDGE}px`;
+    // 아래가 좁고 위가 더 넓으면 버튼 위로 연다.
+    const below = window.innerHeight - at.bottom - GAP - EDGE;
+    const above = at.top - GAP - EDGE;
+    const upward = below < ENOUGH && above > below;
+    element.style.top = upward ? "auto" : `${at.bottom + GAP}px`;
+    element.style.bottom = upward
+      ? `${window.innerHeight - at.top + GAP}px`
+      : "auto";
+    element.style.maxHeight = `${upward ? above : below}px`;
   };
 
   const focusInitial = () => {

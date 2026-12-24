@@ -4,6 +4,7 @@ export { ColorField, type ColorValue } from "./color-field";
 export { Dialog } from "./dialog";
 export { EmptyState } from "./empty-state";
 export { ICON_NAMES, Icon, type IconName } from "./icon";
+export { LiveTextField } from "./live-text-field";
 export { MenuButton, type MenuItem, type MenuSection } from "./menu";
 export { Notice } from "./notice";
 export { NumberField } from "./number-field";

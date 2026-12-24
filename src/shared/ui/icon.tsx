@@ -49,6 +49,7 @@ const PATHS = {
   undo: <path d="M5.5 3 2.8 5.7l2.7 2.7M3 5.7h6.2a3.6 3.6 0 0 1 0 7.2H6.5" />,
   filter: <path d="M2.5 4h11M4.5 8h7M6.5 12h3" />,
   sort: <path d="M5 3v10M2.8 10.8 5 13l2.2-2.2M11 13V3M8.8 5.2 11 3l2.2 2.2" />,
+  warning: <path d="M8 2.2 14.6 13.5H1.4zM8 6.4v3.2M8 11.6v.1" />,
   folder: <path d="M2 12.5v-9h4l1.5 1.8H14v7.2z" />,
   target: (
     <>

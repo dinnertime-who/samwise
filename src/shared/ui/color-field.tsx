@@ -15,15 +15,25 @@ type ColorFieldProps = {
   /** null 은 '없음' */
   value: ColorValue | null;
   onCommit: (value: ColorValue | null) => void;
+  /** 거짓이면 '없음'으로 만들 수 없다. */
+  clearable?: boolean;
 };
 
 const INNER = "min-w-0 bg-transparent outline-none";
 
-export function ColorField({ label, value, onCommit }: ColorFieldProps) {
+export function ColorField({
+  label,
+  value,
+  onCommit,
+  clearable = true,
+}: ColorFieldProps) {
   const { inputProps } = useDraft<string | null>({
     value: value?.hex ?? null,
     format: (hex) => hex?.toUpperCase() ?? "",
-    parse: parseHex,
+    parse: (text) => {
+      const hex = parseHex(text);
+      return hex === null && !clearable ? undefined : hex;
+    },
     onCommit: (hex) =>
       onCommit(hex === null ? null : { opacity: value?.opacity ?? 100, hex }),
   });
@@ -61,12 +71,15 @@ export function ColorField({ label, value, onCommit }: ColorFieldProps) {
           <span aria-hidden="true" className="-ml-1.5 text-sub">
             %
           </span>
-          <IconButton
-            icon="close"
-            label={`${label} 없음`}
-            className="-ml-1 size-6"
-            onClick={() => onCommit(null)}
-          />
+          {clearable && (
+            <IconButton
+              icon="close"
+              label={`${label} 없음`}
+              className="-ml-1 size-6"
+              onClick={() => onCommit(null)}
+            />
+          )}
+          {!clearable && <span className="w-1" />}
         </>
       )}
     </div>
