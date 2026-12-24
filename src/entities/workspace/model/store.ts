@@ -5,7 +5,7 @@ import type {
   PasswordStatus,
   RecentWorkspace,
 } from "../../../shared/api/index.ts";
-import type { ParseIssue } from "../../../shared/ui-spec/index.ts";
+import type { HashFont, ParseIssue } from "../../../shared/ui-spec/index.ts";
 import {
   type CloseNotice,
   type EditorState,
@@ -48,12 +48,19 @@ export interface LeavePrompt {
 export interface FontState {
   /** 고를 수 있는 글꼴 이름 */
   families: string[];
+  /** `fonts/`의 파일 전부. 읽기 전에는 null */
+  files: HashFont[] | null;
   problems: FontProblem[];
   /** 읽었지만 WebView가 불러오지 못한 파일 */
   failed: string[];
 }
 
-export const NO_FONTS: FontState = { families: [], problems: [], failed: [] };
+export const NO_FONTS: FontState = {
+  families: [],
+  files: null,
+  problems: [],
+  failed: [],
+};
 
 /** 막혀 있는 이유 */
 export interface ChangeLock {

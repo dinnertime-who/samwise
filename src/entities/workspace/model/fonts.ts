@@ -21,7 +21,16 @@ export async function loadFonts(): Promise<void> {
     const { failed } = await registerFonts(fonts);
     if (stale()) return;
     const families = [...new Set(fonts.map(({ family }) => family))].sort();
-    workspaceStore.setState({ fonts: { families, problems, failed } });
+    const files = fonts.map(
+      ({ family, weightMin, weightMax, italic, hash }) => ({
+        family,
+        weightMin,
+        weightMax,
+        italic,
+        hash,
+      }),
+    );
+    workspaceStore.setState({ fonts: { families, files, problems, failed } });
   } catch (error) {
     if (!stale()) workspaceStore.setState({ alert: errorLine(error) });
   }

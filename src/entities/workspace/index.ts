@@ -120,6 +120,13 @@ export function useWorkspace<T>(selector: (state: WorkspaceStore) => T): T {
   return useStore(workspaceStore, selector);
 }
 
+/** 워크스페이스의 상태가 바뀔 때마다 부른다. */
+export function subscribeWorkspace(
+  listener: (state: WorkspaceStore) => void,
+): () => void {
+  return workspaceStore.subscribe(listener);
+}
+
 export function getWorkspaceState(): WorkspaceStore {
   return workspaceStore.getState();
 }
