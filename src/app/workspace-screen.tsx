@@ -1,14 +1,31 @@
 import { useState } from "react";
-import type { Session } from "../entities/workspace";
+import {
+  openDocument,
+  type Session,
+  useWorkspace,
+  workspaceContents,
+} from "../entities/workspace";
+import { inOrder } from "../features/page-library";
 import { NewProjectDialog } from "../features/project";
 import { ComponentEditorPage } from "../pages/component-editor";
+import { PageEditorPage } from "../pages/page-editor";
 import { PageMainPage } from "../pages/page-main";
+import type { SpecRef } from "../shared/api";
 import { Button, EmptyState } from "../shared/ui";
-import type { Id } from "../shared/ui-spec";
+import type { Id, WorkspaceContents } from "../shared/ui-spec";
 import { AppShell, type Section } from "../widgets/app-shell";
 import { DocumentNotices, SaveStatusView } from "../widgets/document-status";
 import { Checklist, HelpMenu } from "../widgets/onboarding";
 import { TitleMenus } from "../widgets/title-menus";
+
+/** 지금 보는 화면. `open`이 null이면 페이지 메인이다. */
+type Screen =
+  | { section: "components" }
+  | { section: "pages"; open: null | { kind: "page" | "scenario"; id: Id } };
+
+type Open = Extract<Screen, { section: "pages" }>["open"];
+
+const PAGE_MAIN: Screen = { section: "pages", open: null };
 
 function NoProject({ session }: { session: Session }) {
   const [creating, setCreating] = useState(false);
@@ -38,10 +55,75 @@ function NoProject({ session }: { session: Session }) {
   );
 }
 
+function exists(
+  contents: WorkspaceContents | null,
+  projectId: Id | null,
+  { kind, id }: NonNullable<Open>,
+): boolean {
+  const project = contents?.projects.find((item) => item.id === projectId);
+  const documents = kind === "page" ? project?.pages : project?.scenarios;
+  return documents?.some((item) => item.id === id) ?? false;
+}
+
+/**
+ * 메뉴와 화면 사이의 이동. 열어 둔 것이 지워지거나, 밖의 변경으로 닫히거나, 프로젝트가
+ * 바뀌면 페이지 메인으로 간다.
+ */
+function useScreen(session: Session) {
+  const contents = useWorkspace(workspaceContents);
+  const editing = useWorkspace((state) => state.editing);
+  const [screen, setScreen] = useState<Screen>({ section: "components" });
+  const [projectId, setProjectId] = useState(session.projectId);
+  /** 열어 둔 것에서 페이지 메인으로 돌아왔다. */
+  const [returned, setReturned] = useState(false);
+
+  const open = screen.section === "pages" ? screen.open : null;
+  const closedOutside =
+    editing.phase === "closed" &&
+    editing.notice !== null &&
+    "id" in editing.notice.ref &&
+    editing.notice.ref.id === open?.id;
+  const lost =
+    open !== null &&
+    (projectId !== session.projectId ||
+      closedOutside ||
+      !exists(contents, session.projectId, open));
+  if (lost) {
+    setScreen(PAGE_MAIN);
+    setReturned(true);
+  }
+  if (projectId !== session.projectId) {
+    setProjectId(session.projectId);
+    if (projectId !== null) setReturned(false);
+  }
+
+  const show = (next: Screen) => {
+    setReturned(open !== null && next.section === "pages" && !next.open);
+    setScreen(next);
+  };
+
+  return {
+    screen,
+    returned,
+    show,
+    openPage: (id: Id) =>
+      inOrder(async () => {
+        const { projectId } = session;
+        if (!projectId) return;
+        if (await openDocument({ kind: "page", projectId, id })) {
+          show({ section: "pages", open: { kind: "page", id } });
+        }
+      }),
+    openSource: async (ref: SpecRef) => {
+      if (await openDocument(ref)) show({ section: "components" });
+    },
+  };
+}
+
 export function WorkspaceScreen({ session }: { session: Session }) {
-  const [section, setSection] = useState<Section>("components");
-  /** 페이지 메인에서 열기를 고른 페이지. 페이지 편집 화면이 아직 없어 읽는 곳이 없다. */
-  const [, setPageInEditor] = useState<Id | null>(null);
+  const { screen, returned, show, openPage, openSource } = useScreen(session);
+  const go = (section: Section) =>
+    show(section === "pages" ? PAGE_MAIN : { section });
   /** 메뉴마다의 화면이 `AppShell`에 그대로 넘긴다. */
   const shell = {
     titleCenter: <TitleMenus />,
@@ -51,10 +133,10 @@ export function WorkspaceScreen({ session }: { session: Session }) {
         <HelpMenu />
       </>
     ),
-    floating: <Checklist onGo={setSection} />,
+    floating: <Checklist onGo={go} />,
     notice: <DocumentNotices />,
-    section,
-    onSectionChange: setSection,
+    section: screen.section,
+    onSectionChange: go,
   };
 
   if (!session.projectId) {
@@ -64,6 +146,21 @@ export function WorkspaceScreen({ session }: { session: Session }) {
       </AppShell>
     );
   }
-  if (section === "components") return <ComponentEditorPage shell={shell} />;
-  return <PageMainPage shell={shell} onEdit={setPageInEditor} />;
+  if (screen.section === "components") {
+    return <ComponentEditorPage shell={shell} />;
+  }
+  if (screen.open?.kind === "page") {
+    return (
+      <PageEditorPage
+        key={screen.open.id}
+        shell={shell}
+        projectId={session.projectId}
+        pageId={screen.open.id}
+        onBack={() => show(PAGE_MAIN)}
+        onOpenPage={openPage}
+        onOpenSource={openSource}
+      />
+    );
+  }
+  return <PageMainPage shell={shell} returned={returned} onEdit={openPage} />;
 }

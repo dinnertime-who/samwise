@@ -50,7 +50,10 @@ export function AppShell({
             <IconRail
               current={section}
               onSelect={(next) => {
-                if (next !== section) onSectionChange?.(next);
+                // 좁은 창에서 지금 메뉴를 다시 누르는 것은 목록을 여닫는 일이다.
+                if (next !== section || !flyout.narrow) {
+                  onSectionChange?.(next);
+                }
                 if (flyout.narrow) flyout.toggle(next === section);
               }}
             />

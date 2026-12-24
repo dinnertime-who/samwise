@@ -1,4 +1,10 @@
-import { type ComponentProps, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   DeleteDocumentDialog,
   editDocument,
@@ -10,6 +16,7 @@ import {
 } from "../../../entities/workspace";
 import {
   createNewPage,
+  inOrder,
   PageList,
   shownName,
 } from "../../../features/page-library";
@@ -28,20 +35,14 @@ type Shell = Omit<
   "list" | "panel" | "children"
 >;
 
-/** 고르고 옮기는 일을 온 순서대로 하나씩 한다. 문서를 떠나는 일은 겹치면 버려진다. */
-let queue: Promise<unknown> = Promise.resolve();
-
-function inOrder(task: () => Promise<void>): Promise<void> {
-  const result = queue.then(task);
-  queue = result.catch(() => {});
-  return result;
-}
-
 export function PageMainPage({
   shell,
+  returned,
   onEdit,
 }: {
   shell: Shell;
+  /** 연 페이지에서 돌아왔으면 캔버스를 옮기지 않고 그 페이지에 초점을 둔다. */
+  returned: boolean;
   onEdit: (pageId: Id) => void;
 }) {
   const view = useWorkspace((state) => state.view);
@@ -49,6 +50,7 @@ export function PageMainPage({
   const editing = useWorkspace((state) => state.editing);
   const flow = useRef<PageFlowHandle>(null);
   const [deleting, setDeleting] = useState<Id | null>(null);
+  const [returning, setReturning] = useState(returned);
 
   const session = view.phase === "open" ? view.session : null;
   const projectId = session?.projectId ?? null;
@@ -64,17 +66,25 @@ export function PageMainPage({
     [project],
   );
 
-  if (!session || !projectId || !contents || !project) {
-    return <AppShell {...shell}>{null}</AppShell>;
-  }
-
-  const refOf = (id: Id) => ({ kind: "page" as const, projectId, id });
   const openRef = editing.phase === "editing" ? editing.ref : null;
   const selectedId =
     openRef?.kind === "page" && openRef.projectId === projectId
       ? openRef.id
       : null;
 
+  useEffect(() => {
+    if (!returning) return;
+    setReturning(false);
+    if (selectedId) {
+      flow.current?.reveal(selectedId, { focus: true, keepView: true });
+    }
+  }, [returning, selectedId]);
+
+  if (!session || !projectId || !contents || !project) {
+    return <AppShell {...shell}>{null}</AppShell>;
+  }
+
+  const refOf = (id: Id) => ({ kind: "page" as const, projectId, id });
   const select = (id: Id) =>
     inOrder(async () => {
       await openDocument(refOf(id));

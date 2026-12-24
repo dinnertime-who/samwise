@@ -1,3 +1,4 @@
+export { findSpot } from "./model/geometry";
 export {
   PageFlow,
   type PageFlowHandle,
