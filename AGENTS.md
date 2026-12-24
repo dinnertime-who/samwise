@@ -25,6 +25,21 @@
 
 - `src/`의 파일과 폴더 이름은 kebab-case로 쓴다. 컴포넌트 이름은 PascalCase를 유지한다. 예: `user-card.tsx`에서 `UserCard`를 내보낸다. `pnpm check`가 파일 이름을 검사한다.
 
+## Rust 구조
+
+- `src-tauri/src/`는 기능별 모듈로 나눈다: `spec_files`(파일 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
+- 모듈은 `spec_files.rs`와 `spec_files/` 폴더로 구성하고 `mod.rs`는 쓰지 않는다. `spec_files.rs`에는 밖에 공개할 것만 적고, 다른 기능은 공개된 것만 쓴다. 기능끼리 서로 순환해서 참조하지 않는다.
+- `#[tauri::command]` 함수는 각 기능의 `commands.rs`에 두고 얇게 유지한다. 로직은 Tauri 없이 테스트할 수 있는 일반 함수로 둔다.
+- 명령 이름은 모듈로 구분되지 않으므로 앱 전체에서 겹치지 않게 짓는다. 예: `load`가 아니라 `load_spec`.
+- `lib.rs`는 앱 조립과 명령 등록만 맡는다.
+- 화면으로 넘기는 오류는 `error.rs`의 공통 오류 타입 하나로 모은다. `thiserror`로 정의하고, 화면이 종류를 구분할 수 있게 코드와 메시지로 직렬화한다.
+
+Pragmatic Rust Guidelines를 참고하되 아래는 이 프로젝트 규칙이 우선한다.
+
+- crate는 하나로 유지한다. 독립적으로 쓸 수 있는 모듈이 커졌을 때만 별도 crate로 나눈다.
+- 오류에 `anyhow` 계열을 쓰지 않는다.
+- 메모리 할당기 교체와 `target-cpu` 지정은 하지 않는다.
+
 ## 테스트
 
 - 이 프로젝트에서는 테스트를 추가하거나 범위를 넓힐 때 사용자 승인을 받지 않는다. 전역 지침의 "테스트 추가 — 사용자 사전 승인 필수"보다 이 규칙이 우선한다.
@@ -35,7 +50,7 @@
 - 컴포넌트 편집 화면은 실제 DOM으로 렌더링한다. SVG는 인라인 SVG로 다룬다. 선택·리사이즈·가이드는 그 위의 오버레이로 그린다.
 - SVG 편집 범위는 가져오기, 크기, 색, 선 두께 변경, 아이콘 교체다. 패스 점 편집과 도형 합치기/빼기는 범위 밖이다.
 - 문서 모델과 undo 기록은 React에 의존하지 않는 순수 TypeScript로 둔다.
-- UI 스펙은 json-render 형식이며 코드는 `src/ui-spec/`에 둔다. 모든 요소에 `children` 배열이 있어야 하고(없으면 `[]`) `catalog.validate()`를 통과한다.
+- UI 스펙은 json-render 형식이며 코드는 `src/shared/ui-spec/`에 둔다. 모든 요소에 `children` 배열이 있어야 하고(없으면 `[]`) `catalog.validate()`를 통과한다.
 - 드래그처럼 연속으로 발생하는 입력마다 Rust를 호출하지 않는다. Rust는 파일 저장, 워크플로 실행, 무거운 연산에 쓴다.
 - macOS와 Linux는 WebKit, Windows는 Chromium 계열 웹뷰를 쓴다. 편집 성능은 브라우저가 아니라 실제 앱에서 확인한다.
 
@@ -43,6 +58,8 @@
 
 - [Tauri v2 문서 색인](docs/references/tauri-llms.txt) (원본: https://v2.tauri.app/llms.txt)
 - [json-render 문서 색인](docs/references/json-render-llms.txt) (필요한 항목만 추린 버전, 원본: https://json-render.dev/llms.txt)
+- [Feature-Sliced Design 문서 색인](docs/references/fsd-llms.txt) (프론트엔드 `src/` 구조의 기준, 원본: https://feature-sliced.design/llms.txt)
+- [Rust 문서 색인](docs/references/rust-llms.txt) (`src-tauri/` 작성 기준, 직접 만든 색인)
 
 Tauri API·설정·권한(ACL)·플러그인을 다룰 때는 기억에 의존하지 말고 Tauri 색인에 링크된 공식 문서를 확인한다.
-두 색인 모두 본문이 없으므로 필요한 문서를 링크에서 가져와 읽는다. Tauri v1 문서나 예제는 쓰지 않는다.
+색인에는 본문이 없으므로 필요한 문서를 링크에서 가져와 읽는다. Tauri v1 문서나 예제는 쓰지 않는다.

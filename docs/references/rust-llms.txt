@@ -1,0 +1,13 @@
+# Rust
+
+> Index of the documents to consult when writing and reviewing the Rust code (`src-tauri/`) in this project. Hand-written, because Rust has no official llms.txt. Where a document differs from the project rules, AGENTS.md takes precedence.
+
+## Guidelines
+
+- [Pragmatic Rust Guidelines](https://microsoft.github.io/rust-guidelines/agents/all.txt): Microsoft's complete Rust guidelines in a single file (about 34,000 tokens). Covers module and crate layout, error handling, naming, lints, and documentation. To read individual items, use https://microsoft.github.io/rust-guidelines/
+- [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/checklist.html): Checklist for naming, type design, and trait implementations
+- [Rust Style Guide](https://doc.rust-lang.org/style-guide/): The official formatting standard that `cargo fmt` follows
+
+## Language
+
+- [The Rust Book, Chapter 7](https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html): Packages, crates, modules, and visibility

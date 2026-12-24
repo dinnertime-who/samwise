@@ -19,11 +19,21 @@
   "linter": {
     "rules": {
       "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "error",
+        "noExcessiveNestedCallbacks": "error",
+        "useMaxParams": "error"
+      },
       "style": {
+        "noExcessiveLinesPerFile": "error",
+        "noNestedTernary": "error",
         "useFilenamingConvention": {
           "level": "error",
           "options": { "filenameCases": ["kebab-case"] }
         }
+      },
+      "suspicious": {
+        "noImportCycles": "error"
       }
     }
   },
