@@ -149,6 +149,20 @@ describe("눈에 같은 화면", () => {
         `.b::after { content: ""; display: block; clear: both }`,
       ),
     ],
+    [
+      "칠하는 것이 없는 바깥 상자의 크기",
+      title,
+      page(
+        `<main data-samwise-id="${PAGE_ID}/root" style="width:300px"><div>로그인</div></main>`,
+      ),
+    ],
+    [
+      "너비를 채우는 제목의 빈 자리에 겹친 요소",
+      title,
+      page(
+        `<h1>로그인</h1><i style="position:absolute;top:0;left:120px;right:0;height:21px;background:red"></i>`,
+      ),
+    ],
     ["여러 줄", paragraph, wrapped(21)],
     ["줄임표", clipped, ellipsis(120)],
   ])("%s", async (_, drawn, html) => {
@@ -183,6 +197,22 @@ describe("눈에 다른 화면", () => {
       title,
       page(`<div><h1 style="font-size:16px">로그인</h1></div>`),
       ["width", "fontSize"],
+    ],
+    [
+      "칠한 바깥 상자의 크기",
+      title,
+      page(
+        `<main data-samwise-id="${PAGE_ID}/root" style="width:300px;background:#eeeeee"><div>로그인</div></main>`,
+      ),
+      ["width", "height", "background"],
+    ],
+    [
+      "제목의 글자를 덮은 요소",
+      title,
+      page(
+        `<h1>로그인</h1><i style="position:absolute;top:0;left:0;width:20px;height:21px;background:red"></i>`,
+      ),
+      ["covered"],
     ],
     ["여러 줄의 줄 높이", paragraph, wrapped(24), ["y", "height"]],
     ["잘리는 너비", clipped, ellipsis(150), ["width"]],

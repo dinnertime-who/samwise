@@ -31,16 +31,19 @@ const properties = (result: ReturnType<typeof run>) =>
       : failure.kind,
   );
 
+/** 컨테이너의 상자는 칠한 것이 있어야 비교한다. */
+const painted = { background: BLUE };
+
 describe("값 비교", () => {
   const one = [label("a")];
   const wanted = { a: measured([0, 0, 100, 20], { text: text("a") }) };
 
   it("위치와 크기는 1px까지 같고, 넘으면 설계와 실제 값을 함께 알린다", () => {
     const box = [column("a", [])];
-    const design = { a: measured([0, 0, 100, 20]) };
-    const near = { a: measured([1, 1, 101, 19]) };
+    const design = { a: measured([0, 0, 100, 20], painted) };
+    const near = { a: measured([1, 1, 101, 19], painted) };
     expect(run(box, design, near).failures).toEqual([]);
-    const far = { a: measured([0, 0, 100, 22]) };
+    const far = { a: measured([0, 0, 100, 22], painted) };
     expect(run(box, design, far).failures).toEqual([
       {
         kind: "valueMismatch",
@@ -148,10 +151,10 @@ describe("변하는 목록", () => {
   const screen = (listHeight: number, gap: number): MeasuredElements => {
     const footY = listHeight + gap;
     return {
-      root: measured([0, 0, 300, footY + 20]),
-      main: measured([0, 0, 200, footY + 20]),
+      root: measured([0, 0, 300, footY + 20], painted),
+      main: measured([0, 0, 200, footY + 20], painted),
       list: measured([0, 0, 200, listHeight]),
-      foot: measured([0, footY, 200, 20]),
+      foot: measured([0, footY, 200, 20], painted),
       footText: measured([0, footY, 100, 20]),
       side: measured([200, 0, 100, 20]),
     };

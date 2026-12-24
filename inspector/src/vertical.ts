@@ -66,10 +66,10 @@ export interface Anchor {
   actual: number;
 }
 
-/** 찾은 요소의 눈에 보이는 자리 */
+/** 찾은 요소의 눈에 보이는 자리. 보이는 자리가 없는 컨테이너는 넣지 않는다. */
 type Found = Map<ElementPath, Shown>;
 
-/** 요소의 아래 끝. 찾지 못한 요소는 안에서 찾은 요소의 가장 아래를 쓴다. */
+/** 요소의 아래 끝. 자리가 없는 요소는 안에 있는 요소의 가장 아래를 쓴다. */
 function bottom(path: ElementPath, shape: Tree, found: Found): Anchor | null {
   const own = found.get(path);
   if (own) {
@@ -133,7 +133,10 @@ export function anchors(
 ): Map<ElementPath, Anchor | null> {
   const shape = tree(elements);
   const found: Found = new Map(
-    pairs.map((pair) => [pair.element.path, shownBoxes(pair.element, pair)]),
+    pairs.flatMap((pair) => {
+      const shown = shownBoxes(pair.element, pair);
+      return shown ? [[pair.element.path, shown] as const] : [];
+    }),
   );
   return new Map(
     [...shifted(elements)].map((path) => [path, above(path, shape, found)]),

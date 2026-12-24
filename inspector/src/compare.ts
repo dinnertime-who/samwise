@@ -89,7 +89,9 @@ function compareGeometry(
   { anchors, holdsList }: Layout,
 ): void {
   const { element } = pair;
-  const { design, actual } = shownBoxes(element, pair);
+  const shown = shownBoxes(element, pair);
+  if (!shown) return;
+  const { design, actual } = shown;
   differ("x", design.x, actual.x);
   differ("width", design.width, actual.width);
   const anchor = anchors.get(element.path);
@@ -128,7 +130,7 @@ function compareDrawnText(differ: Difference, pair: Pair): void {
   if (!(wanted.box && found.box)) return;
   differ("fonts", wanted.fonts, found.fonts);
   // 글자가 그려진 자리를 요소의 자리로 본 것은 위에서 비교했다.
-  if (shownBoxes(element, pair).byText) return;
+  if (shownBoxes(element, pair)?.byText) return;
   // 요소의 위치는 따로 비교하므로 글자는 요소 안에서의 위치를 본다.
   differ("textX", wanted.box.x - design.box.x, found.box.x - actual.box.x);
   differ("textY", wanted.box.y - design.box.y, found.box.y - actual.box.y);

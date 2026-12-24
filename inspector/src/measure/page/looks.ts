@@ -59,11 +59,10 @@ export function readLooks(elements: Element[]): RawLooks[] {
 
   const transparent = (color: string) => / \/ 0\)$/.test(srgb(color));
 
-  /** 글자나 그림을 넣거나 배경, 테두리, 그림자를 칠하는지 */
+  /** 배경, 배경 그림, 테두리, 그림자를 칠하는지 */
   function paints(style: CSSStyleDeclaration): boolean {
     const sides = ["Top", "Right", "Bottom", "Left"] as const;
     return (
-      !/^"\s*"$/.test(style.content) ||
       !transparent(style.backgroundColor) ||
       style.backgroundImage !== "none" ||
       sides.some(
@@ -82,7 +81,7 @@ export function readLooks(elements: Element[]): RawLooks[] {
       return (
         !["none", "normal"].includes(style.content) &&
         style.display !== "none" &&
-        paints(style)
+        (!/^"\s*"$/.test(style.content) || paints(style))
       );
     });
   }
@@ -97,9 +96,20 @@ export function readLooks(elements: Element[]): RawLooks[] {
     return hit;
   }
 
+  /** 눈에 보이는 자리. 칠하는 것이 없으면 안에 그려진 것의 자리다. */
+  function shownRect(el: Element): DOMRect | undefined {
+    if (!paints(getComputedStyle(el))) {
+      const inside = document.createRange();
+      inside.selectNodeContents(el);
+      const [first] = inside.getClientRects();
+      if (first) return first;
+    }
+    return el.getClientRects()[0];
+  }
+
   /** 가운데와 네 변 안쪽의 점에 다른 요소가 있으면 가려진 것이다. 화면 밖이면 null. */
   function covered(el: Element): boolean | null {
-    const rect = el.getClientRects()[0];
+    const rect = shownRect(el);
     if (!rect || rect.width === 0 || rect.height === 0) return null;
     const inset = Math.min(3, rect.width / 2, rect.height / 2);
     const midX = rect.left + rect.width / 2;
