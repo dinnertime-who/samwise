@@ -174,7 +174,9 @@ function Canvas({
   // biome-ignore lint/correctness/useExhaustiveDependencies: 담긴 페이지가 바뀔 때만 본다
   useLayoutEffect(() => {
     const wanted = pending.current;
-    if (!wanted || !shown.some((node) => node.id === wanted.id)) return;
+    // 크기를 재기 전의 노드는 숨겨져 있어 초점을 받지 못한다.
+    if (!wanted || !shown.find((node) => node.id === wanted.id)?.measured)
+      return;
     pending.current = null;
     reveal(wanted.id);
     if (wanted.focus) focusPage(wanted.id);

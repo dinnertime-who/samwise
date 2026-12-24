@@ -94,7 +94,10 @@ export function PageMainPage({
   const creation = {
     place: (size: typeof DEFAULT_VIEWPORT) =>
       flow.current?.findSpot(size) ?? { x: 0, y: 0 },
-    onCreated: (id: Id) => flow.current?.reveal(id),
+    onCreated: (id: Id) => {
+      select(id);
+      flow.current?.reveal(id, { focus: true });
+    },
   };
   const deletingPage = project.pages.find((page) => page.id === deleting);
 
