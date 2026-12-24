@@ -28,6 +28,60 @@ const KEYS = {
   z: [6, "z"],
 };
 
+const KOREAN = "com.apple.inputmethod.Korean.2SetKorean";
+// 두벌식에서 자모가 놓인 자리. 대문자는 Shift와 함께 누른다.
+const ONSETS = "r R s e E f a q Q t T d w W c z x v g".split(" ");
+const VOWELS = "k o i O j p u P h hk ho hl y n nj np nl b m ml l".split(" ");
+const CODAS = [
+  "",
+  ..."r R rt s sw sg e f fr fa fq ft fx fv fg a q qt t T d w c z x v g".split(
+    " ",
+  ),
+];
+/** macOS의 글자 자판 키 번호. */
+const LETTER_CODES = {
+  a: 0,
+  s: 1,
+  d: 2,
+  f: 3,
+  h: 4,
+  g: 5,
+  z: 6,
+  x: 7,
+  c: 8,
+  v: 9,
+  b: 11,
+  q: 12,
+  w: 13,
+  e: 14,
+  r: 15,
+  y: 16,
+  t: 17,
+  o: 31,
+  u: 32,
+  i: 34,
+  p: 35,
+  l: 37,
+  j: 38,
+  k: 40,
+  n: 45,
+  m: 46,
+  " ": 49,
+};
+
+/** 한글을 두벌식으로 칠 때 누르는 키들. */
+function koreanKeys(text) {
+  return [...text].flatMap((letter) => {
+    const index = letter.charCodeAt(0) - 0xac00;
+    if (index < 0 || index >= 11172) return [letter];
+    return [
+      ...ONSETS[Math.floor(index / 588)],
+      ...VOWELS[Math.floor(index / 28) % 21],
+      ...CODAS[index % 28],
+    ];
+  });
+}
+
 /**
  * 앱을 켠다. `home`을 주면 그 폴더를 홈으로 써서 사용자의 앱 데이터를 건드리지 않는다.
  */
@@ -69,6 +123,8 @@ export function launchApp({ home } = {}) {
   const pause = () => new Promise((resolve) => setTimeout(resolve, 30));
   const click = async (at, clickCount = 1) => {
     await mouse("down", at, clickCount);
+    // 한글을 조합하는 중에는 누르기가 입력기를 거쳐 늦게 온다. 바로 떼면 순서가 뒤집힌다.
+    await pause();
     await mouse("up", at, clickCount);
     await pause();
   };
@@ -108,6 +164,35 @@ export function launchApp({ home } = {}) {
     type: async (text) => {
       for (const characters of text) {
         await send({ type: "key", keyCode: 0, characters, modifiers: [] });
+      }
+    },
+    /** 키 번호로 누른다. 켜 둔 입력기를 거친다. */
+    pressRaw: (key, modifiers = []) =>
+      send({
+        type: "rawKey",
+        keyCode: KEYS[key]?.[0] ?? LETTER_CODES[key],
+        modifiers,
+      }),
+    /**
+     * macOS의 두벌식 입력기로 한글을 친다. 앱이 맨 앞으로 오고, 치는 동안 이 Mac의 입력기가
+     * 바뀐다. `body`가 끝나면 쓰던 입력기로 되돌린다.
+     */
+    withKorean: async (body) => {
+      const before = await send({ type: "inputSource", id: KOREAN });
+      try {
+        await body(async (text) => {
+          for (const key of koreanKeys(text)) {
+            const letter = key.toLowerCase();
+            await send({
+              type: "rawKey",
+              keyCode: LETTER_CODES[letter],
+              modifiers: letter === key ? [] : ["shift"],
+            });
+            await pause();
+          }
+        });
+      } finally {
+        await send({ type: "inputSource", id: before });
       }
     },
     /** 조건 함수가 참을 돌려줄 때까지 기다린다. */

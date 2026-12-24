@@ -15,6 +15,7 @@ use objc2_app_kit::{
     NSApplication, NSBitmapImageFileType, NSBitmapImageRep, NSEvent, NSEventModifierFlags,
     NSEventType, NSImage,
 };
+use objc2_core_graphics::{CGEvent, CGEventFlags};
 use objc2_foundation::{NSDictionary, NSError, NSPoint, NSString};
 use objc2_web_kit::{WKContentWorld, WKWebView};
 use serde::Deserialize;
@@ -37,6 +38,16 @@ enum Command {
     Key {
         key_code: u16,
         characters: String,
+        #[serde(default)]
+        modifiers: Vec<Modifier>,
+    },
+    /// 앱을 맨 앞으로 가져오고 입력기를 바꾼다. 쓰던 입력기의 id를 돌려준다.
+    #[serde(rename_all = "camelCase")]
+    InputSource { id: String },
+    /// 키 하나를 키 번호로 누른다. 글자는 지금 켜진 입력기가 정하므로 한글 조합을 거친다.
+    #[serde(rename_all = "camelCase")]
+    RawKey {
+        key_code: u16,
         #[serde(default)]
         modifiers: Vec<Modifier>,
     },
@@ -113,6 +124,15 @@ fn execute(app: &AppHandle, line: &str) -> Reply {
                 modifiers,
             } => {
                 let _ = sender.send(press_key(webview, key_code, &characters, &modifiers));
+            }
+            Command::InputSource { id } => {
+                let _ = sender.send(input_source::select(webview.mtm(), &id));
+            }
+            Command::RawKey {
+                key_code,
+                modifiers,
+            } => {
+                let _ = sender.send(press_raw_key(webview.mtm(), key_code, &modifiers));
             }
             Command::Mouse {
                 action,
@@ -256,4 +276,80 @@ fn mouse(webview: &WKWebView, action: MouseAction, at: NSPoint, click_count: isi
     let event = event.ok_or("마우스 입력을 만들지 못했습니다")?;
     window.sendEvent(&event);
     Ok(Value::Null)
+}
+
+fn press_raw_key(main_thread: MainThreadMarker, key_code: u16, modifiers: &[Modifier]) -> Reply {
+    let application = NSApplication::sharedApplication(main_thread);
+    let flags = modifiers
+        .iter()
+        .fold(CGEventFlags::empty(), |flags, modifier| {
+            flags
+                | match modifier {
+                    Modifier::Command => CGEventFlags::MaskCommand,
+                    Modifier::Shift => CGEventFlags::MaskShift,
+                    Modifier::Option => CGEventFlags::MaskAlternate,
+                    Modifier::Control => CGEventFlags::MaskControl,
+                }
+        });
+    for down in [true, false] {
+        let event = CGEvent::new_keyboard_event(None, key_code, down)
+            .ok_or("키 입력을 만들지 못했습니다")?;
+        CGEvent::set_flags(Some(&event), flags);
+        let event = NSEvent::eventWithCGEvent(&event).ok_or("키 입력을 만들지 못했습니다")?;
+        application.postEvent_atStart(&event, false);
+    }
+    Ok(Value::Null)
+}
+
+/// macOS의 입력기 고르기. Carbon의 Text Input Source Services를 쓴다.
+mod input_source {
+    use core_foundation::array::{CFArray, CFArrayRef};
+    use core_foundation::base::{CFType, CFTypeRef, TCFType};
+    use core_foundation::string::{CFString, CFStringRef};
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::NSApplication;
+    use serde_json::json;
+
+    use super::Reply;
+
+    #[link(name = "Carbon", kind = "framework")]
+    unsafe extern "C" {
+        static kTISPropertyInputSourceID: CFStringRef;
+        fn TISCopyCurrentKeyboardInputSource() -> CFTypeRef;
+        fn TISCreateInputSourceList(properties: CFTypeRef, include_all: u8) -> CFArrayRef;
+        fn TISGetInputSourceProperty(source: CFTypeRef, key: CFStringRef) -> CFTypeRef;
+        fn TISSelectInputSource(source: CFTypeRef) -> i32;
+    }
+
+    fn id_of(source: &CFType) -> String {
+        // SAFETY: 살아 있는 입력기이고, id는 언제나 문자열이다. 받은 값은 입력기가 갖는다.
+        unsafe {
+            let id = TISGetInputSourceProperty(source.as_CFTypeRef(), kTISPropertyInputSourceID);
+            CFString::wrap_under_get_rule(id.cast()).to_string()
+        }
+    }
+
+    pub fn select(main_thread: MainThreadMarker, id: &str) -> Reply {
+        #[allow(deprecated)]
+        NSApplication::sharedApplication(main_thread).activateIgnoringOtherApps(true);
+        // SAFETY: Create와 Copy가 붙은 함수는 소유권을 넘긴다.
+        let (current, sources) = unsafe {
+            (
+                CFType::wrap_under_create_rule(TISCopyCurrentKeyboardInputSource()),
+                CFArray::<CFType>::wrap_under_create_rule(TISCreateInputSourceList(
+                    std::ptr::null(),
+                    0,
+                )),
+            )
+        };
+        let source = sources
+            .iter()
+            .find(|source| id_of(source) == id)
+            .ok_or_else(|| format!("켜져 있지 않은 입력기: {id}"))?;
+        // SAFETY: 목록에서 꺼낸 살아 있는 입력기다.
+        match unsafe { TISSelectInputSource(source.as_CFTypeRef()) } {
+            0 => Ok(json!(id_of(&current))),
+            status => Err(format!("입력기를 바꾸지 못했습니다({status})")),
+        }
+    }
 }

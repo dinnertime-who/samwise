@@ -28,7 +28,7 @@
 - `pnpm build`: 타입 검사와 프론트엔드 빌드
 - `pnpm tauri build`: 배포용 앱 빌드
 - `pnpm build:inspector`: 검수기(`inspector/`)와 설계 페이지(`src/app/design-page/`)를 묶고 Node, playwright-core와 함께 `src-tauri/`에 둔다. 이 파일들이 없으면 Rust가 컴파일되지 않으므로 `cargo` 명령을 직접 쓰기 전에 한 번 실행한다
-- `pnpm build:app-driver`: 실제 앱(WebKit)을 스크립트로 조작할 수 있는 개발용 빌드. `scripts/app-driver.mjs`의 `launchApp()`으로 켜서 화면을 읽고, 키를 누르고, 사진을 찍는다. `home`을 넘기면 사용자의 앱 데이터를 쓰지 않는다. 이렇게 켠 앱은 비밀번호를 메모리에만 두고, 환경 변수 `SAMWISE_KEYCHAIN`에 키체인 파일 경로를 주면 그 파일을 쓴다. 사용자의 키체인은 쓰지 않는다. Chromium은 `<home>/Library/Application Support/dev.dinnertime.samwise/browsers`에서 찾는다
+- `pnpm build:app-driver`: 실제 앱(WebKit)을 스크립트로 조작할 수 있는 개발용 빌드. `scripts/app-driver.mjs`의 `launchApp()`으로 켜서 화면을 읽고, 키를 누르고, 사진을 찍는다. `home`을 넘기면 사용자의 앱 데이터를 쓰지 않는다. 이렇게 켠 앱은 비밀번호를 메모리에만 두고, 환경 변수 `SAMWISE_KEYCHAIN`에 키체인 파일 경로를 주면 그 파일을 쓴다. 사용자의 키체인은 쓰지 않는다. `withKorean()`은 macOS의 한글 입력기로 치며, 그동안 앱이 맨 앞으로 오고 이 Mac의 입력기가 바뀐다. 화면이 잠겨 있으면 마우스와 한글 입력은 전달되지 않는다. Chromium은 `<home>/Library/Application Support/dev.dinnertime.samwise/browsers`에서 찾는다
 - `pnpm test`: Vitest 실행. Rust 테스트는 `src-tauri/`에서 `cargo test`. 검수기를 부르는 테스트는 `resources/`의 묶음을 쓰므로 `inspector/`나 `src/shared/`를 고친 뒤에는 `pnpm build:inspector`를 먼저 실행한다
 - `PLAYWRIGHT_BROWSERS_PATH=<Chromium을 받은 폴더> cargo test -- --ignored`: Rust부터 Chromium까지 이어서 도는 전체 검수. `pnpm test:browser`의 검수기 테스트도 같은 환경 변수를 쓴다
 - `pnpm test:browser`: 실제 브라우저가 필요한 테스트(`inspector/test/*.browser.test.ts`). playwright-core가 요구하는 버전의 Chromium headless shell을 `PLAYWRIGHT_BROWSERS_PATH`(없으면 macOS는 `~/Library/Caches/ms-playwright`)에서 찾는다. 없으면 `pnpm exec playwright-core install chromium-headless-shell`로 받는다. `pnpm test`에는 들어가지 않는다

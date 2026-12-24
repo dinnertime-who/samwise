@@ -32,6 +32,7 @@ wuff = "0.2"
 block2 = "0.6"
 objc2 = "0.6"
 objc2-app-kit = "0.3"
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGEvent", "CGEventTypes", "CGEventSource", "CGRemoteOperation"] }
 objc2-foundation = "0.3"
 objc2-web-kit = "0.3"
 # `SecKeychain`의 참조를 `SecKeychainGetStatus`에 넘긴다.
