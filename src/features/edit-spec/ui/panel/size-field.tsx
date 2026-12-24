@@ -7,6 +7,12 @@ const MODES = [
   { value: "fixed", label: "고정" },
 ] as const;
 
+/**
+ * 정수로 올린다. 내리면 내용에 딱 맞던 글자의 줄이 바뀐다. 화면 비율로 나눌 때 생기는 아주
+ * 작은 오차는 올리지 않는다.
+ */
+const wholePx = (measured: number) => Math.ceil(measured - 0.01);
+
 export function SizeField({
   label,
   value,
@@ -31,7 +37,7 @@ export function SizeField({
           onChange={(mode) =>
             onChange(
               mode === "fixed"
-                ? { mode, value: Math.round(measured() ?? 100) }
+                ? { mode, value: wholePx(measured() ?? 100) }
                 : { mode },
             )
           }
