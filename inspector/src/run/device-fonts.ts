@@ -20,6 +20,8 @@ async function drawnFonts(
   const { fonts } = await session.send("CSS.getPlatformFontsForNode", {
     nodeId,
   });
+  // 비어 있으면 그려지기 전이다. 두 곳이 모두 비면 있는 글꼴로 잘못 본다.
+  if (fonts.length === 0) throw new Error("기기의 글꼴을 읽지 못했습니다");
   return JSON.stringify(fonts.map((font) => font.familyName).sort());
 }
 
