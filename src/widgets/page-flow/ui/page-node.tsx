@@ -7,9 +7,9 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { unresolvedText } from "../../../features/edit-spec";
 import type { Expansion, Viewport } from "../../../shared/ui-spec";
 import { SpecFrame } from "../../../shared/ui-spec/render";
-import { unresolvedLabel } from "../lib/unresolved-label";
 import type { Direction } from "../model/geometry";
 
 export type PageNodeData = {
@@ -87,7 +87,7 @@ const PageContent = memo(function PageContent({
         width={viewport.width}
         minHeight={viewport.height}
         interactive={false}
-        unresolvedLabel={unresolvedLabel}
+        unresolvedLabel={unresolvedText}
       />
     </div>
   );
