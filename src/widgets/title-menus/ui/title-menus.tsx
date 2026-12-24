@@ -18,7 +18,8 @@ export function TitleMenus() {
   const view = useWorkspace((state) => state.view);
   const recent = useWorkspace((state) => state.recent);
   const openRequest = useWorkspace((state) => state.projectMenuRequest);
-  const blocked = useWorkspace((state) => state.switchBlock);
+  const lock = useWorkspace((state) => state.lock);
+  const blocked = lock?.switching ?? null;
   const [dialog, setDialog] = useState<MenuDialog | null>(null);
   if (view.phase !== "open") return null;
   const { session } = view;
@@ -56,6 +57,7 @@ export function TitleMenus() {
           <ProjectSettingsDialog
             project={current}
             last={session.projects.length <= 1}
+            blocked={lock?.deleting}
             onClose={close}
           />
         )}

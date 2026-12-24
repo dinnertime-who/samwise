@@ -6,7 +6,13 @@ import {
   subscribeInspection,
   watchInspection,
 } from "../entities/inspection";
-import { blockSwitching, getWorkspaceState } from "../entities/workspace";
+import {
+  type ChangeLock,
+  getWorkspaceState,
+  lockChanges,
+  notePasswordStatus,
+} from "../entities/workspace";
+import { RoleDialog } from "../features/role";
 import {
   InspectionDialogs,
   type PasswordRequest,
@@ -16,16 +22,31 @@ import {
   useFixRequest,
 } from "../features/run-inspection";
 import { RefusedProblems } from "../pages/scenario";
-import { Dialog } from "../shared/ui";
 import type { Id } from "../shared/ui-spec";
+
+const WHILE_INSPECTING: ChangeLock = {
+  switching: "검수 중에는 바꿀 수 없습니다",
+  deleting: "검수 중에는 지울 수 없습니다",
+};
+
+/** 보안 저장소를 열지 못해 막히면 시나리오 설정의 비밀번호 상태도 그렇게 적는다. */
+function noteStoreFailure(state: ReturnType<typeof inspectionNow>): void {
+  if (state.phase !== "blocked" || state.block.reason !== "secretStore") return;
+  const { roleId, unavailable, message } = state.block;
+  notePasswordStatus(state.projectId, roleId, {
+    state: "unavailable",
+    reason: unavailable,
+    message,
+  });
+}
 
 /** 앱을 켤 때 한 번. 검수 중에는 프로젝트와 워크스페이스를 바꾸거나 지울 수 없다. */
 export function bindInspection(): Promise<void> {
   subscribeInspection(() => {
-    const reason = inspectingNow(inspectionNow())
-      ? "검수 중에는 바꿀 수 없습니다"
-      : null;
-    if (getWorkspaceState().switchBlock !== reason) blockSwitching(reason);
+    const state = inspectionNow();
+    const lock = inspectingNow(state) ? WHILE_INSPECTING : null;
+    if (getWorkspaceState().lock !== lock) lockChanges(lock);
+    noteStoreFailure(state);
   });
   return watchInspection();
 }
@@ -71,19 +92,18 @@ function renderProblems(request: ProblemsRequest) {
   );
 }
 
-/** 권한 창이 들어올 자리. 비밀번호를 등록해야 하는 이유만 알린다. */
-function renderPassword({ reason, onClose }: PasswordRequest) {
+/** 검수가 비밀번호 때문에 막히면 권한 창의 비밀번호 자리를 연다. */
+function renderPassword(request: PasswordRequest) {
   return (
-    <Dialog
-      open
-      width={440}
-      title="비밀번호를 등록해 주세요"
-      cancelLabel="닫기"
-      onClose={onClose}
-    >
-      <p className="break-all">{reason}</p>
-      <p className="mt-1">권한 고치기에서 등록해 주세요.</p>
-    </Dialog>
+    <RoleDialog
+      projectId={request.projectId}
+      roleId={request.roleId}
+      address={request.address}
+      focus="password"
+      reason={request.reason}
+      onClose={request.onClose}
+      onPasswordRegistered={request.onRegistered}
+    />
   );
 }
 

@@ -148,6 +148,7 @@ export function ScenarioList({
 }) {
   const view = useWorkspace((state) => state.view);
   const contents = useWorkspace(workspaceContents);
+  const lock = useWorkspace((state) => state.lock);
   /** null이면 찾기 칸을 닫았다. */
   const [query, setQuery] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Id | null>(null);
@@ -319,6 +320,7 @@ export function ScenarioList({
           target={refOf(doomed.id)}
           name={doomed.name || "이름 없음"}
           noun="시나리오"
+          blocked={lock?.deleting}
           session={session}
           contents={contents}
           onDelete={() => {

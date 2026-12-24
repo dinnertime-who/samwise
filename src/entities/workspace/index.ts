@@ -1,6 +1,7 @@
 import { useStore } from "zustand";
 import { contentsOf } from "./model/contents.ts";
 import {
+  type ChangeLock,
   sessionNow,
   type WorkspaceStore,
   workspaceStore,
@@ -96,6 +97,7 @@ export type {
 } from "./model/session.ts";
 export { findOpenable } from "./model/session.ts";
 export type {
+  ChangeLock,
   FontState,
   LeaveChoice,
   LeaveIntent,
@@ -130,9 +132,9 @@ export function dismissAlert(): void {
   workspaceStore.setState({ alert: null });
 }
 
-/** 프로젝트와 워크스페이스를 바꾸지 못하게 한다. 이유가 null이면 푼다. */
-export function blockSwitching(switchBlock: string | null): void {
-  workspaceStore.setState({ switchBlock });
+/** 프로젝트와 워크스페이스를 바꾸거나 지우지 못하게 한다. null이면 푼다. */
+export function lockChanges(lock: ChangeLock | null): void {
+  workspaceStore.setState({ lock });
 }
 
 export function showAlert(alert: string): void {

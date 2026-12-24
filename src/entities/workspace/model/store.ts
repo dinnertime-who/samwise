@@ -55,6 +55,12 @@ export interface FontState {
 
 export const NO_FONTS: FontState = { families: [], problems: [], failed: [] };
 
+/** 막혀 있는 이유 */
+export interface ChangeLock {
+  switching: string;
+  deleting: string;
+}
+
 export interface WorkspaceStore {
   view: WorkspaceState;
   /** 최근 것부터. */
@@ -73,8 +79,8 @@ export interface WorkspaceStore {
   fonts: FontState;
   /** 권한 창에서 알게 된 비밀번호 상태. 비밀번호는 담지 않는다. */
   passwords: Record<string, PasswordStatus>;
-  /** 있으면 프로젝트와 워크스페이스를 바꾸거나 지울 수 없고, 이것이 그 이유다. */
-  switchBlock: string | null;
+  /** 있으면 지금은 프로젝트와 워크스페이스를 바꾸거나 지울 수 없다. */
+  lock: ChangeLock | null;
 }
 
 export const workspaceStore = createStore<WorkspaceStore>()(() => ({
@@ -88,7 +94,7 @@ export const workspaceStore = createStore<WorkspaceStore>()(() => ({
   dismissedNotice: null,
   fonts: NO_FONTS,
   passwords: {},
-  switchBlock: null,
+  lock: null,
 }));
 
 export function sessionNow(): Session | null {

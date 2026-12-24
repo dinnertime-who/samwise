@@ -58,7 +58,7 @@ export async function settleDocument(
   intent: LeaveIntent,
 ): Promise<LeaveOutcome> {
   // 프로젝트와 워크스페이스를 바꾸는 길은 모두 'switch'로 여기를 지난다.
-  if (intent === "switch" && workspaceStore.getState().switchBlock) return null;
+  if (intent === "switch" && workspaceStore.getState().lock) return null;
   if (leaving) return null;
   leaving = true;
   try {

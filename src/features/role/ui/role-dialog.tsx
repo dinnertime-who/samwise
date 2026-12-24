@@ -225,6 +225,7 @@ export function RoleDialog({
   const formId = useId();
   const id = roleId ?? createdId;
   const found = useProject(projectId);
+  const lock = useWorkspace((state) => state.lock);
   if (!found) return null;
   const { contents, session, project } = found;
   const role = project.roles.find((item) => item.id === id);
@@ -335,6 +336,7 @@ export function RoleDialog({
           target={{ kind: "role", projectId, id: role.id }}
           name={role.name || "이름 없음"}
           noun="권한"
+          blocked={lock?.deleting}
           session={session}
           contents={contents}
           onDelete={remove}
