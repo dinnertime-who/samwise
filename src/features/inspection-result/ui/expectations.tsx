@@ -1,6 +1,8 @@
-import type { DisplayExpectation } from "../../../shared/inspection";
+import {
+  type DisplayExpectation,
+  expectationText,
+} from "../../../shared/inspection";
 import { Icon } from "../../../shared/ui";
-import { expectationText } from "../model/reasons.ts";
 
 /** 기대 결과 목록. `met`이 없으면 맞은 것이다. */
 export function Expectations({

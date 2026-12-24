@@ -1,4 +1,5 @@
 /** 그래프의 노드와 연결선에 적는 글. */
+import { expectationText } from "../../../shared/inspection/index.ts";
 import type { Action, ElementPath, Expectation } from "../../../shared/ui-spec";
 
 /** 대상 요소의 이름. 고르지 않았거나 없으면 그렇게 적는다. */
@@ -17,7 +18,7 @@ export function actionSummary(actions: Action[], nameOf: NameOf): string {
 }
 
 export function expectationLine(item: Expectation, nameOf: NameOf): string {
-  if (item.type === "path") return `주소가 ${item.path}`;
-  if (item.type === "visible") return `${nameOf(item.target)} 보임`;
-  return `${nameOf(item.target)}에 '${item.text}' 보임`;
+  if (item.type === "path") return expectationText(item);
+  const target = { name: nameOf(item.target) };
+  return expectationText({ ...item, target });
 }

@@ -3,12 +3,10 @@ import type {
   ActionFailure,
   ActionFailureReason,
   DesignElement,
-  DisplayAction,
-  DisplayExpectation,
   ScreenFailure,
   Unchecked,
 } from "../../../shared/inspection";
-import type { ElementPath, FillValue } from "../../../shared/ui-spec";
+import type { ElementPath } from "../../../shared/ui-spec";
 
 type Missing = Pick<
   Extract<ScreenFailure, { kind: "elementNotFound" }>,
@@ -139,22 +137,4 @@ export function failureText(
       actions.find((item) => item.target.path === path)?.target.name ?? path,
     element: (path) => elements.find((item) => item.path === path),
   });
-}
-
-const FILL: Record<Exclude<FillValue["type"], "text">, string> = {
-  accountName: "계정 아이디",
-  accountPassword: "계정 비밀번호",
-};
-
-export function actionLine(action: DisplayAction): string {
-  if (action.type === "click") return `${action.target.name} 누름`;
-  const { value } = action;
-  const filled = value.type === "text" ? `'${value.text}'` : FILL[value.type];
-  return `${action.target.name}에 ${filled} 입력`;
-}
-
-export function expectationText(item: DisplayExpectation): string {
-  if (item.type === "path") return `주소가 ${item.path}`;
-  if (item.type === "visible") return `${item.target.name} 보임`;
-  return `${item.target.name}에 '${item.text}' 보임`;
 }

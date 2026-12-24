@@ -4,30 +4,14 @@ import {
   type ApprovalChanges,
   type ApprovalExpectation,
   type ApprovalTarget,
+  actionText,
   approvalChanges,
-  type DisplayAction,
-  type DisplayExpectation,
   type DisplayStep,
+  expectationText,
   type ItemChanges,
   type RunPlan,
   type StepChange,
 } from "../../../shared/inspection/index.ts";
-
-export function actionText(action: DisplayAction): string {
-  if (action.type === "click") return `${action.target.name} 누름`;
-  const { value } = action;
-  let shown: string;
-  if (value.type === "text") shown = `'${value.text}'`;
-  else if (value.type === "accountName") shown = "계정 아이디";
-  else shown = "계정 비밀번호";
-  return `${action.target.name}에 ${shown} 입력`;
-}
-
-export function expectationText(item: DisplayExpectation): string {
-  if (item.type === "path") return `주소가 ${item.path}`;
-  if (item.type === "visible") return `${item.target.name} 보임`;
-  return `${item.target.name}에 '${item.text}' 보임`;
-}
 
 export interface StepView {
   key: string;

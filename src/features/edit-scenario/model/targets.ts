@@ -1,5 +1,9 @@
 /** 단계의 페이지에서 가리키는 요소 */
 import {
+  elementNameParts,
+  type NamedSource,
+} from "../../../shared/inspection/index.ts";
+import {
   type ElementPath,
   expandSpec,
   type Id,
@@ -10,7 +14,6 @@ import {
 import {
   type ElementRow,
   elementRows,
-  pathName,
   type SpecContext,
 } from "../../edit-spec";
 import type { NameOf } from "./summary.ts";
@@ -38,8 +41,20 @@ export function nameIn(context: SpecContext | null): NameOf {
   return (path) => {
     if (path === null) return "대상 없음";
     if (!context?.expansion.spec.elements[path]) return "없는 요소";
-    return pathName(context, path);
+    // 확인 창과 검수 결과가 부르는 이름과 같다.
+    return elementNameParts(namedSources(context), path).join(" / ");
   };
+}
+
+function namedSources({ expansion }: SpecContext): NamedSource[] {
+  return Object.entries(expansion.spec.elements).map(([path, element]) => {
+    const base = { path, name: expansion.origins[path]?.name };
+    if (element.type === "Container") return { ...base, type: element.type };
+    if (element.type === "Input") {
+      return { ...base, type: element.type, label: element.props.label };
+    }
+    return { ...base, type: element.type, text: element.props.text };
+  });
 }
 
 /** 고를 수 있는 요소의 목록 */

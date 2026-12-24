@@ -1,8 +1,12 @@
 /* 동작 실패: 이유, 하려던 행동, 기대한 결과, 실제 주소, 고칠 곳 */
-import type { ActionFailure, RunResult } from "../../../shared/inspection";
+import {
+  type ActionFailure,
+  actionText,
+  type RunResult,
+} from "../../../shared/inspection";
 import { Button, Icon, PanelSection } from "../../../shared/ui";
 import type { ElementPath, Id } from "../../../shared/ui-spec";
-import { actionLine, failureText } from "../model/reasons.ts";
+import { failureText } from "../model/reasons.ts";
 import { failurePages } from "../model/verdict.ts";
 import { Expectations } from "./expectations.tsx";
 
@@ -66,7 +70,7 @@ export function FailureSection({
               // 같은 행동을 두 번 할 수 있어 자리로 구분한다.
               // biome-ignore lint/suspicious/noArrayIndexKey: 순서가 바뀌지 않는다
               <li key={index} className="break-words">
-                {actionLine(action)}
+                {actionText(action)}
               </li>
             ))}
           </ol>

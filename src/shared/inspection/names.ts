@@ -1,6 +1,13 @@
 import type { ElementPath } from "../ui-spec/index.ts";
 import type { DesignElement } from "./types.ts";
 
+/** 이름을 짓는 데 보는 값. `DesignElement`도 이것이다. */
+export type NamedSource = { path: ElementPath; name?: string } & (
+  | { type: "Container" }
+  | { type: "Text" | "Button"; text: string }
+  | { type: "Input"; label: string }
+);
+
 const TYPE_NAME: Record<DesignElement["type"], string> = {
   Container: "컨테이너",
   Text: "텍스트",
@@ -8,7 +15,7 @@ const TYPE_NAME: Record<DesignElement["type"], string> = {
   Input: "입력창",
 };
 
-function ownName(element: DesignElement): string {
+function ownName(element: NamedSource): string {
   if (element.name) return element.name;
   let written = "";
   if (element.type === "Input") written = element.label;
@@ -22,7 +29,7 @@ function ownName(element: DesignElement): string {
  * `card/button`이면 card 자리와 button의 이름이고, `elements`에 하나도 없으면 비어 있다.
  */
 export function elementNameParts(
-  elements: readonly DesignElement[],
+  elements: readonly NamedSource[],
   path: ElementPath,
 ): string[] {
   const byPath = new Map(elements.map((element) => [element.path, element]));
