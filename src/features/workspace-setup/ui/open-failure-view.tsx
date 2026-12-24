@@ -25,7 +25,13 @@ export function OpenFailureView({
     state.recent.some((recent) => recent.path === path),
   );
   const [creating, setCreating] = useState(false);
-  const { message, next } = describeError(error);
+  const described = describeError(error);
+  const { message } = described;
+  // 최근 목록에 없는 폴더에는 '폴더 찾기' 버튼이 없다.
+  const next =
+    error.code === "folderMissing" && !listed
+      ? "옮긴 폴더를 '다른 폴더 고르기'로 골라 주세요"
+      : described.next;
   const issue = issues[0];
 
   const run = (action: () => Promise<unknown>) => async () => {
