@@ -37,7 +37,7 @@ export function Dialog({
       dialog.querySelector<HTMLElement>("[data-autofocus]") ??
       dialog.querySelector<HTMLElement>("[data-cancel]");
     first?.focus();
-    // close() 가 열기 전의 요소로 초점을 돌려준다.
+    // close() 는 열기 전에 초점이 있던 요소로 초점을 돌려준다.
     return () => dialog.close();
   }, [open]);
 

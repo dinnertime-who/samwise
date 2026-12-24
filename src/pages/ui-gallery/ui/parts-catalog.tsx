@@ -42,6 +42,9 @@ export function PartsCatalog() {
       <p className="px-6 pb-2">
         <a className="text-design underline" href="?ui=editor">
           컴포넌트 편집 배치 예 열기
+        </a>{" "}
+        <a className="text-design underline" href="?ui=scenario">
+          시나리오 편집 배치 예 열기
         </a>
       </p>
       <Part name="버튼">

@@ -1,6 +1,7 @@
 import {
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   useCallback,
   useState,
 } from "react";
@@ -72,6 +73,10 @@ export function useRovingFocus({
       [ITEM]: key,
       tabIndex: key === active ? 0 : -1,
       onFocus: () => setFocused(key),
+      // macOS 의 WebKit 은 버튼을 눌러도 초점을 주지 않는다. 누른 뒤에도
+      // 화살표가 이어지려면 직접 준다.
+      onMouseUp: (event: MouseEvent<HTMLElement>) =>
+        event.currentTarget.focus(),
     }),
   };
 }
