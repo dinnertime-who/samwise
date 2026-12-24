@@ -432,7 +432,7 @@ Playwright는 Node 사이드카에서 실행하고 Rust가 시작과 종료를 �
 ## Open Questions
 
 - **비교할 값**: 위 표의 값이 실제 사이트에서 맞는 구현을 실패시키지 않는지는 MVP를 직접 써 보며 확인하고 목록을 고친다.
-- **사이드카 포장**: Node와 playwright-core를 다른 폴더로 복사해 실행하는 것은 확인했다. Tauri 앱 안에서의 실행은 1단계보다 먼저 확인한다(T5). 공개 배포에 필요한 macOS 서명에서 Node가 추가 권한을 요구하는지는 공개 전에 확인한다.
+- **사이드카 포장**: 포장한 Tauri 앱 안에서 Node와 playwright-core로 Chromium을 띄워 값을 읽고, 앱이 강제로 꺼지면 검수기와 브라우저도 끝나는 것을 확인했다(T5). 공개 배포에 필요한 macOS 서명에서 Node가 추가 권한을 요구하는지는 공개 전에 확인한다.
 - **로그인 우회**: 2단계 인증이나 소셜 로그인이 있는 사이트의 로그인 방법. 첫 버전은 화면에서 입력하는 아이디와 비밀번호 로그인만 지원한다. 브라우저가 묻는 기본 인증도 지원하지 않는다.
 
 ## Success Criteria
@@ -572,7 +572,7 @@ MVP(1~6단계)까지의 작업이다.
 
 **가장 먼저**
 
-- [ ] **T5 (P1)** Node와 playwright-core를 넣은 Tauri 앱 빌드와 실행 확인: `src-tauri/`, `inspector/` (D5, D53)
+- [x] **T5 (P1)** Node와 playwright-core를 넣은 Tauri 앱 빌드와 실행 확인: `src-tauri/`, `inspector/` (D5, D53)
 
 **1단계**
 

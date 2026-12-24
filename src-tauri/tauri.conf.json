@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "identifier": "dev.dinnertime.samwise",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "pnpm build:inspector && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "pnpm build && pnpm build:inspector",
     "frontendDist": "../dist"
   },
   "app": {
@@ -30,6 +30,10 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "externalBin": ["binaries/inspector-node"],
+    "resources": {
+      "resources/inspector/": "inspector/"
+    }
   }
 }

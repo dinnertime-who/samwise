@@ -10,6 +10,8 @@
 - UI 스펙 렌더링과 AI UI 생성: json-render (`@json-render/core`, `@json-render/react`)
 - 스타일: Tailwind CSS v4
 - 상태 관리: Zustand (`@json-render/zustand`)
+- 검수기(`inspector/`): Node 사이드카, Playwright (`playwright-core`)
+- 테스트: Vitest, Rust 테스트
 - 린트와 포맷: Biome (`biome.json`)
 - 패키지 매니저: pnpm
 
@@ -25,6 +27,8 @@
 - `pnpm tauri dev`: 앱 실행 (개발 모드)
 - `pnpm build`: 타입 검사와 프론트엔드 빌드
 - `pnpm tauri build`: 배포용 앱 빌드
+- `pnpm build:inspector`: 검수기(`inspector/`)를 묶고 Node, playwright-core와 함께 `src-tauri/`에 둔다. 이 파일들이 없으면 Rust가 컴파일되지 않으므로 `cargo` 명령을 직접 쓰기 전에 한 번 실행한다
+- `pnpm test`: Vitest 실행. Rust 테스트는 `src-tauri/`에서 `cargo test`
 - `pnpm check`: Biome 린트, 포맷, import 정렬 검사
 - `pnpm check:fix`: 위 검사에서 자동 수정 가능한 항목 수정
 
