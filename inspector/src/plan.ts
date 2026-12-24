@@ -59,6 +59,8 @@ export interface Job {
   /** 설계 페이지에 그릴, 검수하는 시나리오의 페이지 */
   pages: Record<Id, Expansion>;
   fonts: PreparedFont[];
+  /** `fonts/`에 파일이 없어 기기에 있어야 하는 글꼴 */
+  deviceFonts: string[];
 }
 
 export type Plan =
@@ -196,7 +198,7 @@ function approvalStep(step: FlowStep): ApprovalStep {
 }
 
 /** 그릴 페이지의 글꼴 가운데 파일도 없고 브라우저의 기본 글꼴도 아닌 것 */
-function missingFonts(
+function fontsWithoutFile(
   pages: Record<Id, Expansion>,
   fonts: HashFont[],
 ): string[] {
@@ -246,8 +248,7 @@ export function makePlan(request: PrepareRequest): Plan {
   const loginSteps = login
     ? flow({ workspace, project, scenario: login }, {})
     : [];
-  refusal.missingFonts = missingFonts(pages, fonts);
-  if (!address || refusal.nonLocalHost || refusal.missingFonts.length > 0) {
+  if (!address || refusal.nonLocalHost) {
     return { ok: false, refusal };
   }
 
@@ -280,6 +281,7 @@ export function makePlan(request: PrepareRequest): Plan {
       login: loginSteps,
       pages,
       fonts,
+      deviceFonts: fontsWithoutFile(pages, fonts),
     },
   };
 }

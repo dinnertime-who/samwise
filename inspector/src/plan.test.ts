@@ -149,13 +149,6 @@ describe("시작할 수 없는 검수", () => {
     expect(refusalOf({ edit })).toMatchObject({ noUrl: true });
   });
 
-  it("파일이 없는 글꼴을 알리고, 브라우저의 기본 글꼴은 넘긴다", () => {
-    const edit = (d: Documents) => {
-      d["pages/login"].spec.elements.title.props.fontFamily = "회사 글꼴";
-    };
-    expect(refusalOf({ edit })).toMatchObject({ missingFonts: ["회사 글꼴"] });
-  });
-
   it("형식에 어긋난 페이지는 없는 페이지다", () => {
     const request = prepareRequest({ scenarioId: "login" });
     const files = request.files.map((file) =>

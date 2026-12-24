@@ -1,7 +1,8 @@
 //! 검수 한 번. 명세의 규칙은 모르므로 계획, 진행, 결과의 속은 해석하지 않고 전달한다.
 //!
 //! `Inspector::prepare` → `Planned` → (확인) → `Confirmed::run` → `Ended` 순서다. `run` 요청은
-//! `Confirmed`만 보낼 수 있다. `Planned`와 `Confirmed`를 버리면 검수기가 끝난다.
+//! `Confirmed`만 보낼 수 있다. `Planned`와 `Confirmed`를 버리면 검수기가 끝난다. 브라우저를 열어야
+//! 알 수 있는 것은 `run` 뒤에도 거절된다.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -141,6 +142,8 @@ pub enum Ended {
     Canceled { result: Option<Value> },
     /// 검수 중단됨. 통과도 실패도 아니다.
     Interrupted { reason: String },
+    /// 브라우저를 연 뒤 검수할 주소를 열기 전에 거절했다. `Prepared::Refused`와 같은 모양이다.
+    Refused(Map<String, Value>),
 }
 
 pub enum Prepared {
@@ -506,6 +509,7 @@ impl Confirmed {
             match session.next() {
                 Ok(Message::Progress { progress }) => on_progress(&progress),
                 Ok(Message::Finished {}) => break,
+                Ok(Message::Refused(refusal)) => return Ok(Ended::Refused(refusal)),
                 Ok(_) => return Ok(out_of_order()),
                 Err(ended) => return Ok(ended),
             }

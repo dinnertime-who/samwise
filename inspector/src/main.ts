@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Browser } from "playwright-core";
 import { type Job, makePlan } from "./plan.ts";
 import { type Message, type Request, requestSchema } from "./protocol.ts";
-import { runInspection } from "./run/run.ts";
+import { MissingFonts, runInspection } from "./run/run.ts";
 import { Secrets } from "./run/secrets.ts";
 import { selfCheck } from "./self-check.ts";
 
@@ -49,16 +49,27 @@ async function run({
   if (!prepared) throw new Error("계획을 만들기 전에는 실행하지 않습니다");
   const { job, outputDir } = prepared;
   secrets = new Secrets(password);
-  const result = await runInspection(job, {
-    password,
-    allowedOrigins,
-    outputDir,
-    bundleDir,
-    signal: canceled.signal,
-    onProgress: (progress) => send({ type: "progress", progress }),
-  });
-  const type = result.outcome === "canceled" ? "canceled" : "finished";
-  send({ type, result });
+  try {
+    const result = await runInspection(job, {
+      password,
+      allowedOrigins,
+      outputDir,
+      bundleDir,
+      signal: canceled.signal,
+      onProgress: (progress) => send({ type: "progress", progress }),
+    });
+    const type = result.outcome === "canceled" ? "canceled" : "finished";
+    send({ type, result });
+  } catch (error) {
+    if (!(error instanceof MissingFonts)) throw error;
+    send({
+      type: "refused",
+      problems: [],
+      missingFonts: error.families,
+      noUrl: false,
+      nonLocalHost: null,
+    });
+  }
 }
 
 async function handle(request: Request) {

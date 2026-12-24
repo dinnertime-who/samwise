@@ -53,6 +53,10 @@ function onRun(run) {
   const mode = prepare.scenarioId;
   const progress = (phase) =>
     send({ type: "progress", progress: { stepId: "s1", phase, since: 0 } });
+  if (mode === "laterefuse") {
+    send({ type: "refused", problems: [], missingFonts: ["Y"], noUrl: false });
+    return;
+  }
   progress("opening");
   if (mode === "crash") {
     process.exit(1);

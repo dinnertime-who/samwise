@@ -142,6 +142,10 @@ describe("오래된 결과를 가리는 해시", () => {
     expect(hash(base, fonts)).not.toBe(hash(base));
   });
 
+  test("파일이 없던 글꼴에 파일을 더하면 달라진다", () => {
+    expect(hash(base, [regular])).not.toBe(hash(base, []));
+  });
+
   test("글꼴 파일의 순서, 그 밖의 값, 쓰지 않는 글꼴은 넣지 않는다", () => {
     const withAddress = { ...bold, fileName: "b.ttf", url: "x", path: "/tmp" };
     const unused = fontFile("unused", 400, "unused");

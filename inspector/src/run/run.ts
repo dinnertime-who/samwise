@@ -12,6 +12,7 @@ import {
 } from "../../../src/shared/inspection/index.ts";
 import { startDesignServer } from "../design/server.ts";
 import type { Job } from "../plan.ts";
+import { missingDeviceFonts } from "./device-fonts.ts";
 import { expectationsOf, joinPath } from "./page-step.ts";
 import { Reporter } from "./progress.ts";
 import { Secrets } from "./secrets.ts";
@@ -38,6 +39,13 @@ export const TIMINGS: Timings = {
   stableMs: 500,
   screenshotMs: 30_000,
 };
+
+/** 기기에도 `fonts/`에도 없는 글꼴이 있다. 검수할 주소는 열지 않았다. */
+export class MissingFonts extends Error {
+  constructor(readonly families: string[]) {
+    super("글꼴이 없습니다");
+  }
+}
 
 export interface RunOptions {
   password: string | null;
@@ -118,6 +126,8 @@ async function walkAll(
   const reporter = new Reporter(onProgress);
   try {
     browser = await launch(signal);
+    const missing = await missingDeviceFonts(browser, job.deviceFonts);
+    if (missing.length > 0) throw new MissingFonts(missing);
     const settings = { viewport: job.viewport, deviceScaleFactor: SCALE };
     const context = await browser.newContext(settings);
     const page = await context.newPage();

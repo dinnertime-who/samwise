@@ -3,7 +3,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { differences, inspect, verdicts, WRONG } from "./run-support.ts";
-import { DEFAULT_PASSWORD } from "./site/server.ts";
+import { DEFAULT_PASSWORD, startSite } from "./site/server.ts";
+import type { Documents } from "./workspace-request.ts";
 
 describe("전체 검수", () => {
   it("설계대로 만든 사이트는 통과하고, 결과와 이미지를 남긴다", async () => {
@@ -132,4 +133,33 @@ it("취소하면 기다림을 바로 멈추고 끝난 페이지까지의 결과�
     failure: null,
   });
   expect(verdicts(result)).toEqual(["passed", "unknown"]);
+});
+
+describe("글꼴", () => {
+  const titleFont = (family: string) => (d: Documents) => {
+    d["pages/login"].spec.elements.title.props.fontFamily = family;
+  };
+
+  it("파일이 없어도 기기에 있는 글꼴이면 검수한다", async () => {
+    const { result } = await inspect({ edit: titleFont("Courier New") });
+    expect(result.outcome).toBe("finished");
+    // 그 글꼴로 그린 설계는 사이트의 제목과 높이가 다르다.
+    expect(differences(result).join()).toContain("login title.height");
+  });
+
+  it("파일도 기기에도 없으면 사이트를 열지 않고 이름을 알린다", async () => {
+    const site = await startSite();
+    try {
+      const run = inspect({
+        edit: (d) => {
+          titleFont("회사 글꼴")(d);
+          d.project.inspectionUrl = site.url;
+        },
+      });
+      await expect(run).rejects.toMatchObject({ families: ["회사 글꼴"] });
+      expect(site.requests).toEqual([]);
+    } finally {
+      await site.close();
+    }
+  });
 });

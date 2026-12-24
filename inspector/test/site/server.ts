@@ -19,6 +19,8 @@ export interface Site {
   url: string;
   /** 로그인 요청으로 받은 비밀번호 */
   received: string[];
+  /** 받은 요청의 경로 */
+  requests: string[];
   close(): Promise<void>;
 }
 
@@ -70,10 +72,12 @@ async function reply(
 
 export async function startSite(options: SiteOptions = {}): Promise<Site> {
   const received: string[] = [];
+  const requests: string[] = [];
   const server = createServer(async (request, response) => {
     if (options.delayMs) {
       await new Promise((resolve) => setTimeout(resolve, options.delayMs));
     }
+    requests.push(request.url ?? "");
     const { status, headers, text } = await reply(
       {
         method: request.method ?? "GET",
@@ -106,6 +110,7 @@ export async function startSite(options: SiteOptions = {}): Promise<Site> {
   return {
     url: `http://localhost:${port}`,
     received,
+    requests,
     close: () =>
       new Promise((resolve) => {
         server.close(() => resolve());

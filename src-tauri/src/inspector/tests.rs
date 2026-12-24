@@ -219,6 +219,18 @@ fn passes_a_refusal_through() {
 }
 
 #[test]
+fn keeps_no_result_of_a_run_refused_after_confirmation() {
+    let fixture = Fixture::new();
+    let ended = fixture.run("laterefuse");
+    let Ended::Refused(refusal) = ended else {
+        panic!("거절되지 않았습니다: {ended:?}");
+    };
+    assert_eq!(refusal["missingFonts"], json!(["Y"]));
+    fixture.assert_nothing_saved("laterefuse");
+    fixture.assert_clean();
+}
+
+#[test]
 fn sends_no_password_without_an_account() {
     let fixture = Fixture::new();
     let ended = fixture.run("anonymous");

@@ -156,11 +156,7 @@ fn inspect(state: &DevState, arguments: &[String]) -> Result<i32> {
         return Ok(CANCELED);
     }
     let planned = match state.inspector.prepare(&store, &project, &scenario)? {
-        Prepared::Refused(mut refusal) => {
-            refusal.insert("type".into(), "refused".into());
-            print(&Value::Object(refusal));
-            return Ok(REFUSED);
-        }
+        Prepared::Refused(refusal) => return Ok(report(&Ended::Refused(refusal))),
         Prepared::Ended(ended) => return Ok(report(&ended)),
         Prepared::Planned(planned) => planned,
     };
@@ -183,6 +179,11 @@ fn inspect(state: &DevState, arguments: &[String]) -> Result<i32> {
 
 fn report(ended: &Ended) -> i32 {
     let (message, code) = match ended {
+        Ended::Refused(refusal) => {
+            let mut message = refusal.clone();
+            message.insert("type".into(), "refused".into());
+            (Value::Object(message), REFUSED)
+        }
         Ended::Finished { run, folder } => (
             json!({ "type": "finished", "run": run, "folder": folder }),
             DONE,
