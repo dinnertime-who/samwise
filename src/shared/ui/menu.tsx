@@ -38,6 +38,19 @@ type MenuButtonProps = {
   width?: 248 | 288;
   /** 늘어나면 메뉴를 연다. */
   openRequest?: number;
+  /**
+   * 여는 버튼의 모양. 'icon'은 `children`에 아이콘을 주고 `label`로 읽힌다.
+   * 'primary'는 주요 버튼이다.
+   */
+  trigger?: "title" | "icon" | "primary";
+};
+
+const TRIGGER = {
+  title:
+    "flex h-6.5 min-w-0 items-center gap-0.75 rounded-control px-1.5 text-ink hover:bg-hit aria-expanded:bg-hit",
+  icon: "grid size-7 shrink-0 place-items-center rounded-control text-sub hover:bg-chrome hover:text-ink aria-expanded:bg-chrome",
+  primary:
+    "inline-flex h-7.5 shrink-0 items-center rounded-control bg-design px-3 font-semibold text-panel hover:bg-pick-ink",
 };
 
 const GAP = 4;
@@ -53,6 +66,7 @@ export function MenuButton({
   sections,
   width = 248,
   openRequest = 0,
+  trigger: look = "title",
 }: MenuButtonProps) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -120,16 +134,19 @@ export function MenuButton({
         popoverTarget={id}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={look === "icon" ? label : undefined}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
             popup.current?.showPopover();
           }
         }}
-        className="flex h-6.5 min-w-0 items-center gap-0.75 rounded-control px-1.5 text-ink hover:bg-hit aria-expanded:bg-hit"
+        className={TRIGGER[look]}
       >
         {children}
-        <Icon name="chevron-down" size={14} className="text-caption" />
+        {look === "title" && (
+          <Icon name="chevron-down" size={14} className="text-caption" />
+        )}
       </button>
       <div
         ref={popup}

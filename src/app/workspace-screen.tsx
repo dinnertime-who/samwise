@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Session } from "../entities/workspace";
 import { NewProjectDialog } from "../features/project";
+import { ComponentEditorPage } from "../pages/component-editor";
 import { Button, EmptyState } from "../shared/ui";
 import { AppShell, type Section } from "../widgets/app-shell";
 import { DocumentNotices, SaveStatusView } from "../widgets/document-status";
@@ -52,6 +53,6 @@ export function WorkspaceScreen({ session }: { session: Session }) {
       </AppShell>
     );
   }
-  // 컴포넌트 메뉴는 `pages/component-editor`가 `shell`을 받아 이 자리에서 그린다.
+  if (section === "components") return <ComponentEditorPage shell={shell} />;
   return <AppShell {...shell}>{null}</AppShell>;
 }
