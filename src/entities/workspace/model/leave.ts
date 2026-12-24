@@ -87,7 +87,7 @@ export async function openDocument(ref: SpecRef): Promise<boolean> {
   if (state.phase === "editing" && refKey(state.ref) === refKey(ref)) {
     return true;
   }
-  if (!(await leaveDocument())) return false;
+  if (!(await leaveDocument("document"))) return false;
   const loaded = sessionNow()?.documents.get(refKey(ref));
   if (!loaded) return false;
   editor.discardAndClose();

@@ -4,6 +4,8 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // 화면이 `TAURI_ENV_DEBUG`로 개발용 빌드를 알아본다.
+  envPrefix: ["VITE_", "TAURI_ENV_"],
   // Rust 컴파일 오류가 Vite 출력에 지워지지 않게 한다.
   clearScreen: false,
   server: {

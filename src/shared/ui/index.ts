@@ -12,5 +12,6 @@ export { type Segment, Segmented } from "./segmented";
 export { type Option, Select } from "./select";
 export { Tag } from "./tag";
 export { TextField } from "./text-field";
+export { TextInput } from "./text-input";
 export { ListButton, Tree, type TreeGroup, type TreeNode } from "./tree";
 export { Truncate } from "./truncate";

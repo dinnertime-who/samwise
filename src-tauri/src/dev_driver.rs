@@ -19,7 +19,7 @@ use objc2_foundation::{NSDictionary, NSError, NSPoint, NSString};
 use objc2_web_kit::{WKContentWorld, WKWebView};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, LogicalSize, Manager};
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
@@ -28,6 +28,8 @@ enum Command {
     Evaluate { script: String },
     /// 화면을 PNG로 저장한다.
     Snapshot { path: String },
+    /// 창 크기를 바꾼다(논리 픽셀).
+    Resize { width: f64, height: f64 },
     /// 창에 진짜 키 입력을 보낸다.
     #[serde(rename_all = "camelCase")]
     Key {
@@ -69,6 +71,11 @@ pub fn run_from_args(app: &AppHandle) {
 fn execute(app: &AppHandle, line: &str) -> Reply {
     let command = serde_json::from_str(line).map_err(|error| error.to_string())?;
     let window = app.get_webview_window("main").ok_or("창이 없습니다")?;
+    if let Command::Resize { width, height } = command {
+        let size = LogicalSize::new(width, height);
+        window.set_size(size).map_err(|error| error.to_string())?;
+        return Ok(Value::Null);
+    }
     let (sender, receiver) = channel();
     let sent = window.with_webview(move |webview| {
         // SAFETY: macOS에서 inner()는 창이 살아 있는 동안 유효한 WKWebView다.
@@ -76,6 +83,8 @@ fn execute(app: &AppHandle, line: &str) -> Reply {
         match command {
             Command::Evaluate { script } => evaluate(webview, &script, sender),
             Command::Snapshot { path } => snapshot(webview, path, sender),
+            // 창 크기는 웹뷰 없이 위에서 바꿨다.
+            Command::Resize { .. } => {}
             Command::Key {
                 key_code,
                 characters,

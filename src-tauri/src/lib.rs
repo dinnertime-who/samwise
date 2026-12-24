@@ -1,3 +1,5 @@
+#[cfg(target_os = "macos")]
+mod app_menu;
 #[cfg(all(debug_assertions, target_os = "macos"))]
 mod dev_driver;
 mod error;
@@ -16,6 +18,8 @@ pub fn run() {
         )
         .setup(|app| {
             workspace::commands::manage(app.handle())?;
+            #[cfg(target_os = "macos")]
+            app_menu::install(app.handle())?;
             #[cfg(debug_assertions)]
             inspector::dev::run_from_args(app.handle());
             #[cfg(all(debug_assertions, target_os = "macos"))]

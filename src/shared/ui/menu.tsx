@@ -1,6 +1,7 @@
 import {
   type KeyboardEvent,
   type ReactNode,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -35,6 +36,8 @@ type MenuButtonProps = {
   children: ReactNode;
   sections: MenuSection[];
   width?: 248 | 288;
+  /** 늘어나면 메뉴를 연다. */
+  openRequest?: number;
 };
 
 const GAP = 4;
@@ -49,6 +52,7 @@ export function MenuButton({
   children,
   sections,
   width = 248,
+  openRequest = 0,
 }: MenuButtonProps) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -63,6 +67,14 @@ export function MenuButton({
     preferred: checked,
     axis: "vertical",
   });
+
+  const handled = useRef(openRequest);
+
+  useEffect(() => {
+    if (openRequest === handled.current) return;
+    handled.current = openRequest;
+    popup.current?.showPopover();
+  }, [openRequest]);
 
   const close = () => {
     popup.current?.hidePopover();

@@ -17,6 +17,8 @@ type AppShellProps = {
   list?: ReactNode;
   /** 작업 영역과 패널 위의 화면 제목줄(높이 48) */
   header?: ReactNode;
+  /** 작업 영역 위의 알림 줄 */
+  notice?: ReactNode;
   /** 폭 288 */
   panel?: ReactNode;
   /** 작업 영역 */
@@ -30,6 +32,7 @@ export function AppShell({
   onSectionChange,
   list,
   header,
+  notice,
   panel,
   children,
 }: AppShellProps) {
@@ -66,6 +69,7 @@ export function AppShell({
               {header}
             </div>
           )}
+          {notice}
           <div className="flex min-h-0 flex-1">
             <main
               aria-label="작업 영역"

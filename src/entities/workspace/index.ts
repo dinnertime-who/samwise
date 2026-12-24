@@ -39,9 +39,11 @@ export type {
 export { closeDocument, leaveDocument, openDocument } from "./model/leave.ts";
 export {
   createNewWorkspace,
+  forgetRecent,
   openLastWorkspace,
   openWorkspaceAt,
   refreshRecent,
+  reportOpenFailure,
 } from "./model/open.ts";
 export {
   addProject,

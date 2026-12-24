@@ -227,7 +227,8 @@ export function buildSession(opened: OpenedWorkspace): SessionResult {
       error: {
         code: newer ? "newerFormat" : "workspaceBroken",
         message: "samwise.json을 열 수 없습니다",
-        reason: newer ? "newerFormat" : "invalidJson",
+        // 틀린 위치는 `issues`가 알린다. JSON 자체가 깨진 것만 이유를 붙인다.
+        ...(parsed.reason === "invalidJson" && { reason: "invalidJson" }),
       },
       issues: parsed.issues,
     };

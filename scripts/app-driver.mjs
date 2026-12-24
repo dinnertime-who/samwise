@@ -22,6 +22,8 @@ const KEYS = {
   ArrowRight: [124, "\uf703"],
   ArrowDown: [125, "\uf701"],
   ArrowUp: [126, "\uf700"],
+  q: [12, "q"],
+  w: [13, "w"],
   z: [6, "z"],
 };
 
@@ -63,6 +65,9 @@ export function launchApp({ home } = {}) {
   return {
     evaluate,
     snapshot: (path) => send({ type: "snapshot", path }),
+    resize: (width, height) => send({ type: "resize", width, height }),
+    /** 앱이 꺼지면 끝난다. */
+    exited,
     press: (key, modifiers = []) => {
       const [keyCode, characters] = KEYS[key];
       return send({ type: "key", keyCode, characters, modifiers });

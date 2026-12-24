@@ -3,6 +3,7 @@ import {
   closeWorkspace,
   createWorkspace,
   createWorkspaceHere,
+  forgetRecentWorkspace,
   isAppError,
   loadAppState,
   type OpenedWorkspace,
@@ -20,6 +21,29 @@ export function toOpenError(error: unknown): AppError {
   return isAppError(error)
     ? error
     : { code: "readFailed", message: String(error) };
+}
+
+/** 열지 못한 이유를 첫 화면이나 창에 보여준다. */
+export function reportOpenFailure(path: string, error: unknown): void {
+  const failure = { path, error: toOpenError(error), issues: [] };
+  workspaceStore.setState(({ view }) =>
+    view.phase === "open"
+      ? { switchFailure: failure }
+      : { view: { phase: "start", error: failure } },
+  );
+}
+
+/** 목록에서만 뺀다. 폴더는 지우지 않는다. */
+export async function forgetRecent(path: string): Promise<void> {
+  const { recentWorkspaces } = await forgetRecentWorkspace(path);
+  workspaceStore.setState(({ view, switchFailure }) => ({
+    recent: recentWorkspaces,
+    switchFailure: switchFailure?.path === path ? null : switchFailure,
+    view:
+      view.phase === "start" && view.error?.path === path
+        ? { phase: "start" }
+        : view,
+  }));
 }
 
 export async function refreshRecent(): Promise<void> {

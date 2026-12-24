@@ -20,10 +20,10 @@ export type WorkspaceState =
   | { phase: "open"; session: Session };
 
 /**
- * 문서를 떠나는 길. `lost`는 연 폴더가 없어진 경우이고, `switch`는 다른 문서,
- * 프로젝트, 워크스페이스로 옮기는 경우다.
+ * 문서를 떠나는 길. `lost`는 연 폴더가 없어진 경우이고, `switch`는
+ * 다른 프로젝트나 워크스페이스로 옮기는 경우다.
  */
-export type LeaveIntent = "switch" | "close" | "lost";
+export type LeaveIntent = "document" | "switch" | "close" | "lost";
 
 export type LeaveChoice = "retry" | "discard" | "cancel";
 
