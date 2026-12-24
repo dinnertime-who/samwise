@@ -28,7 +28,6 @@ const TICK: Duration = Duration::from_millis(100);
 const INSTALL: &str = r#"
 process.stdin.on("end", () => process.exit(130)).resume();
 process.stdin.unref();
-process.argv = [process.argv[0], ...process.argv.slice(1)];
 require(process.argv[1]);
 "#;
 

@@ -89,7 +89,7 @@ struct Unreadable<'a> {
     reason: ProblemReason,
 }
 
-/// 글꼴 파일 하나. `name`은 파일 이름이고 `path`는 고정한 복사본이다.
+/// 글꼴 파일 하나. `name`은 글꼴 이름(family)이고 `path`는 고정한 복사본이다.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Font<'a> {
@@ -317,7 +317,7 @@ fn prepare_request<'a>(
             .fonts
             .iter()
             .map(|(file, path)| Font {
-                name: &file.file_name,
+                name: &file.family,
                 file,
                 path,
             })
@@ -327,7 +327,7 @@ fn prepare_request<'a>(
 }
 
 /// 실행 전 확인이 없는 동안은 이 기기의 주소만 검수한다. 확인이 생기면 이 검사를 없앤다.
-fn require_local(origins: &[String]) -> Result<()> {
+pub(super) fn require_local(origins: &[String]) -> Result<()> {
     for origin in origins {
         let url = Url::parse(origin).ok();
         let host = url.as_ref().and_then(Url::host_str);
@@ -466,6 +466,7 @@ impl Planned {
     }
 
     /// 확인 절차가 없는 개발용 실행에서 계획을 확인한 것으로 본다.
+    #[cfg(any(debug_assertions, test))]
     pub fn confirm_for_development(self) -> Confirmed {
         Confirmed(self)
     }

@@ -10,7 +10,7 @@ use tempfile::TempDir;
 use super::browser::{Browsers, Download};
 use super::process::InspectorPaths;
 use super::results::{Results, Scope, Target};
-use super::run::{Ended, Inspector, Password, Planned, Prepared, Timing};
+use super::run::{Ended, Inspector, Password, Planned, Prepared, Timing, require_local};
 use crate::error::{AppError, Result};
 use crate::spec_files::{Id, SpecStore};
 
@@ -197,7 +197,8 @@ fn finishes_with_progress_in_order_and_keeps_the_result() {
         prepare["unreadable"],
         json!([{ "path": "projects/a/pages/broken.json", "reason": "invalidJson" }])
     );
-    assert_eq!(prepare["fonts"][0]["name"], "body.ttf");
+    assert_eq!(prepare["fonts"][0]["name"], "Sample");
+    assert_eq!(prepare["fonts"][0]["fileName"], "body.ttf");
     assert_eq!(
         prepare["fonts"][0]["hash"],
         crate::spec_files::hash_of(font)
@@ -365,6 +366,27 @@ fn refuses_origins_outside_this_machine() {
     };
     assert!(matches!(error, AppError::NotLocalOrigin(host) if host == "example.com"));
     fixture.assert_clean();
+}
+
+#[test]
+fn reads_the_host_of_an_origin_the_way_a_browser_does() {
+    let allows = |origin: &str| require_local(&[origin.to_owned()]).is_ok();
+    for origin in [
+        "http://localhost:3000",
+        "https://127.0.0.1",
+        "http://LOCALHOST:80",
+    ] {
+        assert!(allows(origin), "{origin}");
+    }
+    for origin in [
+        "http://localhost@example.com",
+        "http://localhost.example.com",
+        "http://127.0.0.1.example.com",
+        "http://[::1]:3000",
+        "localhost:3000",
+    ] {
+        assert!(!allows(origin), "{origin}");
+    }
 }
 
 fn output(folder: &Path, marker: u32) -> PathBuf {
