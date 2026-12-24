@@ -44,7 +44,7 @@ async function leaveLostProject(projectId: string): Promise<boolean> {
 }
 
 /** 워크스페이스를 처음부터 다시 읽는다. 읽지 못하면 이유를 알리고 session을 그대로 둔다. */
-export async function reload(): Promise<void> {
+async function reload(): Promise<void> {
   const before = sessionNow();
   if (!before) return;
   const at = epochNow();
@@ -107,10 +107,10 @@ export function serially<T>(task: () => Promise<T>): Promise<T> {
   return result;
 }
 
-function receive(change: WorkspaceChanged): void {
+function receive(change: WorkspaceChanged): Promise<void> {
   editor.notifyOutside(change);
   const at = epochNow();
-  serially(async () => {
+  return serially(async () => {
     if (at === epochNow()) await handle(change);
   }).catch((error) => workspaceStore.setState({ alert: errorLine(error) }));
 }
@@ -120,14 +120,13 @@ function receive(change: WorkspaceChanged): void {
  * 내용을 알린 것으로 삼으므로, 연 문서에도 밖의 변경처럼 알린다.
  */
 export function rereadWorkspace(): Promise<void> {
-  receive({
+  return receive({
     changed: [],
     removed: [],
     needsReload: true,
     workspaceMissing: false,
     fontsChanged: false,
   });
-  return queue;
 }
 
 let watching = false;

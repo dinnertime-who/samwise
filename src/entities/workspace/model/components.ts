@@ -15,7 +15,7 @@ import {
 } from "../../../shared/ui-spec/index.ts";
 import { errorLine } from "../lib/error-text.ts";
 import { type RefKey, refKey } from "../lib/ref-key.ts";
-import { reload, serially } from "./changes.ts";
+import { rereadWorkspace, serially } from "./changes.ts";
 import { contentsOf } from "./contents.ts";
 import { editor } from "./editor.ts";
 import { epochNow } from "./epoch.ts";
@@ -71,12 +71,9 @@ type Replaced = Map<RefKey, SpecRef | null>;
 class Refused extends Error {}
 
 /** 참조를 다시 읽는다. 읽지 못했거나 연 프로젝트가 바뀌었으면 던진다. */
-async function reread(): Promise<{
-  session: Session;
-  contents: WorkspaceContents;
-}> {
+async function reread(): Promise<void> {
   const before = sessionNow();
-  await reload();
+  await rereadWorkspace();
   const session = sessionNow();
   if (
     !session ||
@@ -85,9 +82,15 @@ async function reread(): Promise<{
     session.path !== before.path ||
     session.projectId !== before.projectId
   ) {
-    // 읽지 못한 이유는 `reload`가 알림에 남긴다.
+    // 읽지 못한 이유는 다시 읽기가 알림에 남긴다.
     throw new Refused(workspaceStore.getState().alert ?? CHANGED);
   }
+}
+
+/** 지금의 session과 내용. */
+function current(): { session: Session; contents: WorkspaceContents } {
+  const session = sessionNow();
+  if (!session) throw new Refused(CHANGED);
   return { session, contents: contentsOf(session, null) };
 }
 
@@ -111,6 +114,8 @@ async function withDocumentClosed(
     const replaced: Replaced = new Map();
     let done = false;
     try {
+      await reread();
+      // 다시 읽기도 같은 차례를 쓰므로 `serially` 밖에서 기다린다.
       await serially(() => task(replaced));
       done = true;
     } catch (error) {
@@ -164,7 +169,7 @@ export function moveComponents({
   to: Id | null;
 }): Promise<boolean> {
   return withDocumentClosed(async (replaced) => {
-    const { session, contents } = await reread();
+    const { session, contents } = current();
     const from = to === null ? session.projectId : null;
     if (!checkMove(contents, { ids, from, to })) throw new Refused(CHANGED);
     let moved = 0;
@@ -194,7 +199,7 @@ export function moveComponents({
 /** 쓰는 곳이 없는 컴포넌트를 휴지통으로 옮긴다. 거짓이면 지우지 않았다. */
 export function trashComponent(ref: ComponentFileRef): Promise<boolean> {
   return withDocumentClosed(async (replaced) => {
-    const { contents } = await reread();
+    const { contents } = current();
     const check = checkDeletion(contents, {
       kind: "component",
       projectId: ref.projectId,
