@@ -191,7 +191,9 @@ function Content({
   }
   const failure = failureOf(shown) ?? failureOf(list);
   if (failure) {
-    return <p className="m-auto max-w-100 p-4 text-center">{failure}</p>;
+    return (
+      <p className="m-auto max-w-100 break-words p-4 text-center">{failure}</p>
+    );
   }
   if (!runs || view.hasRun) return null;
   return (
@@ -269,7 +271,7 @@ export function useResultsTab(
         {notice && (
           <p
             role="status"
-            className="shrink-0 border-line border-b bg-panel px-4 py-2"
+            className="shrink-0 break-words border-line border-b bg-panel px-4 py-2"
           >
             {notice}
           </p>
