@@ -130,6 +130,8 @@ export function Tree({
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onBlur={containerProps.onBlur}
+      // relative 가 없으면 줄마다 있는 숨은 글자가 창의 높이를 늘린다.
+      className="relative"
     >
       {sections.map((section) => (
         // biome-ignore lint/a11y/useSemanticElements: 트리의 분류는 fieldset 이 아니다

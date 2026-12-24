@@ -97,7 +97,9 @@ export function AppShell({
                 data-tour="panel"
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: 영역 사이 이동
                 tabIndex={0}
-                className="w-72 shrink-0 overflow-y-auto border-border border-l bg-background focus-visible:-outline-offset-2"
+                // relative 가 없으면 화면 읽기 프로그램용 숨은 글자가 창의 높이를 늘려, 안에서 굴릴 때
+                // 앱 전체가 함께 밀린다.
+                className="relative w-72 shrink-0 overflow-y-auto border-border border-l bg-background focus-visible:-outline-offset-2"
               >
                 {panel}
               </aside>
