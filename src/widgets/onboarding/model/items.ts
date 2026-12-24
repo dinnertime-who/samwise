@@ -57,6 +57,15 @@ export const ITEMS: ChecklistItem[] = [
     focus: '[aria-label="새 시나리오"]',
     isDone: (session) => hasDocument(session, "scenario"),
   },
+  {
+    id: "play",
+    label: "시나리오 재생하기",
+    note: "시나리오를 고르면 '재생'이 나옵니다",
+    section: "pages",
+    focus: '[data-tour="panel"] [data-roving-key][tabindex="0"]',
+    // 명세로는 알 수 없어 재생 화면이 `recordPlayed`로 적는다.
+    isDone: () => false,
+  },
 ];
 
 /** 한 번 해낸 것은 만든 것을 지워도 남는다. */

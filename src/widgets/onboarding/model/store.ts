@@ -63,3 +63,8 @@ export function recordDone(ids: string[]): void {
   const added = ids.filter((id) => !saved.done.includes(id));
   if (added.length) save({ done: [...saved.done, ...added] });
 }
+
+/** 재생은 저장된 명세에 남지 않아 끝까지 재생했을 때 적는다. */
+export function recordPlayed(): void {
+  recordDone(["play"]);
+}

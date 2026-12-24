@@ -5,6 +5,7 @@ import { shortAddress } from "../../../shared/lib/address-text.ts";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
 import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
+import { recordPlayed } from "../../../widgets/onboarding";
 import type { StepSelection } from "../../../widgets/page-flow";
 import { ScenarioGraph } from "./scenario-graph";
 
@@ -122,7 +123,7 @@ export function ScenarioPage({
             setSelection(null);
             onViewChange("edit");
           }}
-          onFinished={() => {}}
+          onFinished={recordPlayed}
         />
       )}
       {view === "edit" && (
