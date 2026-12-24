@@ -11,11 +11,14 @@ export function ScenarioPanel({
   selection,
   onSelect,
   onOpenPage,
+  onEditRole,
 }: {
   source: Scenario;
   selection: StepSelection | null;
   onSelect: (selection: StepSelection | null) => void;
   onOpenPage: (pageId: string) => void;
+  /** 권한 창을 연다. null이면 새 권한이다. */
+  onEditRole: (roleId: string | null) => void;
 }) {
   const { scenario } = source;
   const reach: Reach = { onSelect, onOpenPage };
@@ -48,5 +51,12 @@ export function ScenarioPanel({
       );
     }
   }
-  return <SettingsPanel key={scenario.id} source={source} {...reach} />;
+  return (
+    <SettingsPanel
+      key={scenario.id}
+      source={source}
+      onEditRole={onEditRole}
+      {...reach}
+    />
+  );
 }

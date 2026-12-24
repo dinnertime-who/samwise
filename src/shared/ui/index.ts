@@ -11,6 +11,7 @@ export { LiveTextField } from "./live-text-field";
 export { MenuButton, type MenuItem, type MenuSection } from "./menu";
 export { Notice } from "./notice";
 export { NumberField } from "./number-field";
+export { PasswordInput } from "./password-input";
 export { SearchInput } from "./search-input";
 export { Field, PanelHeader, PanelSection, SectionTitle } from "./section";
 export { type Segment, Segmented } from "./segmented";

@@ -1,4 +1,9 @@
 import { useState } from "react";
+import {
+  knownPassword,
+  passwordText,
+  useWorkspace,
+} from "../../../entities/workspace";
 import { shortAddress } from "../../../shared/lib/address-text.ts";
 import {
   AddressField,
@@ -12,7 +17,12 @@ import {
   TextField,
   Truncate,
 } from "../../../shared/ui";
-import type { RoleDocument, Viewport } from "../../../shared/ui-spec";
+import {
+  type Id,
+  type RoleDocument,
+  resolveInspectionUrl,
+  type Viewport,
+} from "../../../shared/ui-spec";
 import { setRole, setScenarioUrl } from "../model/operations";
 import { ProblemList, type Reach } from "./problem-list";
 import type { Scenario } from "./use-scenario";
@@ -43,7 +53,38 @@ function loginReason(role: RoleDocument | undefined): string | undefined {
     : "이 권한에 로그인 시나리오가 없습니다";
 }
 
-function RoleField({ source }: { source: Scenario }) {
+/** 고른 권한을 쓰는 곳과 비밀번호 상태. 보안 저장소는 권한 창을 열 때만 묻는다. */
+function RoleNote({ source, role }: { source: Scenario; role: RoleDocument }) {
+  const { project, scenario } = source;
+  const status = useWorkspace((state) =>
+    knownPassword(state, project.id, role.id),
+  );
+  const address = resolveInspectionUrl(project, scenario)?.url ?? null;
+  const using = project.scenarios.filter(
+    (item) => item.roleId === role.id,
+  ).length;
+  let password = "비밀번호: '권한 고치기'에서 확인합니다";
+  if (status) {
+    const { summary } = passwordText(status, address);
+    password = status.state === "missing" ? summary : `비밀번호: ${summary}`;
+  }
+  return (
+    <p className="mb-2 pl-21 text-label text-sub">
+      <span className="block">이 권한을 쓰는 시나리오 {using}개</span>
+      <span className="block">{password}</span>
+    </p>
+  );
+}
+
+type EditRole = (roleId: Id | null) => void;
+
+function RoleField({
+  source,
+  onEditRole,
+}: {
+  source: Scenario;
+  onEditRole: EditRole;
+}) {
   const { project, scenario, change } = source;
   const role = project.roles.find((item) => item.id === scenario.roleId);
   const none = {
@@ -61,16 +102,46 @@ function RoleField({ source }: { source: Scenario }) {
   let shown = "권한 없음";
   if (role) shown = role.name || "이름 없음";
   else if (scenario.roleId) shown = "없는 권한";
+  const manage = [
+    {
+      id: "role:new",
+      label: "새 권한",
+      icon: "plus" as const,
+      onSelect: () => onEditRole(null),
+    },
+    {
+      id: "role:edit",
+      label: "권한 고치기",
+      disabledReason: role ? undefined : "고칠 권한을 먼저 골라 주세요",
+      onSelect: () => role && onEditRole(role.id),
+    },
+  ];
+  // 어느 시나리오도 고르지 않은 권한은 여기서만 열 수 있다.
+  const unused = project.roles
+    .filter(
+      (item) => !project.scenarios.some((other) => other.roleId === item.id),
+    )
+    .map((item) => ({
+      id: `role:edit:${item.id}`,
+      label: `'${item.name || "이름 없음"}' 고치기`,
+      onSelect: () => onEditRole(item.id),
+    }));
+  const sections = [
+    { id: "roles", items: [none, ...items] },
+    { id: "manage", items: manage },
+    ...(unused.length > 0
+      ? [{ id: "unused", title: "쓰는 시나리오가 없는 권한", items: unused }]
+      : []),
+  ];
   return (
-    <Field label="권한">
-      <MenuButton
-        label="권한"
-        trigger="field"
-        sections={[{ id: "roles", items: [none, ...items] }]}
-      >
-        <Truncate text={shown} />
-      </MenuButton>
-    </Field>
+    <>
+      <Field label="권한">
+        <MenuButton label="권한" trigger="field" sections={sections}>
+          <Truncate text={shown} />
+        </MenuButton>
+      </Field>
+      {role && <RoleNote source={source} role={role} />}
+    </>
   );
 }
 
@@ -119,8 +190,9 @@ function AddressSection({ source }: { source: Scenario }) {
 /** 아무것도 선택하지 않았을 때의 시나리오 설정 */
 export function SettingsPanel({
   source,
+  onEditRole,
   ...reach
-}: Reach & { source: Scenario }) {
+}: Reach & { source: Scenario; onEditRole: EditRole }) {
   const { project, scenario, problems, change } = source;
   const role = project.roles.find((item) => item.id === scenario.roleId);
   return (
@@ -137,7 +209,7 @@ export function SettingsPanel({
             }}
           />
         </Field>
-        <RoleField source={source} />
+        <RoleField source={source} onEditRole={onEditRole} />
         <Field label="화면 크기">
           <Select
             label="화면 크기"

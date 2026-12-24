@@ -5,6 +5,7 @@ export {
   moveStep,
   removeConnection,
   removeStep,
+  setRole,
 } from "./model/operations.ts";
 export { ProblemList, type Reach } from "./ui/problem-list.tsx";
 export { ScenarioPanel } from "./ui/scenario-panel.tsx";

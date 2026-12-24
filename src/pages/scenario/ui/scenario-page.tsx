@@ -1,7 +1,12 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
-import { ScenarioPanel, useScenario } from "../../../features/edit-scenario";
+import {
+  ScenarioPanel,
+  setRole,
+  useScenario,
+} from "../../../features/edit-scenario";
 import { unresolvedText } from "../../../features/edit-spec";
 import { ScenarioPlayer } from "../../../features/play-scenario";
+import { RoleDialog } from "../../../features/role";
 import { shortAddress } from "../../../shared/lib/address-text.ts";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
 import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
@@ -55,6 +60,10 @@ export function ScenarioPage({
   const source = useScenario(projectId, scenarioId);
   const [selection, setSelection] = useState<StepSelection | null>(null);
   const { panel, focusPanel } = usePanelFocus();
+  /** 열린 권한 창. `roleId`가 null이면 새 권한이다. */
+  const [roleDialog, setRoleDialog] = useState<{ roleId: Id | null } | null>(
+    null,
+  );
   if (!source) return <AppShell {...shell}>{null}</AppShell>;
   const { project, scenario } = source;
   const address = resolveInspectionUrl(project, scenario);
@@ -105,6 +114,7 @@ export function ScenarioPage({
                 if (next) focusPanel();
               }}
               onOpenPage={onOpenPage}
+              onEditRole={(roleId) => setRoleDialog({ roleId })}
             />
           </div>
         )
@@ -146,6 +156,20 @@ export function ScenarioPage({
           onOpenStep={(id) => {
             setSelection({ type: "step", id });
             focusPanel();
+          }}
+        />
+      )}
+      {view === "edit" && roleDialog && (
+        <RoleDialog
+          projectId={projectId}
+          roleId={roleDialog.roleId}
+          address={address?.url ?? null}
+          onClose={() => setRoleDialog(null)}
+          onSaved={(role) => {
+            // 새로 만든 권한만 이 시나리오에 고른다.
+            if (roleDialog.roleId === null && scenario.roleId !== role.id) {
+              source.change(setRole(scenario, role));
+            }
           }}
         />
       )}
