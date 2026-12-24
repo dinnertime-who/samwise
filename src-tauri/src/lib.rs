@@ -3,11 +3,17 @@ mod dev_driver;
 mod error;
 mod inspector;
 mod spec_files;
+mod webview;
 mod workspace;
 
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(webview::navigation_guard())
+        .register_asynchronous_uri_scheme_protocol(
+            spec_files::FILE_SCHEME,
+            workspace::commands::serve_app_file,
+        )
         .setup(|app| {
             workspace::commands::manage(app.handle())?;
             #[cfg(debug_assertions)]

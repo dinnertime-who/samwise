@@ -1,15 +1,18 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::http::{Request, Response};
+use tauri::{AppHandle, Emitter, Manager, State, UriSchemeContext, UriSchemeResponder, Wry};
 use tauri_plugin_dialog::DialogExt;
 
+use super::app_files;
 use super::app_state::{AppState, AppStatePatch, AppStateStore};
 use super::open::{self, FirstProject, OpenedWorkspace};
 use super::projects;
 use crate::error::{AppError, Result};
 use crate::spec_files::commands::reveal;
 use crate::spec_files::{FolderWatcher, Id, SpecStore, move_to_trash, watch_folder};
+use crate::webview::app_origin;
 
 const CHANGED_EVENT: &str = "workspace-changed";
 
@@ -30,6 +33,29 @@ pub fn manage(app: &AppHandle) -> tauri::Result<()> {
 
 fn store(app: &AppHandle) -> Arc<SpecStore> {
     Arc::clone(&app.state::<Arc<SpecStore>>())
+}
+
+/// `samwise-file` 주소의 요청. 메인 스레드에서 불리므로 읽기는 다른 스레드에서 한다.
+pub fn serve_app_file(
+    context: UriSchemeContext<'_, Wry>,
+    request: Request<Vec<u8>>,
+    responder: UriSchemeResponder,
+) {
+    let app = context.app_handle().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        // 저장 잠금은 폴더를 알아내는 동안에만 잡는다.
+        let root = store(&app)
+            .locked()
+            .ok()
+            .map(|locked| locked.root().to_path_buf());
+        let response: Response<Vec<u8>> = app_files::respond(
+            root.as_deref(),
+            request.method(),
+            request.uri().path(),
+            &app_origin(&app),
+        );
+        responder.respond(response);
+    });
 }
 
 /// 연 워크스페이스를 기억하고 지켜본다. 둘 다 실패해도 연 것은 쓸 수 있어 알리기만 한다.
