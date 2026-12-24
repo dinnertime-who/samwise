@@ -59,9 +59,11 @@ function visit(state: Walk, id: Id): Failure | null {
   if (visiting.has(id)) {
     return { ok: false, reason: "cycle", ids: [...visiting] };
   }
-  if (hasFile(workspace, null, id)) {
-    return { ok: false, reason: "duplicateId", ids: [id] };
-  }
+  // 워크스페이스로 옮기면 다른 프로젝트의 같은 id와도 겹친다.
+  const taken = [null, ...workspace.projects.map((project) => project.id)].some(
+    (owner) => owner !== projectId && hasFile(workspace, owner, id),
+  );
+  if (taken) return { ok: false, reason: "duplicateId", ids: [id] };
   const component = findComponent(workspace, { projectId, id });
   if (!component) return { ok: false, reason: "unopenable", ids: [id] };
   visiting.add(id);

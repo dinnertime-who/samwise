@@ -68,6 +68,14 @@ describe("컴포넌트의 소속", () => {
     ).toEqual({ ok: true, ids: ["inner", "middle", "outer"] });
   });
 
+  test("다른 프로젝트에 같은 id가 있으면 워크스페이스로 옮기지 못한다", () => {
+    const library = workspace([leaf(PROJECT, "a"), leaf(OTHER, "a")]);
+
+    expect(
+      planMoveToWorkspace(library, { projectId: PROJECT, id: "a" }),
+    ).toEqual({ ok: false, reason: "duplicateId", ids: ["a"] });
+  });
+
   test("다른 프로젝트가 쓰거나 다른 워크스페이스 컴포넌트에 든 것은 못 옮긴다", () => {
     const home = page("home", { root: container("x"), x: ref("a") });
     const library = workspace([leaf(null, "a"), bundle(null, "w", "a")]);
