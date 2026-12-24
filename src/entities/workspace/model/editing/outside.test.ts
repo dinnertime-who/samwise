@@ -75,6 +75,7 @@ describe("고치지 않은 문서", () => {
       removed: [],
       needsReload: true,
       workspaceMissing: false,
+      fontsChanged: false,
     });
     await t.settle();
     expect(t.status()).toBe("closed");

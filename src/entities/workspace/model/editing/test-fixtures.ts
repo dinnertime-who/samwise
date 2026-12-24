@@ -236,6 +236,7 @@ function controls(
         removed: [],
         needsReload: false,
         workspaceMissing: false,
+        fontsChanged: false,
       });
     },
     name(): string | undefined {
