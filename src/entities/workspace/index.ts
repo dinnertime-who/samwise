@@ -53,6 +53,7 @@ export {
   dismissCloseNotice,
   leaveDocument,
   openDocument,
+  trySave,
 } from "./model/leave.ts";
 export {
   createNewWorkspace,

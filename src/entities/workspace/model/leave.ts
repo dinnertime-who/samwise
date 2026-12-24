@@ -66,6 +66,11 @@ export async function settleDocument(
   }
 }
 
+/** 묻지 않고 저장을 끝내 본다. 거짓이면 저장하지 못한 내용이 남았다. */
+export async function trySave(): Promise<boolean> {
+  return (await editor.leave()).ok;
+}
+
 /** 저장하지 못한 내용이 남아 있는지. */
 export function hasUnsaved(): boolean {
   return hasUnsavedWork(editor.getState());

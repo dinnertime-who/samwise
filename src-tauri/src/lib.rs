@@ -1,9 +1,8 @@
-#[cfg(target_os = "macos")]
-mod app_menu;
 #[cfg(all(debug_assertions, target_os = "macos"))]
 mod dev_driver;
 mod error;
 mod inspector;
+mod quit;
 mod spec_files;
 mod webview;
 mod workspace;
@@ -19,7 +18,10 @@ pub fn run() {
         .setup(|app| {
             workspace::commands::manage(app.handle())?;
             #[cfg(target_os = "macos")]
-            app_menu::install(app.handle())?;
+            // 붙이지 못해도 앱은 켠다. 그때는 창 닫기만 저장을 기다린다.
+            if let Err(error) = quit::install(app.handle()) {
+                eprintln!("{error}");
+            }
             #[cfg(debug_assertions)]
             {
                 inspector::dev::manage(app.handle())?;
@@ -51,6 +53,8 @@ pub fn run() {
             workspace::commands::forget_recent_workspace,
             workspace::commands::relocate_recent_workspace,
             workspace::commands::remember_project,
+            quit::commands::watch_quit,
+            quit::commands::answer_quit,
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
