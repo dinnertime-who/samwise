@@ -64,6 +64,7 @@ export function SpecFrame({
   minHeight,
   interactive,
   unresolvedLabel,
+  values,
   showEmpty = false,
   lang = document.documentElement.lang,
   ref,
@@ -84,8 +85,8 @@ export function SpecFrame({
   );
 
   const spec = useMemo(
-    () => toRenderSpec(expansion, { interactive, unresolvedLabel }),
-    [expansion, interactive, unresolvedLabel],
+    () => toRenderSpec(expansion, { interactive, unresolvedLabel, values }),
+    [expansion, interactive, unresolvedLabel, values],
   );
 
   return (

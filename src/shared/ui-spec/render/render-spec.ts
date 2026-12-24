@@ -15,11 +15,15 @@ export interface PlacedProps {
   interactive: boolean;
   /** 이 자리에 보여줄, 그리지 못한 이유 */
   notice: string | null;
+  /** 입력창에 채워 둘 값. 없으면 입력창의 값을 정하지 않는다 */
+  value?: string;
 }
 
 export interface RenderOptions {
   interactive: boolean;
   unresolvedLabel: (unresolved: Unresolved) => string;
+  /** 입력창에 채운 값. 주면 모든 입력창이 이 값을 보여주고, 빠진 입력창은 비운다 */
+  values?: Record<ElementPath, string>;
 }
 
 /**
@@ -40,7 +44,7 @@ function withoutChildSlot(
 /** 펼친 스펙에 그리는 데 필요한 값을 더해 json-render 스펙으로 만든다. */
 export function toRenderSpec(
   { spec, unresolved }: Expansion,
-  { interactive, unresolvedLabel }: RenderOptions,
+  { interactive, unresolvedLabel, values }: RenderOptions,
 ): Spec {
   const elements: Spec["elements"] = {};
   const problems = new Map<ElementPath, Unresolved[]>();
@@ -61,6 +65,7 @@ export function toRenderSpec(
       parentDirection,
       interactive,
       notice: here.length ? here.map(unresolvedLabel).join("\n") : null,
+      ...(values && element.type === "Input" && { value: values[path] ?? "" }),
     };
     elements[path] = {
       type: element.type,

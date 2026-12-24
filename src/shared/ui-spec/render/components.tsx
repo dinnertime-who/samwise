@@ -82,7 +82,8 @@ function Input(renderProps: ComponentRenderProps): ReactNode {
       placeholder={props.placeholder}
       autoComplete="off"
       spellCheck={false}
-      readOnly={!props.interactive}
+      readOnly={!props.interactive || props.value !== undefined}
+      {...(props.value !== undefined && { value: props.value })}
       data-path={props.path}
       style={style}
       {...(!props.interactive && unfocusable)}
