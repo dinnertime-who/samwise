@@ -1,0 +1,156 @@
+import { type ComponentProps, useMemo, useRef, useState } from "react";
+import {
+  DeleteDocumentDialog,
+  editDocument,
+  getWorkspaceState,
+  openDocument,
+  trashPage,
+  useWorkspace,
+  workspaceContents,
+} from "../../../entities/workspace";
+import {
+  createNewPage,
+  PageList,
+  shownName,
+} from "../../../features/page-library";
+import { Button, EmptyState } from "../../../shared/ui";
+import {
+  DEFAULT_VIEWPORT,
+  type Id,
+  type Position,
+  pageViewports,
+} from "../../../shared/ui-spec";
+import { AppShell } from "../../../widgets/app-shell";
+import { PageFlow, type PageFlowHandle } from "../../../widgets/page-flow";
+
+type Shell = Omit<
+  ComponentProps<typeof AppShell>,
+  "list" | "panel" | "children"
+>;
+
+/** 고르고 옮기는 일을 온 순서대로 하나씩 한다. 문서를 떠나는 일은 겹치면 버려진다. */
+let queue: Promise<unknown> = Promise.resolve();
+
+function inOrder(task: () => Promise<void>): Promise<void> {
+  const result = queue.then(task);
+  queue = result.catch(() => {});
+  return result;
+}
+
+export function PageMainPage({
+  shell,
+  onEdit,
+}: {
+  shell: Shell;
+  onEdit: (pageId: Id) => void;
+}) {
+  const view = useWorkspace((state) => state.view);
+  const contents = useWorkspace(workspaceContents);
+  const editing = useWorkspace((state) => state.editing);
+  const flow = useRef<PageFlowHandle>(null);
+  const [deleting, setDeleting] = useState<Id | null>(null);
+
+  const session = view.phase === "open" ? view.session : null;
+  const projectId = session?.projectId ?? null;
+  const project = contents?.projects.find((item) => item.id === projectId);
+  const nodes = useMemo(
+    () =>
+      project?.pages.map((page) => ({
+        id: page.id,
+        position: page.position,
+        page,
+        viewport: pageViewports(project, page.id)[0] ?? DEFAULT_VIEWPORT,
+      })) ?? [],
+    [project],
+  );
+
+  if (!session || !projectId || !contents || !project) {
+    return <AppShell {...shell}>{null}</AppShell>;
+  }
+
+  const refOf = (id: Id) => ({ kind: "page" as const, projectId, id });
+  const openRef = editing.phase === "editing" ? editing.ref : null;
+  const selectedId =
+    openRef?.kind === "page" && openRef.projectId === projectId
+      ? openRef.id
+      : null;
+
+  const select = (id: Id) =>
+    inOrder(async () => {
+      await openDocument(refOf(id));
+    });
+
+  const move = (id: Id, to: (from: Position) => Position) =>
+    inOrder(async () => {
+      if (!(await openDocument(refOf(id)))) return;
+      // 방금 연 문서는 그 사이의 변경을 담고 있으므로 지금의 내용에서 읽는다.
+      const current = workspaceContents(getWorkspaceState());
+      const page = current?.projects
+        .find((item) => item.id === projectId)
+        ?.pages.find((item) => item.id === id);
+      if (page) editDocument({ ...page, position: to(page.position) });
+    });
+
+  const creation = {
+    place: (size: typeof DEFAULT_VIEWPORT) =>
+      flow.current?.findSpot(size) ?? { x: 0, y: 0 },
+    onCreated: (id: Id) => flow.current?.reveal(id),
+  };
+  const deletingPage = project.pages.find((page) => page.id === deleting);
+
+  return (
+    <AppShell
+      {...shell}
+      list={
+        <PageList
+          {...creation}
+          selectedId={selectedId}
+          onSelect={(id, { keyboard }) => {
+            select(id);
+            flow.current?.reveal(id, { focus: keyboard });
+          }}
+          onOpen={onEdit}
+          onDelete={setDeleting}
+        />
+      }
+    >
+      {project.pages.length === 0 ? (
+        <EmptyState
+          description="아직 페이지가 없습니다."
+          action={
+            <Button
+              variant="primary"
+              onClick={() => createNewPage(project.pages, creation)}
+            >
+              첫 페이지 만들기
+            </Button>
+          }
+        />
+      ) : (
+        <PageFlow
+          ref={flow}
+          viewKey={`${session.path}|${projectId}`}
+          nodes={nodes}
+          contents={contents}
+          projectId={projectId}
+          selectedId={selectedId}
+          onSelect={select}
+          onOpen={onEdit}
+          onMove={move}
+          onDelete={setDeleting}
+        />
+      )}
+      {deletingPage && (
+        <DeleteDocumentDialog
+          target={refOf(deletingPage.id)}
+          name={shownName(deletingPage.name)}
+          noun="페이지"
+          session={session}
+          contents={contents}
+          onDelete={() => trashPage(refOf(deletingPage.id))}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+    </AppShell>
+  );
+}

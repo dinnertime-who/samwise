@@ -2,7 +2,9 @@ import { useState } from "react";
 import type { Session } from "../entities/workspace";
 import { NewProjectDialog } from "../features/project";
 import { ComponentEditorPage } from "../pages/component-editor";
+import { PageMainPage } from "../pages/page-main";
 import { Button, EmptyState } from "../shared/ui";
+import type { Id } from "../shared/ui-spec";
 import { AppShell, type Section } from "../widgets/app-shell";
 import { DocumentNotices, SaveStatusView } from "../widgets/document-status";
 import { TitleMenus } from "../widgets/title-menus";
@@ -37,6 +39,8 @@ function NoProject({ session }: { session: Session }) {
 
 export function WorkspaceScreen({ session }: { session: Session }) {
   const [section, setSection] = useState<Section>("components");
+  /** 페이지 편집으로 열 페이지. 페이지 편집 화면이 이 값을 읽는다. */
+  const [, setPageInEditor] = useState<Id | null>(null);
   /** 메뉴마다의 화면이 `AppShell`에 그대로 넘긴다. */
   const shell = {
     titleCenter: <TitleMenus />,
@@ -54,5 +58,5 @@ export function WorkspaceScreen({ session }: { session: Session }) {
     );
   }
   if (section === "components") return <ComponentEditorPage shell={shell} />;
-  return <AppShell {...shell}>{null}</AppShell>;
+  return <PageMainPage shell={shell} onEdit={setPageInEditor} />;
 }
