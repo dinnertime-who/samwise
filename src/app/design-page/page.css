@@ -1,0 +1,5 @@
+/* 그리는 틀이 화면의 왼쪽 위에서 시작한다. */
+body {
+  margin: 0;
+  background: #ffffff;
+}
