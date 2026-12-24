@@ -18,6 +18,7 @@ export function TitleMenus() {
   const view = useWorkspace((state) => state.view);
   const recent = useWorkspace((state) => state.recent);
   const openRequest = useWorkspace((state) => state.projectMenuRequest);
+  const blocked = useWorkspace((state) => state.switchBlock);
   const [dialog, setDialog] = useState<MenuDialog | null>(null);
   if (view.phase !== "open") return null;
   const { session } = view;
@@ -30,7 +31,7 @@ export function TitleMenus() {
       <MenuButton
         label="워크스페이스"
         width={288}
-        sections={workspaceSections(recent, session.path, setDialog)}
+        sections={workspaceSections(recent, session.path, setDialog, blocked)}
       >
         <Truncate text={workspaceName} />
       </MenuButton>
@@ -39,7 +40,7 @@ export function TitleMenus() {
         label="프로젝트"
         width={288}
         openRequest={openRequest}
-        sections={projectSections(session, setDialog)}
+        sections={projectSections(session, setDialog, blocked)}
       >
         <Truncate text={current?.name ?? "프로젝트 선택"} />
       </MenuButton>

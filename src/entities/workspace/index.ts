@@ -130,6 +130,11 @@ export function dismissAlert(): void {
   workspaceStore.setState({ alert: null });
 }
 
+/** 프로젝트와 워크스페이스를 바꾸지 못하게 한다. 이유가 null이면 푼다. */
+export function blockSwitching(switchBlock: string | null): void {
+  workspaceStore.setState({ switchBlock });
+}
+
 export function showAlert(alert: string): void {
   workspaceStore.setState({ alert });
 }
