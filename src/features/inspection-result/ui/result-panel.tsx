@@ -8,14 +8,11 @@ import { Expectations } from "./expectations.tsx";
 import { FailureSection, type FixActions } from "./failure-section.tsx";
 import { Fold } from "./fold.tsx";
 
-function Passed({ unchecked }: { unchecked: number }) {
+function Passed() {
   return (
     <p className="flex items-center gap-2 pb-2">
       <Icon name="check" size={14} className="text-sub" />
       통과
-      {unchecked > 0 && (
-        <span className="text-sub">검사 안 함 {unchecked}</span>
-      )}
     </p>
   );
 }
@@ -39,7 +36,7 @@ function Comparison({
   const listed = different.length > 0 || shared.length > 0 || unstable;
   return (
     <PanelSection title={passed ? undefined : "설계와 다른 요소"}>
-      {passed && <Passed unchecked={unchecked.length} />}
+      {passed && <Passed />}
       {unstable && (
         <p className="mb-3 text-actual">
           화면이 안정되지 않았습니다. 계속 움직이는 곳을 멈추거나 비교에서 빼
