@@ -40,4 +40,6 @@ objc2-web-kit = "0.3"
 codegen-units = 1
 lto = true
 opt-level = 3
+# `spec_files`가 글꼴을 해석하다 난 panic을 `catch_unwind`로 잡는다. abort면 앱이 꺼진다.
+panic = "unwind"
 strip = true
