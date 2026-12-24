@@ -10,7 +10,6 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-#[cfg(debug_assertions)]
 use tauri::{AppHandle, Manager};
 
 use crate::error::{AppError, Result};
@@ -24,7 +23,6 @@ pub struct InspectorPaths {
 }
 
 impl InspectorPaths {
-    #[cfg(debug_assertions)]
     pub fn resolve(app: &AppHandle) -> Result<Self> {
         let start_error = |error: tauri::Error| AppError::InspectorStart(error.to_string());
         let app_binary = tauri::process::current_binary(&app.env())

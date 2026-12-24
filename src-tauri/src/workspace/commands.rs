@@ -11,6 +11,7 @@ use super::open::{self, FirstProject, OpenedWorkspace};
 use super::projects;
 use crate::cleanup::Cleanup;
 use crate::error::{AppError, Result};
+use crate::inspector::Runner;
 use crate::spec_files::commands::reveal;
 use crate::spec_files::{FolderWatcher, Id, SpecStore, move_to_trash, watch_folder};
 use crate::webview::app_origin;
@@ -47,12 +48,17 @@ pub fn serve_app_file(
     let app = context.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move || {
         // 저장 잠금은 폴더를 알아내는 동안에만 잡는다.
-        let root = store(&app)
+        let open = store(&app)
             .locked()
             .ok()
-            .map(|locked| locked.root().to_path_buf());
+            .map(|locked| (locked.root().to_path_buf(), locked.workspace_id().clone()));
+        let image = |path: &str| {
+            let (_, workspace_id) = open.as_ref()?;
+            app.try_state::<Arc<Runner>>()?.image(workspace_id, path)
+        };
         let response: Response<Vec<u8>> = app_files::respond(
-            root.as_deref(),
+            open.as_ref().map(|(root, _)| root.as_path()),
+            &image,
             request.method(),
             request.uri().path(),
             &app_origin(&app),

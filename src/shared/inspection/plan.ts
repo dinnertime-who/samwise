@@ -93,6 +93,4 @@ export interface Refusal {
   /** `fonts/`에도 이 기기에도 없는 글꼴. 브라우저를 열어야 알 수 있어 `run` 뒤에 온다 */
   missingFonts: string[];
   noUrl: boolean;
-  /** 이 검수기가 열지 않는 주소의 호스트 */
-  nonLocalHost: string | null;
 }

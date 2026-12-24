@@ -4,21 +4,22 @@
 //! `Confirmed`만 보낼 수 있다. `Planned`와 `Confirmed`를 버리면 검수기가 끝난다. 브라우저를 열어야
 //! 알 수 있는 것은 `run` 뒤에도 거절된다.
 
-use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use tauri::Url;
 
 use super::process::{InspectorPaths, Output, Process};
-use super::results::{Results, Run, Target};
+use super::results::{RESULT_FILE, Results, Run, WorkDir};
 use crate::error::{AppError, Result};
+use crate::run_approval::{Approved, Record};
+use crate::secrets::{Credential, Password};
 use crate::spec_files::{
-    FileProblem, FontFile, Id, ProblemReason, ProjectEntry, Snapshot, SpecRef, SpecStore,
+    FileProblem, FontFile, Id, ProblemReason, ProjectEntry, ScenarioKey, Snapshot, SpecRef,
+    SpecStore,
 };
 
 /// 검수기를 기다리는 시간.
@@ -36,25 +37,6 @@ impl Default for Timing {
             cancel: Duration::from_secs(5),
             exit: Duration::from_secs(2),
         }
-    }
-}
-
-/// 테스트 계정의 비밀번호. 로그와 오류 문구에 나오지 않게 `Display`와 `Serialize`가 없다.
-pub struct Password(String);
-
-impl Password {
-    pub fn new(value: String) -> Option<Self> {
-        (!value.is_empty()).then_some(Self(value))
-    }
-
-    fn redact(&self, text: &str) -> String {
-        text.replace(&self.0, "••••")
-    }
-}
-
-impl fmt::Debug for Password {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("Password(••••)")
     }
 }
 
@@ -139,10 +121,14 @@ enum Event {
 /// 검수가 끝난 모습.
 #[derive(Debug)]
 pub enum Ended {
-    /// 결과를 `folder`에 보관했다.
-    Finished { run: Run, folder: PathBuf },
-    /// 남기지 않는다. `result`는 끝난 페이지까지의 결과이고, 검수기가 답하지 않았으면 없다.
-    Canceled { result: Option<Value> },
+    /// 결과를 보관했다.
+    Finished { run: Run },
+    /// 보관하지 않는다. `result`는 끝난 페이지까지의 결과이고, 검수기가 답하지 않았으면 없다.
+    /// `kept`는 그 결과와 이미지가 있는 임시 폴더이며 버리면 지워진다.
+    Canceled {
+        result: Option<Value>,
+        kept: Option<WorkDir>,
+    },
     /// 검수 중단됨. 통과도 실패도 아니다.
     Interrupted { reason: String },
     /// 브라우저를 연 뒤 검수할 주소를 열기 전에 거절했다. `Prepared::Refused`와 같은 모양이다.
@@ -180,6 +166,11 @@ impl Shared {
     }
 }
 
+/// 검수하지 않는 동안 검수의 시작을 막는 자리.
+pub struct Hold {
+    _slot: Slot,
+}
+
 /// 검수 중이라는 자리. 버리면 다음 검수를 시작할 수 있다.
 struct Slot(Arc<Shared>);
 
@@ -209,6 +200,14 @@ impl Inspector {
         }
     }
 
+    /// 검수를 시작하지 못하게 자리를 잡는다. 검수 중이면 `InspectorBusy`다.
+    pub fn hold(&self) -> Result<Hold> {
+        let (events, _) = channel();
+        Ok(Hold {
+            _slot: self.claim(events)?,
+        })
+    }
+
     /// 앱을 끝낼 때 검수기를 끝낸다.
     pub fn shutdown(&self) {
         let process = self
@@ -231,6 +230,7 @@ impl Inspector {
         let (events, received) = channel();
         let slot = self.claim(events.clone())?;
         let work = self.shared.results.work_dir()?;
+        let output = work.output();
         let snapshot = store.locked()?.snapshot(&work.fonts())?;
         let timing = self.shared.timing;
         let process = Arc::new(Process::spawn(
@@ -245,7 +245,7 @@ impl Inspector {
             active.process = Some(Arc::clone(&process));
         }
         let mut session = Session {
-            target: Target {
+            target: ScenarioKey {
                 workspace_id: snapshot.workspace_id.clone(),
                 project_id: project_id.clone(),
                 scenario_id: scenario_id.clone(),
@@ -254,29 +254,24 @@ impl Inspector {
             process,
             cancel_deadline: None,
             password: None,
-            work,
+            work: Some(work),
             slot,
         };
-        session.process.send(&prepare_request(
-            &session.target,
-            &snapshot,
-            &session.work.output(),
-        ))?;
+        session
+            .process
+            .send(&prepare_request(&session.target, &snapshot, &output))?;
         Ok(match session.next() {
             Ok(Message::Refused(refusal)) => Prepared::Refused(refusal),
             Ok(Message::Planned {
                 plan,
                 origins,
                 account,
-            }) => {
-                require_local(&origins)?;
-                Prepared::Planned(Box::new(Planned {
-                    session,
-                    plan,
-                    origins,
-                    account,
-                }))
-            }
+            }) => Prepared::Planned(Box::new(Planned {
+                session,
+                plan,
+                origins,
+                account,
+            })),
             Ok(_) => Prepared::Ended(out_of_order()),
             Err(ended) => Prepared::Ended(ended),
         })
@@ -296,7 +291,7 @@ impl Inspector {
 }
 
 fn prepare_request<'a>(
-    target: &'a Target,
+    target: &'a ScenarioKey,
     snapshot: &'a Snapshot,
     output_dir: &'a Path,
 ) -> Request<'a> {
@@ -333,19 +328,8 @@ fn prepare_request<'a>(
     }
 }
 
-/// 실행 전 확인이 없는 동안은 이 기기의 주소만 검수한다. 확인이 생기면 이 검사를 없앤다.
-pub(super) fn require_local(origins: &[String]) -> Result<()> {
-    for origin in origins {
-        let url = Url::parse(origin).ok();
-        let host = url.as_ref().and_then(Url::host_str);
-        if !matches!(host, Some("localhost" | "127.0.0.1")) {
-            // 주소에 계정이 적혀 있을 수 있어 호스트만 알린다.
-            return Err(AppError::NotLocalOrigin(
-                host.unwrap_or("주소를 읽지 못함").to_owned(),
-            ));
-        }
-    }
-    Ok(())
+fn canceled(result: Option<Value>) -> Ended {
+    Ended::Canceled { result, kept: None }
 }
 
 fn out_of_order() -> Ended {
@@ -356,12 +340,13 @@ fn out_of_order() -> Ended {
 
 /// 켜 둔 검수기 하나. 버리면 검수기를 끝낸 뒤 폴더를 지우고 자리를 비운다.
 struct Session {
-    target: Target,
+    target: ScenarioKey,
     events: Receiver<Event>,
     process: Arc<Process>,
     cancel_deadline: Option<Instant>,
     password: Option<Password>,
-    work: super::results::WorkDir,
+    /// 결과를 옮기거나 남길 때까지 있다. `process`를 끝낸 뒤에 지워야 한다.
+    work: Option<WorkDir>,
     slot: Slot,
 }
 
@@ -372,6 +357,27 @@ impl Drop for Session {
 }
 
 impl Session {
+    /// 취소한 검수가 결과 파일을 남겼으면 임시 폴더를 함께 넘긴다.
+    fn keep(&mut self, ended: Ended) -> Ended {
+        let Ended::Canceled {
+            result: Some(result),
+            ..
+        } = ended
+        else {
+            return ended;
+        };
+        // 검수기가 끝난 뒤에는 더 쓰는 파일이 없다.
+        self.process.stop();
+        let kept = self
+            .work
+            .take()
+            .filter(|work| work.output().join(RESULT_FILE).is_file());
+        Ended::Canceled {
+            result: Some(result),
+            kept,
+        }
+    }
+
     /// 검수기의 다음 메시지. 검수가 여기서 끝나면 `Err`다. 취소 요청은 여기서 검수기에 전한다.
     fn next(&mut self) -> std::result::Result<Message, Ended> {
         loop {
@@ -384,7 +390,7 @@ impl Session {
                     let left = deadline.saturating_duration_since(Instant::now());
                     // 메시지가 계속 와도 기한은 지난다.
                     if left.is_zero() {
-                        return Err(Ended::Canceled { result: None });
+                        return Err(canceled(None));
                     }
                     self.events.recv_timeout(left)
                 }
@@ -409,12 +415,10 @@ impl Session {
                     Some(password) => password.redact(&message),
                     None => message,
                 })),
-                Ok(Message::Canceled { result }) if canceling => Err(Ended::Canceled {
-                    result: Some(result),
-                }),
+                Ok(Message::Canceled { result }) if canceling => Err(canceled(Some(result))),
                 Ok(Message::Canceled { .. }) => Err(out_of_order()),
                 Ok(Message::Planned { .. } | Message::Refused(_)) if canceling => {
-                    Err(Ended::Canceled { result: None })
+                    Err(canceled(None))
                 }
                 Ok(message) => Ok(message),
             };
@@ -432,7 +436,7 @@ impl Session {
     /// 취소를 요청한 뒤에 멈췄으면 중단이 아니라 취소다.
     fn stopped(&self, reason: String) -> Ended {
         match self.cancel_deadline {
-            Some(_) => Ended::Canceled { result: None },
+            Some(_) => canceled(None),
             None => Ended::Interrupted { reason },
         }
     }
@@ -441,7 +445,7 @@ impl Session {
     fn ended_while_waiting(&mut self) -> Option<Ended> {
         match self.events.try_recv() {
             Err(TryRecvError::Empty) => None,
-            Ok(Event::Cancel) => Some(Ended::Canceled { result: None }),
+            Ok(Event::Cancel) => Some(canceled(None)),
             Ok(Event::Output(Output::Line(_) | Output::ErrorLine(_))) => Some(out_of_order()),
             Ok(Event::Output(Output::Closed)) | Err(TryRecvError::Disconnected) => {
                 Some(self.stopped("검수기가 도중에 꺼졌습니다".into()))
@@ -459,9 +463,13 @@ pub struct Planned {
 }
 
 impl Planned {
-    /// `approval`과 `display`. 속은 검수기와 화면만 안다.
-    pub fn plan(&self) -> &Value {
-        &self.plan
+    /// `approval`과 `display`. 속은 검수기와 화면만 안다. 둘 중 하나가 없으면 `None`이다.
+    pub fn record(&self) -> Option<Record> {
+        serde_json::from_value(self.plan.clone()).ok()
+    }
+
+    pub fn key(&self) -> &ScenarioKey {
+        &self.session.target
     }
 
     pub fn origins(&self) -> &[String] {
@@ -472,9 +480,7 @@ impl Planned {
         self.account.as_ref()
     }
 
-    /// 확인 절차가 없는 개발용 실행에서 계획을 확인한 것으로 본다.
-    #[cfg(any(debug_assertions, test))]
-    pub fn confirm_for_development(self) -> Confirmed {
+    pub fn confirm(self, _: Approved) -> Confirmed {
         Confirmed(self)
     }
 }
@@ -483,10 +489,11 @@ impl Planned {
 pub struct Confirmed(Planned);
 
 impl Confirmed {
-    /// 검수를 끝까지 진행한다. `account`가 없으면 비밀번호는 보내지 않는다.
+    /// 검수를 끝까지 진행한다. `account`가 없으면 비밀번호는 보내지 않는다. 비밀번호는 여는
+    /// 출처가 모두 등록한 출처일 때만 보낸다.
     pub fn run(
         self,
-        password: Option<Password>,
+        credential: Option<Credential>,
         on_progress: &mut dyn FnMut(&Value),
     ) -> Result<Ended> {
         let Planned {
@@ -499,14 +506,17 @@ impl Confirmed {
             return Ok(ended);
         }
         session.password = match account {
-            Some(_) => Some(password.ok_or(AppError::PasswordMissing)?),
+            Some(_) => {
+                let credential = credential.ok_or(AppError::PasswordMissing)?;
+                if !origins.iter().all(|origin| *origin == credential.origin) {
+                    return Err(AppError::PasswordOriginMismatch);
+                }
+                Some(credential.password)
+            }
             None => None,
         };
         session.process.send(&Request::Run {
-            password: session
-                .password
-                .as_ref()
-                .map(|password| password.0.as_str()),
+            password: session.password.as_ref().map(Password::expose),
             allowed_origins: &origins,
         })?;
         loop {
@@ -515,17 +525,19 @@ impl Confirmed {
                 Ok(Message::Finished {}) => break,
                 Ok(Message::Refused(refusal)) => return Ok(Ended::Refused(refusal)),
                 Ok(_) => return Ok(out_of_order()),
-                Err(ended) => return Ok(ended),
+                Err(ended) => return Ok(session.keep(ended)),
             }
         }
         // 검수기가 끝난 뒤에 옮겨야 더 쓰는 파일이 없다.
         session.process.stop();
         let results = &session.slot.0.results;
-        match results.save(&session.target, &session.work.output()) {
-            Ok(run) => Ok(Ended::Finished {
-                folder: results.run_folder(&session.target, &run.id),
-                run,
-            }),
+        let output = session
+            .work
+            .as_ref()
+            .map(WorkDir::output)
+            .unwrap_or_default();
+        match results.save(&session.target, &output) {
+            Ok(run) => Ok(Ended::Finished { run }),
             Err(AppError::FileMissing(_)) => Ok(Ended::Interrupted {
                 reason: "검수기가 결과 파일을 남기지 않았습니다".into(),
             }),

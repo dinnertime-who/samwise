@@ -18,7 +18,6 @@ use serde::Serialize;
 
 use super::disk::{check_no_symlink, hash_of};
 use crate::error::AppError;
-#[cfg(any(debug_assertions, test))]
 use crate::error::Result as AppResult;
 
 /// 앱 화면에 워크스페이스의 파일을 넘기는 주소의 이름.
@@ -140,7 +139,6 @@ pub fn list_fonts(root: &Path) -> FontList {
 
 /// 글꼴을 `list_fonts`처럼 읽으면서 그 내용을 `folder`에 복사한다. 돌려주는 해시는 복사본의
 /// 것이라, 뒤에 `fonts/`가 바뀌어도 함께 넘긴 파일과 어긋나지 않는다.
-#[cfg(any(debug_assertions, test))]
 pub(super) fn copy_fonts(root: &Path, folder: &Path) -> AppResult<Vec<(FontFile, PathBuf)>> {
     let mut copies = Vec::new();
     let mut failed = None;
@@ -202,7 +200,7 @@ fn read_font_file(root: &Path, file_name: &str) -> Result<(FontFile, Vec<u8>), F
 }
 
 /// Windows의 웹뷰는 앱 전용 주소를 `http://<이름>.localhost`로 연다.
-fn url_origin() -> String {
+pub fn url_origin() -> String {
     if cfg!(windows) {
         format!("http://{FILE_SCHEME}.localhost")
     } else {

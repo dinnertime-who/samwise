@@ -14,27 +14,12 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::error::{AppError, Result};
-use crate::spec_files::Id;
+use crate::spec_files::{Id, ScenarioKey};
 
 pub const RESULT_FILE: &str = "result.json";
 const KEPT_RUNS: usize = 5;
 /// 실행 id의 앞부분. 끝난 시각(ms)을 이 자릿수로 적어 id의 순서가 시각의 순서가 된다.
 const TIME_DIGITS: usize = 13;
-
-/// 결과를 찾는 id 세 개.
-#[derive(Debug, Clone)]
-pub struct Target {
-    pub workspace_id: Id,
-    pub project_id: Id,
-    pub scenario_id: Id,
-}
-
-/// 지울 범위.
-pub enum Scope<'a> {
-    Workspace(&'a Id),
-    Project(&'a Id, &'a Id),
-    Scenario(&'a Target),
-}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -52,6 +37,7 @@ pub struct Results {
 
 /// 검수 한 번이 쓰는 임시 폴더. 버리면 지운다. 살아 있는 동안 옆의 잠금 파일을 잡아, 다른
 /// 프로세스의 `remove_leftovers`가 지우지 않는다.
+#[derive(Debug)]
 pub struct WorkDir {
     path: PathBuf,
     lock: PathBuf,
@@ -123,19 +109,19 @@ impl Results {
         }
     }
 
-    fn scenario_folder(&self, target: &Target) -> PathBuf {
+    fn scenario_folder(&self, target: &ScenarioKey) -> PathBuf {
         self.root
             .join(target.workspace_id.as_str())
             .join(target.project_id.as_str())
             .join(target.scenario_id.as_str())
     }
 
-    pub fn run_folder(&self, target: &Target, run: &Id) -> PathBuf {
+    pub fn run_folder(&self, target: &ScenarioKey, run: &Id) -> PathBuf {
         self.scenario_folder(target).join(run.as_str())
     }
 
     /// `output`을 새 결과로 옮기고 오래된 것을 지운다. 결과 파일이 없으면 옮기지 않는다.
-    pub fn save(&self, target: &Target, output: &Path) -> Result<Run> {
+    pub fn save(&self, target: &ScenarioKey, output: &Path) -> Result<Run> {
         let result = output.join(RESULT_FILE);
         if !result.is_file() {
             return Err(AppError::FileMissing(result.display().to_string()));
@@ -166,7 +152,7 @@ impl Results {
     }
 
     /// 최근 것부터.
-    pub fn list(&self, target: &Target) -> Result<Vec<Run>> {
+    pub fn list(&self, target: &ScenarioKey) -> Result<Vec<Run>> {
         let folder = self.scenario_folder(target);
         let entries = match fs::read_dir(&folder) {
             Ok(entries) => entries,
@@ -187,24 +173,34 @@ impl Results {
     }
 
     /// `result.json`의 내용.
-    pub fn read(&self, target: &Target, run: &Id) -> Result<Value> {
-        let path = self.run_folder(target, run).join(RESULT_FILE);
-        let bytes = fs::read(&path).map_err(|error| match error.kind() {
-            ErrorKind::NotFound => AppError::FileMissing(path.display().to_string()),
-            _ => AppError::read_failed(&path, error),
-        })?;
-        serde_json::from_slice(&bytes).map_err(|error| AppError::read_failed(&path, error))
+    pub fn read(&self, target: &ScenarioKey, run: &Id) -> Result<Value> {
+        read_result(&self.run_folder(target, run))
     }
 
-    pub fn remove(&self, scope: &Scope<'_>) -> Result<()> {
-        let folder = match scope {
-            Scope::Workspace(workspace) => self.root.join(workspace.as_str()),
-            Scope::Project(workspace, project) => {
-                self.root.join(workspace.as_str()).join(project.as_str())
-            }
-            Scope::Scenario(target) => self.scenario_folder(target),
+    /// 시나리오의 결과를 모두 지운다.
+    pub fn remove(&self, key: &ScenarioKey) -> Result<()> {
+        let folder = self.scenario_folder(key);
+        self.discard(&folder)?;
+        // 빈 프로젝트 폴더도 지운다. 남아 있으면 실패하며 그래도 된다.
+        if let Some(project) = folder.parent() {
+            let _ = fs::remove_dir(project);
+        }
+        Ok(())
+    }
+
+    /// 결과 폴더가 있는 시나리오.
+    pub fn scenarios(&self, workspace_id: &Id, project_id: &Id) -> Vec<Id> {
+        let folder = self
+            .root
+            .join(workspace_id.as_str())
+            .join(project_id.as_str());
+        let Ok(entries) = fs::read_dir(folder) else {
+            return Vec::new();
         };
-        self.discard(&folder)
+        entries
+            .flatten()
+            .filter_map(|entry| Id::new(entry.file_name().to_str()?))
+            .collect()
     }
 
     /// 임시 폴더로 옮긴 뒤 지운다. 없는 폴더는 지운 것으로 본다.
@@ -220,6 +216,27 @@ impl Results {
         let _ = fs::remove_dir_all(&trash);
         Ok(())
     }
+}
+
+/// `folder`의 `result.json`.
+pub fn read_result(folder: &Path) -> Result<Value> {
+    let path = folder.join(RESULT_FILE);
+    let bytes = fs::read(&path).map_err(|error| match error.kind() {
+        ErrorKind::NotFound => AppError::FileMissing(path.display().to_string()),
+        _ => AppError::read_failed(&path, error),
+    })?;
+    serde_json::from_slice(&bytes).map_err(|error| AppError::read_failed(&path, error))
+}
+
+/// 결과 폴더 바로 아래의 이미지. 폴더 밖, 링크, 이미지가 아닌 파일은 내주지 않는다.
+pub fn read_image(folder: &Path, name: &str) -> Option<Vec<u8>> {
+    if name.starts_with('.') || name.contains(['/', '\\', '\0']) || !name.ends_with(".png") {
+        return None;
+    }
+    let path = folder.join(name);
+    // 링크는 `metadata`를 따라가지 않아야 걸린다.
+    let is_file = fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.is_file());
+    is_file.then(|| fs::read(path).ok()).flatten()
 }
 
 fn create_folders(path: &Path) -> Result<()> {

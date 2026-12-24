@@ -9,12 +9,30 @@ use tempfile::TempDir;
 
 use super::browser::{Browsers, Download};
 use super::process::InspectorPaths;
-use super::results::{Results, Scope, Target};
-use super::run::{Ended, Inspector, Password, Planned, Prepared, Timing, require_local};
+use super::results::Results;
+use super::run::{Confirmed, Ended, Inspector, Planned, Prepared, Timing};
 use crate::error::{AppError, Result};
-use crate::spec_files::{Id, SpecStore};
+use crate::run_approval::Approvals;
+use crate::secrets::{Credential, Password};
+use crate::spec_files::{Id, ScenarioKey, SpecStore};
 
 const SECRET: &str = "s3cret-pass";
+
+fn credential() -> Option<Credential> {
+    Some(Credential {
+        password: Password::new(SECRET.into()).unwrap(),
+        origin: "http://localhost:3000".into(),
+    })
+}
+
+/// 사용자가 확인한 것으로 만든다.
+fn confirmed(folder: &Path, planned: Box<Planned>) -> Confirmed {
+    let record = planned.record().unwrap();
+    let approved = Approvals::new(folder)
+        .accept(planned.key(), &record)
+        .unwrap();
+    planned.confirm(approved)
+}
 
 fn id(value: &str) -> Id {
     Id::new(value).unwrap()
@@ -110,14 +128,13 @@ impl Fixture {
     }
 
     fn run(&self, mode: &str) -> Ended {
-        self.planned(mode)
-            .confirm_for_development()
-            .run(Password::new(SECRET.into()), &mut |_| {})
+        confirmed(self.folder.path(), self.planned(mode))
+            .run(credential(), &mut |_| {})
             .unwrap()
     }
 
-    fn target(&self, mode: &str) -> Target {
-        Target {
+    fn target(&self, mode: &str) -> ScenarioKey {
+        ScenarioKey {
             workspace_id: id("w1"),
             project_id: id("p1"),
             scenario_id: id(mode),
@@ -157,23 +174,21 @@ fn finishes_with_progress_in_order_and_keeps_the_result() {
 
     let planned = fixture.planned("finish");
     assert_eq!(planned.account().unwrap().role_id, id("admin"));
-    assert_eq!(planned.plan()["approval"]["mode"], "finish");
+    assert_eq!(planned.record().unwrap().approval["mode"], "finish");
     // 고정한 뒤에 글꼴이 바뀌어도 검수기는 처음 내용을 읽는다.
     fs::write(fonts.join("body.ttf"), "changed").unwrap();
     let mut phases = Vec::new();
-    let ended = planned
-        .confirm_for_development()
-        .run(Password::new(SECRET.into()), &mut |progress| {
+    let ended = confirmed(fixture.folder.path(), planned)
+        .run(credential(), &mut |progress| {
             phases.push(progress["phase"].as_str().unwrap().to_owned());
         })
         .unwrap();
 
     assert_eq!(phases, ["opening", "comparing"]);
-    let Ended::Finished { run, folder } = ended else {
+    let Ended::Finished { run } = ended else {
         panic!("끝나지 않았습니다: {ended:?}");
     };
     let target = fixture.target("finish");
-    assert_eq!(folder, fixture.results.run_folder(&target, &run.id));
     assert_eq!(fixture.results.list(&target).unwrap()[0].id, run.id);
     let result = fixture.results.read(&target, &run.id).unwrap();
     assert_eq!(
@@ -181,7 +196,7 @@ fn finishes_with_progress_in_order_and_keeps_the_result() {
         json!({
             "type": "run",
             "password": SECRET,
-            "allowedOrigins": ["http://localhost:3000", "http://127.0.0.1:4000"],
+            "allowedOrigins": ["http://localhost:3000"],
         })
     );
     let prepare = &result["prepare"];
@@ -235,7 +250,7 @@ fn keeps_no_result_of_a_run_refused_after_confirmation() {
 fn sends_no_password_without_an_account() {
     let fixture = Fixture::new();
     let ended = fixture.run("anonymous");
-    let Ended::Finished { run, .. } = ended else {
+    let Ended::Finished { run } = ended else {
         panic!("끝나지 않았습니다: {ended:?}");
     };
     let target = fixture.target("anonymous");
@@ -246,10 +261,8 @@ fn sends_no_password_without_an_account() {
 #[test]
 fn does_not_run_without_the_password_of_the_account() {
     let fixture = Fixture::new();
-    let outcome = fixture
-        .planned("finish")
-        .confirm_for_development()
-        .run(None, &mut |_| {});
+    let outcome =
+        confirmed(fixture.folder.path(), fixture.planned("finish")).run(None, &mut |_| {});
     assert!(matches!(outcome, Err(AppError::PasswordMissing)));
     fixture.assert_nothing_saved("finish");
     fixture.assert_clean();
@@ -258,10 +271,8 @@ fn does_not_run_without_the_password_of_the_account() {
 /// 첫 진행을 받은 뒤 다른 스레드에서 취소한다.
 fn cancel_while_running(fixture: &Fixture, mode: &str) -> Ended {
     let inspector = fixture.inspector.clone();
-    fixture
-        .planned(mode)
-        .confirm_for_development()
-        .run(Password::new(SECRET.into()), &mut |_| {
+    confirmed(fixture.folder.path(), fixture.planned(mode))
+        .run(credential(), &mut |_| {
             let inspector = inspector.clone();
             thread::spawn(move || inspector.cancel());
         })
@@ -272,10 +283,12 @@ fn cancel_while_running(fixture: &Fixture, mode: &str) -> Ended {
 fn keeps_the_partial_result_of_a_canceled_run_out_of_history() {
     let fixture = Fixture::new();
     let ended = cancel_while_running(&fixture, "cancel");
-    let Ended::Canceled { result } = ended else {
+    let Ended::Canceled { result, kept } = ended else {
         panic!("취소되지 않았습니다: {ended:?}");
     };
     assert_eq!(result, Some(json!({ "pages": 1 })));
+    // 가짜 검수기는 취소하면 결과 파일을 쓰지 않는다.
+    assert!(kept.is_none());
     fixture.assert_nothing_saved("cancel");
     fixture.assert_clean();
 }
@@ -286,7 +299,7 @@ fn kills_an_inspector_that_does_not_answer_a_cancel() {
     let started = Instant::now();
     let ended = cancel_while_running(&fixture, "stuck");
     assert!(
-        matches!(ended, Ended::Canceled { result: None }),
+        matches!(ended, Ended::Canceled { result: None, .. }),
         "{ended:?}"
     );
     assert!(started.elapsed() >= Duration::from_millis(500));
@@ -314,11 +327,8 @@ fn cancels_while_preparing_and_while_waiting_for_confirmation() {
 
     let planned = fixture.planned("finish");
     fixture.inspector.cancel();
-    let ended = planned
-        .confirm_for_development()
-        .run(Password::new(SECRET.into()), &mut |_| {
-            panic!("run을 보냈습니다")
-        })
+    let ended = confirmed(fixture.folder.path(), planned)
+        .run(credential(), &mut |_| panic!("run을 보냈습니다"))
         .unwrap();
     assert!(matches!(ended, Ended::Canceled { .. }), "{ended:?}");
     fixture.assert_nothing_saved("finish");
@@ -371,35 +381,21 @@ fn shutting_down_ends_the_processes() {
     drop(planned);
 }
 
+/// 검수기가 연다고 한 출처 가운데 하나라도 등록한 것과 다르면 비밀번호를 보내지 않는다.
 #[test]
-fn refuses_origins_outside_this_machine() {
+fn sends_the_password_only_to_the_registered_origin() {
     let fixture = Fixture::new();
-    let Err(error) = fixture.prepare("remote") else {
-        panic!("거절되지 않았습니다");
-    };
-    assert!(matches!(error, AppError::NotLocalOrigin(host) if host == "example.com"));
+    for mode in ["finish", "remote"] {
+        let other = Credential {
+            origin: "http://localhost:3001".into(),
+            ..credential().unwrap()
+        };
+        let planned = confirmed(fixture.folder.path(), fixture.planned(mode));
+        let outcome = planned.run(Some(other), &mut |_| panic!("run을 보냈습니다"));
+        assert!(matches!(outcome, Err(AppError::PasswordOriginMismatch)));
+        fixture.assert_nothing_saved(mode);
+    }
     fixture.assert_clean();
-}
-
-#[test]
-fn reads_the_host_of_an_origin_the_way_a_browser_does() {
-    let allows = |origin: &str| require_local(&[origin.to_owned()]).is_ok();
-    for origin in [
-        "http://localhost:3000",
-        "https://127.0.0.1",
-        "http://LOCALHOST:80",
-    ] {
-        assert!(allows(origin), "{origin}");
-    }
-    for origin in [
-        "http://localhost@example.com",
-        "http://localhost.example.com",
-        "http://127.0.0.1.example.com",
-        "http://[::1]:3000",
-        "localhost:3000",
-    ] {
-        assert!(!allows(origin), "{origin}");
-    }
 }
 
 fn output(folder: &Path, marker: u32) -> PathBuf {
@@ -442,16 +438,11 @@ fn keeps_the_five_latest_results_of_each_scenario() {
         5
     );
 
-    results.remove(&Scope::Scenario(&target)).unwrap();
+    results.remove(&target).unwrap();
     assert!(results.list(&target).unwrap().is_empty());
     assert_eq!(results.list(&other).unwrap().len(), 1);
-    results
-        .remove(&Scope::Project(&id("w1"), &id("p1")))
-        .unwrap();
-    assert!(results.list(&other).unwrap().is_empty());
-    results.remove(&Scope::Workspace(&id("w1"))).unwrap();
     // 없는 것을 지워도 된다.
-    results.remove(&Scope::Workspace(&id("w1"))).unwrap();
+    results.remove(&target).unwrap();
 }
 
 #[test]

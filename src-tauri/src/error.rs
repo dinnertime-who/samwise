@@ -16,9 +16,6 @@ pub enum AppError {
     InspectorMessage(#[from] serde_json::Error),
     #[error("이미 검수 중입니다")]
     InspectorBusy,
-    #[cfg(any(debug_assertions, test))]
-    #[error("지금은 localhost와 127.0.0.1만 검수할 수 있습니다: {0}")]
-    NotLocalOrigin(String),
     #[error("테스트 계정의 비밀번호가 없습니다")]
     PasswordMissing,
     #[error("비밀번호를 등록한 출처가 검수 주소와 다릅니다")]
@@ -98,8 +95,6 @@ impl AppError {
             Self::InspectorStopped => "inspectorStopped",
             Self::InspectorMessage(_) => "inspectorMessage",
             Self::InspectorBusy => "inspectorBusy",
-            #[cfg(any(debug_assertions, test))]
-            Self::NotLocalOrigin(_) => "notLocalOrigin",
             Self::PasswordMissing => "passwordMissing",
             Self::PasswordOriginMismatch => "passwordOriginMismatch",
             Self::InvalidAddress => "invalidAddress",

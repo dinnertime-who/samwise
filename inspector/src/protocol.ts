@@ -50,7 +50,6 @@ const prepare = z.object({
 });
 
 export const requestSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("selfCheck") }),
   prepare,
   z.object({
     type: z.literal("run"),
@@ -66,7 +65,6 @@ export type PreparedFont = z.infer<typeof font>;
 
 /** 검수기가 표준 출력으로 보내는 메시지. */
 export type Message =
-  | { type: "selfCheckDone"; browserVersion: string; buttonHeight: number }
   | ({ type: "refused" } & Refusal)
   | {
       type: "planned";

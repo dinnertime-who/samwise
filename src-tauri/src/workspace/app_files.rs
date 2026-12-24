@@ -1,5 +1,5 @@
 //! 앱 전용 주소 `samwise-file`의 요청에 답한다. 지금 연 워크스페이스의 `fonts/`에 있는 글꼴
-//! 파일만 내준다. 경로의 첫 조각이 파일의 종류다.
+//! 파일과 검수 결과의 이미지만 내준다. 경로의 첫 조각이 파일의 종류다.
 
 use std::path::Path;
 
@@ -12,13 +12,14 @@ use crate::spec_files::{font_content_type, read_font};
 /// 않은 요청 경로다. `origin`은 응답을 읽어도 되는 앱 화면의 출처다.
 pub fn respond(
     root: Option<&Path>,
+    image: &dyn Fn(&str) -> Option<Vec<u8>>,
     method: &Method,
     path: &str,
     origin: &str,
 ) -> Response<Vec<u8>> {
     let file = root
         .filter(|_| method == Method::GET)
-        .and_then(|root| find(root, path));
+        .and_then(|root| find(root, image, path));
     let mut response = Response::builder()
         .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin)
         .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
@@ -41,8 +42,13 @@ pub fn respond(
     })
 }
 
-fn find(root: &Path, path: &str) -> Option<(&'static str, Vec<u8>)> {
-    let (kind, name) = path.strip_prefix('/')?.split_once('/')?;
+fn find(
+    root: &Path,
+    image: &dyn Fn(&str) -> Option<Vec<u8>>,
+    path: &str,
+) -> Option<(&'static str, Vec<u8>)> {
+    let path = path.strip_prefix('/')?;
+    let (kind, name) = path.split_once('/')?;
     match kind {
         "fonts" => {
             // 한 번만 푼다. 푼 결과에 `/`가 있으면 `font_content_type`이 거절한다.
@@ -50,6 +56,8 @@ fn find(root: &Path, path: &str) -> Option<(&'static str, Vec<u8>)> {
             let content_type = font_content_type(&name)?;
             Some((content_type, read_font(root, &name).ok()?))
         }
+        // 결과의 id와 이미지 이름은 영문과 숫자라 퍼센트 인코딩을 풀지 않는다.
+        "results" | "canceled" => Some(("image/png", image(path)?)),
         _ => None,
     }
 }
@@ -75,7 +83,7 @@ mod tests {
     }
 
     fn get(root: Option<&Path>, path: &str) -> Response<Vec<u8>> {
-        respond(root, &Method::GET, path, ORIGIN)
+        respond(root, &|_| None, &Method::GET, path, ORIGIN)
     }
 
     #[test]
@@ -117,7 +125,7 @@ mod tests {
         ] {
             assert_eq!(get(root, path).status(), StatusCode::NOT_FOUND, "{path}");
         }
-        let posted = respond(root, &Method::POST, "/fonts/a%20b.woff2", ORIGIN);
+        let posted = respond(root, &|_| None, &Method::POST, "/fonts/a%20b.woff2", ORIGIN);
         assert_eq!(posted.status(), StatusCode::NOT_FOUND);
         let closed = get(None, "/fonts/a%20b.woff2");
         assert_eq!(closed.status(), StatusCode::NOT_FOUND);

@@ -1,12 +1,10 @@
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import type { Browser } from "playwright-core";
 import { type Job, makePlan } from "./plan.ts";
 import { type Message, type Request, requestSchema } from "./protocol.ts";
 import { MissingFonts, runInspection } from "./run/run.ts";
 import { Secrets } from "./run/secrets.ts";
-import { selfCheck } from "./self-check.ts";
 
 // 표준 출력에는 메시지만 적는다.
 console.log = console.info = console.debug = console.error;
@@ -18,7 +16,6 @@ const canceled = new AbortController();
 let prepared: { job: Job; outputDir: string } | null = null;
 let running: Promise<void> | null = null;
 let secrets = new Secrets(null);
-let checking: Browser | undefined;
 
 function send(message: Message) {
   process.stdout.write(`${JSON.stringify(message)}\n`);
@@ -67,20 +64,12 @@ async function run({
       problems: [],
       missingFonts: error.families,
       noUrl: false,
-      nonLocalHost: null,
     });
   }
 }
 
 async function handle(request: Request) {
   switch (request.type) {
-    case "selfCheck":
-      send(
-        await selfCheck((browser) => {
-          checking = browser;
-        }),
-      );
-      return;
     case "prepare":
       prepare(request);
       return;
@@ -113,7 +102,7 @@ lines.on("line", (line) => {
 // 앱이 갑자기 꺼지면 표준 입력이 닫힌다. 남은 브라우저를 닫고 함께 끝낸다.
 lines.on("close", async () => {
   canceled.abort();
-  await Promise.all([running, checking?.close()]);
+  await running;
   // 적은 메시지가 잘리지 않게 다 쓴 뒤에 끝낸다.
   process.stdout.write("", () => process.exit(0));
 });

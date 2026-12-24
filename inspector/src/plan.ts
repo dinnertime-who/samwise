@@ -31,7 +31,6 @@ import {
   type WorkspaceContents,
 } from "../../src/shared/ui-spec/index.ts";
 import { designElements } from "./design/elements.ts";
-import { nonLocalHost } from "./localhost.ts";
 import { readContents } from "./plan-contents.ts";
 import type { PreparedFont, PrepareRequest } from "./protocol.ts";
 
@@ -228,7 +227,6 @@ export function makePlan(request: PrepareRequest): Plan {
     problems: findRunProblems(workspace, { projectId, scenarioId }),
     missingFonts: [],
     noUrl: false,
-    nonLocalHost: null,
   };
   const project = workspace.projects.find((item) => item.id === projectId);
   const scenario = project?.scenarios.find((item) => item.id === scenarioId);
@@ -236,7 +234,6 @@ export function makePlan(request: PrepareRequest): Plan {
 
   const address = resolveInspectionUrl(project, scenario);
   refusal.noUrl = !address;
-  if (address) refusal.nonLocalHost = nonLocalHost(address.url);
   if (refusal.problems.length > 0) return { ok: false, refusal };
 
   const role = project.roles.find((item) => item.id === scenario.roleId);
@@ -248,9 +245,7 @@ export function makePlan(request: PrepareRequest): Plan {
   const loginSteps = login
     ? flow({ workspace, project, scenario: login }, {})
     : [];
-  if (!address || refusal.nonLocalHost) {
-    return { ok: false, refusal };
-  }
+  if (!address) return { ok: false, refusal };
 
   const accountName = role?.accountName ?? null;
   const approval: Approval = {

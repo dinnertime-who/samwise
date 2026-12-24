@@ -27,11 +27,7 @@ pub fn run() {
                 eprintln!("{error}");
             }
             secrets::manage(app.handle());
-            #[cfg(debug_assertions)]
-            {
-                inspector::dev::manage(app.handle())?;
-                inspector::dev::run_from_args(app.handle());
-            }
+            inspector::manage(app.handle())?;
             #[cfg(all(debug_assertions, target_os = "macos"))]
             dev_driver::run_from_args(app.handle());
             Ok(())
@@ -63,13 +59,22 @@ pub fn run() {
             secrets::commands::register_password,
             secrets::commands::remove_password,
             secrets::commands::password_status,
+            inspector::commands::start_inspection,
+            inspector::commands::confirm_inspection,
+            inspector::commands::cancel_inspection,
+            inspector::commands::inspection_state,
+            inspector::commands::list_inspection_results,
+            inspector::commands::read_inspection_result,
+            inspector::commands::read_canceled_inspection_result,
+            inspector::commands::chromium_state,
+            inspector::commands::download_chromium,
+            inspector::commands::cancel_chromium_download,
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
-        .run(|_app, _event| {
-            #[cfg(debug_assertions)]
-            if let tauri::RunEvent::Exit = _event {
-                inspector::dev::shutdown(_app);
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                inspector::shutdown(app);
             }
         });
 }

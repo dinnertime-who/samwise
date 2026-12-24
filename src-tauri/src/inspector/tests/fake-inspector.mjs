@@ -43,7 +43,7 @@ function onPrepare(message) {
       origins:
         mode === "remote"
           ? ["http://localhost:3000", "https://example.com"]
-          : ["http://localhost:3000", "http://127.0.0.1:4000"],
+          : ["http://localhost:3000"],
       account: mode === "anonymous" ? null : { roleId: "admin" },
     });
   }

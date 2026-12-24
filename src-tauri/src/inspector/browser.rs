@@ -87,18 +87,31 @@ impl Browsers {
         }
     }
 
-    /// 없는 것을 받는다. 끊기거나 취소하면 다음에 처음부터 받는다.
-    pub fn download(&self, on_progress: &mut dyn FnMut(&DownloadProgress)) -> Result<Download> {
-        let canceled = Arc::new(AtomicBool::new(false));
-        {
-            let mut active = self.active();
-            if active.is_some() {
-                return Err(AppError::BrowserDownloadBusy);
-            }
-            *active = Some(Arc::clone(&canceled));
+    /// 받는 자리를 잡는다. 이때부터 `cancel`이 듣는다.
+    fn claim(&self) -> Result<Arc<AtomicBool>> {
+        let mut active = self.active();
+        if active.is_some() {
+            return Err(AppError::BrowserDownloadBusy);
         }
+        let canceled = Arc::new(AtomicBool::new(false));
+        *active = Some(Arc::clone(&canceled));
+        Ok(canceled)
+    }
+
+    /// 없는 것을 받는다. 끊기거나 취소하면 다음에 처음부터 받는다.
+    #[cfg(test)]
+    pub fn download(&self, on_progress: &mut dyn FnMut(&DownloadProgress)) -> Result<Download> {
+        let canceled = self.claim()?;
+        self.fetch(&canceled, on_progress)
+    }
+
+    fn fetch(
+        &self,
+        canceled: &AtomicBool,
+        on_progress: &mut dyn FnMut(&DownloadProgress),
+    ) -> Result<Download> {
         let temporary = self.paths.browsers.join(DOWNLOADS);
-        let result = self.install(&temporary, &canceled, on_progress);
+        let result = self.install(&temporary, canceled, on_progress);
         // 남으면 다음에 받기 전에 지운다.
         let _ = fs::remove_dir_all(&temporary);
         *self.active() = None;
@@ -179,6 +192,102 @@ impl Browsers {
         } else {
             Err(AppError::BrowserDownload(failure_reason(&errors, &reports)))
         }
+    }
+}
+
+/// 화면이 보는 Chromium.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "state", rename_all = "camelCase")]
+pub enum ChromiumState {
+    Missing,
+    /// 압축 파일을 받기 시작하기 전에는 `progress`가 없다.
+    Downloading {
+        progress: Option<DownloadProgress>,
+    },
+    Installed,
+    Failed {
+        message: String,
+    },
+}
+
+type Listener = Box<dyn Fn(&ChromiumState) + Send + Sync>;
+
+/// 받기 한 번을 다른 스레드에서 돌리고 그 상태를 기억해, 화면을 다시 불러와도 이어 보인다.
+pub struct Chromium {
+    browsers: Browsers,
+    /// 받는 중이거나 마지막 받기가 실패했으면 그 상태.
+    last: Mutex<Option<ChromiumState>>,
+    emit: Listener,
+}
+
+impl Chromium {
+    pub fn new(browsers: Browsers, emit: Listener) -> Self {
+        Self {
+            browsers,
+            last: Mutex::new(None),
+            emit,
+        }
+    }
+
+    fn last(&self) -> MutexGuard<'_, Option<ChromiumState>> {
+        self.last.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn resolve(&self, last: Option<&ChromiumState>) -> Result<ChromiumState> {
+        if let Some(downloading @ ChromiumState::Downloading { .. }) = last {
+            return Ok(downloading.clone());
+        }
+        Ok(if self.browsers.is_installed()? {
+            ChromiumState::Installed
+        } else {
+            last.cloned().unwrap_or(ChromiumState::Missing)
+        })
+    }
+
+    pub fn state(&self) -> Result<ChromiumState> {
+        self.resolve(self.last().as_ref())
+    }
+
+    fn set(&self, next: Option<ChromiumState>) {
+        let mut last = self.last();
+        *last = next;
+        match self.resolve(last.as_ref()) {
+            Ok(state) => (self.emit)(&state),
+            Err(error) => eprintln!("{error}"),
+        }
+    }
+
+    /// 받기 시작하고 바로 돌아온다. 있거나 받는 중이면 아무 일도 없다.
+    pub fn download(self: &Arc<Self>) -> Result<ChromiumState> {
+        if self.browsers.is_installed()? {
+            return Ok(ChromiumState::Installed);
+        }
+        let canceled = match self.browsers.claim() {
+            Ok(canceled) => canceled,
+            Err(AppError::BrowserDownloadBusy) => return self.state(),
+            Err(error) => return Err(error),
+        };
+        let started = ChromiumState::Downloading { progress: None };
+        self.set(Some(started.clone()));
+        let chromium = Arc::clone(self);
+        std::thread::spawn(move || {
+            let outcome = chromium.browsers.fetch(&canceled, &mut |progress| {
+                chromium.set(Some(ChromiumState::Downloading {
+                    progress: Some(progress.clone()),
+                }));
+            });
+            chromium.set(match outcome {
+                Ok(_) => None,
+                Err(error) => Some(ChromiumState::Failed {
+                    message: error.to_string(),
+                }),
+            });
+        });
+        Ok(started)
+    }
+
+    pub fn cancel(&self) {
+        self.browsers.cancel();
     }
 }
 

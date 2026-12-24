@@ -192,12 +192,6 @@ describe("확인받는 값", () => {
 });
 
 describe("시작할 수 없는 검수", () => {
-  it("localhost가 아닌 주소는 거절한다", () => {
-    expect(refusalOf({ url: "https://example.com" })).toMatchObject({
-      nonLocalHost: "example.com",
-    });
-  });
-
   it("주소가 없으면 거절한다", () => {
     const edit = (d: Documents) => delete d.project.inspectionUrl;
     expect(refusalOf({ edit })).toMatchObject({ noUrl: true });
