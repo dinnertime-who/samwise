@@ -21,25 +21,28 @@ interface Holding {
   filled: boolean;
 }
 
-function readHolding(element: Element): Holding {
-  const field =
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement ||
-    element instanceof HTMLSelectElement;
-  const value = field
-    ? element.value
-    : [...element.childNodes]
-        .filter((node) => node.nodeType === Node.TEXT_NODE)
-        .map((node) => node.textContent)
-        .join("");
-  return {
-    value,
-    password:
-      element instanceof HTMLInputElement &&
-      element.type === "password" &&
-      value !== "",
-    filled: !!(element as Filled).__samwiseSecret && value !== "",
-  };
+/** 왕복을 줄이려고 여러 요소를 한 번에 읽는다. */
+function readHoldings(elements: Element[]): Holding[] {
+  return elements.map((element) => {
+    const field =
+      element instanceof HTMLInputElement ||
+      element instanceof HTMLTextAreaElement ||
+      element instanceof HTMLSelectElement;
+    const value = field
+      ? element.value
+      : [...element.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent)
+          .join("");
+    return {
+      value,
+      password:
+        element instanceof HTMLInputElement &&
+        element.type === "password" &&
+        value !== "",
+      filled: !!(element as Filled).__samwiseSecret && value !== "",
+    };
+  });
 }
 
 /** 글자를 가질 수 있는 요소. 열린 그림자 영역 안도 본다. */
@@ -99,25 +102,21 @@ export class Secrets {
 
   /** 값을 읽으면 안 되는 요소 */
   async holds(element: ElementHandle<Element>): Promise<boolean> {
-    const { value, filled } = await element.evaluate(readHolding);
-    return filled || this.contains(value);
+    const list = await element.evaluateHandle((one) => [one]);
+    const [held] = await list.evaluate(readHoldings);
+    await list.dispose();
+    return !!held && (held.filled || this.contains(held.value));
   }
 
   /** 가릴 요소에 표시를 남기고, 그 자리들을 돌려준다. */
   async #mark(frame: Frame): Promise<string> {
     const found = await frame.evaluateHandle(candidates);
     try {
-      const count = await found.evaluate((elements) => elements.length);
-      const hidden: boolean[] = [];
-      for (let index = 0; index < count; index += 1) {
-        const element = await found.evaluateHandle(
-          (elements, at) => elements[at] as Element,
-          index,
-        );
-        const { value, password, filled } = await element.evaluate(readHolding);
-        hidden.push(password || filled || this.contains(value));
-        await element.dispose();
-      }
+      const held = await found.evaluate(readHoldings);
+      const hidden = held.map(
+        ({ value, password, filled }) =>
+          password || filled || this.contains(value),
+      );
       return await found.evaluate(
         (elements, { hidden, mask }) =>
           JSON.stringify(
