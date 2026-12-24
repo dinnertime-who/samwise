@@ -526,6 +526,23 @@ fn reports_outside_changes_but_not_its_own_writes() {
 }
 
 #[test]
+fn reports_changed_fonts() {
+    let fixture = Fixture::new();
+    let fonts = |fixture: &Fixture| fixture.store.poll_changes().map(|c| c.fonts_changed);
+
+    fs::create_dir(fixture.path("fonts")).unwrap();
+    fixture.write("fonts/a.ttf", "1");
+    assert_eq!(fonts(&fixture), Some(true));
+    assert_eq!(fonts(&fixture), None);
+    fixture.write("fonts/a.ttf", "22");
+    assert_eq!(fonts(&fixture), Some(true));
+    fixture.write("fonts/license.txt", "x");
+    assert_eq!(fonts(&fixture), None);
+    fs::remove_file(fixture.path("fonts/a.ttf")).unwrap();
+    assert_eq!(fonts(&fixture), Some(true));
+}
+
+#[test]
 fn asks_to_reload_when_projects_or_problems_change() {
     let fixture = Fixture::new();
     fixture.write("projects/admin/project.json", "{");

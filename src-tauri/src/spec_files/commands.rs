@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use tauri::State;
 
-use super::{Id, Saved, SpecFile, SpecRef, SpecStore};
+use super::{FontList, Id, Saved, SpecFile, SpecRef, SpecStore};
 use crate::error::{AppError, Result};
 
 type Store<'a> = State<'a, Arc<SpecStore>>;
@@ -50,6 +50,12 @@ pub fn reveal_spec(store: Store<'_>, r#ref: SpecRef) -> Result<()> {
         locked.root().join(locked.relative_path(&r#ref)?)
     };
     reveal(&path)
+}
+
+#[tauri::command(async)]
+pub fn list_fonts(store: Store<'_>) -> Result<FontList> {
+    let root = store.locked()?.root().to_path_buf();
+    Ok(super::list_fonts(&root))
 }
 
 /// Finder에서 항목을 선택해 보여준다.

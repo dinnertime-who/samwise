@@ -17,6 +17,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 getrandom = "0.4.4"
 notify = "9.0.1"
+percent-encoding = "2"
+read-fonts = "0.47"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["raw_value"] }
 sha2 = "0.11.3"
@@ -24,6 +26,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2.9.0"
 tempfile = "3.27.0"
 thiserror = "2.0.24"
+wuff = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
@@ -37,5 +40,4 @@ objc2-web-kit = "0.3"
 codegen-units = 1
 lto = true
 opt-level = 3
-panic = "abort"
 strip = true

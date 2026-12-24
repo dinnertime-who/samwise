@@ -9,6 +9,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use serde::Serialize;
 
 use super::disk::{check_no_symlink, hash_of, parse_header, read_file, write_file};
+use super::fonts::FontStamps;
 use super::scan::{Scan, scan};
 use super::{FileProblem, Id, ProblemReason, ProjectEntry, SpecFile, SpecRef, Trash};
 use crate::error::{AppError, Result};
@@ -30,6 +31,7 @@ struct Seen {
     problems: Vec<FileProblem>,
     folders: HashMap<Id, String>,
     hashes: BTreeMap<String, (SpecRef, String)>,
+    fonts: FontStamps,
     missing: bool,
     broken: bool,
 }
@@ -42,6 +44,7 @@ impl From<&Scan> for Seen {
             problems: scan.problems.clone(),
             folders: scan.openable_projects().clone(),
             hashes: scan.hashes.clone(),
+            fonts: scan.fonts.clone(),
             missing: false,
             broken: false,
         }
@@ -64,6 +67,8 @@ pub struct WorkspaceChanged {
     /// 프로젝트나 열지 못한 파일의 목록이 달라졌다. 다시 읽어야 한다.
     pub needs_reload: bool,
     pub workspace_missing: bool,
+    /// `fonts/`의 글꼴 파일이 달라졌다.
+    pub fonts_changed: bool,
 }
 
 impl SpecStore {
@@ -152,6 +157,7 @@ impl SpecStore {
                 || old.projects != seen.projects
                 || old.problems != seen.problems,
             workspace_missing: false,
+            fonts_changed: old.fonts != seen.fonts,
         };
         // `project.json`이 깨진 동안에도 그 프로젝트의 고친 문서를 저장할 수 있게 폴더를 기억한다.
         for (id, folder) in &old.folders {
@@ -162,7 +168,7 @@ impl SpecStore {
         }
         open.seen = seen;
         let quiet = changes.changed.is_empty() && changes.removed.is_empty();
-        (!quiet || changes.needs_reload).then_some(changes)
+        (!quiet || changes.needs_reload || changes.fonts_changed).then_some(changes)
     }
 }
 

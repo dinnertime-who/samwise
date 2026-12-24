@@ -22,6 +22,7 @@ pub fn run() {
             spec_files::commands::move_component,
             spec_files::commands::trash_spec,
             spec_files::commands::reveal_spec,
+            spec_files::commands::list_fonts,
             workspace::commands::choose_folder,
             workspace::commands::create_workspace,
             workspace::commands::create_workspace_here,

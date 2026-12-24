@@ -6,6 +6,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use super::disk::{check_no_symlink, hash_of, parse_header, read_file};
+use super::fonts::{FontStamps, font_stamps};
 use super::{FileProblem, Id, ProblemReason, ProjectEntry, SpecFile, SpecRef};
 use crate::error::{AppError, Result};
 
@@ -23,6 +24,7 @@ pub struct Scan {
     folders: HashMap<Id, String>,
     /// 읽은 파일 전부의 해시. 열지 못한 파일도 바뀜을 알리려고 넣는다.
     pub(super) hashes: BTreeMap<String, (SpecRef, String)>,
+    pub(super) fonts: FontStamps,
 }
 
 impl Scan {
@@ -46,6 +48,7 @@ pub fn scan(root: &Path) -> Result<Scan> {
         problems: Vec::new(),
         folders: HashMap::new(),
         hashes: BTreeMap::new(),
+        fonts: font_stamps(root),
     };
     let hash = scan.workspace.hash.clone();
     scan.hashes
