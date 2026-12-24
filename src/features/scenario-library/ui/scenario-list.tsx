@@ -294,7 +294,7 @@ export function ScenarioList({
                     className="block w-full rounded-box px-3 py-2 text-left"
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="min-w-0 flex-1 font-semibold">
+                      <span className="flex min-w-0 flex-1 font-semibold">
                         <Truncate text={item.name} />
                       </span>
                       {mark?.(item.id, picked)}
