@@ -13,3 +13,5 @@ mod process;
 mod results;
 #[cfg(any(debug_assertions, test))]
 mod run;
+#[cfg(test)]
+mod tests;
