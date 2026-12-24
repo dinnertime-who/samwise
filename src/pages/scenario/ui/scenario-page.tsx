@@ -1,7 +1,7 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { ScenarioPanel, useScenario } from "../../../features/edit-scenario";
 import { shortAddress } from "../../../shared/lib/address-text.ts";
-import { IconButton, Truncate } from "../../../shared/ui";
+import { IconButton, Segmented, Truncate } from "../../../shared/ui";
 import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
 import type { StepSelection } from "../../../widgets/page-flow";
@@ -11,6 +11,14 @@ type Shell = Omit<
   ComponentProps<typeof AppShell>,
   "list" | "panel" | "header" | "children"
 >;
+
+/** 시나리오 화면에서 보는 것 */
+export type ScenarioView = "edit" | "play";
+
+const VIEWS: { value: ScenarioView; label: string }[] = [
+  { value: "edit", label: "편집" },
+  { value: "play", label: "재생" },
+];
 
 /** 선택을 바꾼 뒤 패널의 첫 조작 요소로 초점을 옮겨 달라는 요청 */
 function usePanelFocus() {
@@ -27,12 +35,16 @@ export function ScenarioPage({
   shell,
   projectId,
   scenarioId,
+  view,
+  onViewChange,
   onBack,
   onOpenPage,
 }: {
   shell: Shell;
   projectId: Id;
   scenarioId: Id;
+  view: ScenarioView;
+  onViewChange: (view: ScenarioView) => void;
   onBack: () => void;
   onOpenPage: (pageId: Id) => void;
 }) {
@@ -52,7 +64,15 @@ export function ScenarioPage({
           <h1 className="min-w-0 flex-1 font-semibold text-title">
             <Truncate text={scenario.name || "이름 없음"} />
           </h1>
-          <p className="max-w-1/2 text-right text-label leading-tight">
+          <div className="w-36 shrink-0">
+            <Segmented
+              label="화면"
+              value={view}
+              options={VIEWS}
+              onChange={onViewChange}
+            />
+          </div>
+          <p className="min-w-0 flex-1 text-right text-label leading-tight">
             {address ? (
               <>
                 <span className="block truncate font-semibold">
@@ -71,29 +91,33 @@ export function ScenarioPage({
         </>
       }
       panel={
-        <div ref={panel}>
-          <ScenarioPanel
-            source={source}
-            selection={selection}
-            onSelect={(next) => {
-              setSelection(next);
-              if (next) focusPanel();
-            }}
-            onOpenPage={onOpenPage}
-          />
-        </div>
+        view === "edit" && (
+          <div ref={panel}>
+            <ScenarioPanel
+              source={source}
+              selection={selection}
+              onSelect={(next) => {
+                setSelection(next);
+                if (next) focusPanel();
+              }}
+              onOpenPage={onOpenPage}
+            />
+          </div>
+        )
       }
     >
-      <ScenarioGraph
-        viewKey={`${projectId}|${scenarioId}`}
-        source={source}
-        selection={selection}
-        onSelect={setSelection}
-        onOpenStep={(id) => {
-          setSelection({ type: "step", id });
-          focusPanel();
-        }}
-      />
+      {view === "edit" && (
+        <ScenarioGraph
+          viewKey={`${projectId}|${scenarioId}`}
+          source={source}
+          selection={selection}
+          onSelect={setSelection}
+          onOpenStep={(id) => {
+            setSelection({ type: "step", id });
+            focusPanel();
+          }}
+        />
+      )}
     </AppShell>
   );
 }

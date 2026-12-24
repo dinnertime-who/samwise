@@ -1,1 +1,1 @@
-export { ScenarioPage } from "./ui/scenario-page";
+export { ScenarioPage, type ScenarioView } from "./ui/scenario-page";

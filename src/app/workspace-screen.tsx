@@ -10,7 +10,7 @@ import { NewProjectDialog } from "../features/project";
 import { ComponentEditorPage } from "../pages/component-editor";
 import { PageEditorPage } from "../pages/page-editor";
 import { PageMainPage } from "../pages/page-main";
-import { ScenarioPage } from "../pages/scenario";
+import { ScenarioPage, type ScenarioView } from "../pages/scenario";
 import type { SpecRef } from "../shared/api";
 import { Button, EmptyState } from "../shared/ui";
 import type { Id, WorkspaceContents } from "../shared/ui-spec";
@@ -22,7 +22,13 @@ import { TitleMenus } from "../widgets/title-menus";
 /** 지금 보는 화면. `open`이 null이면 페이지 메인이다. */
 type Screen =
   | { section: "components" }
-  | { section: "pages"; open: null | { kind: "page" | "scenario"; id: Id } };
+  | {
+      section: "pages";
+      open:
+        | null
+        | { kind: "page"; id: Id }
+        | { kind: "scenario"; id: Id; view: ScenarioView };
+    };
 
 type Open = Extract<Screen, { section: "pages" }>["open"];
 
@@ -115,12 +121,12 @@ function useScreen(session: Session) {
           show({ section: "pages", open: { kind: "page", id } });
         }
       }),
-    openScenario: (id: Id) =>
+    openScenario: (id: Id, view: ScenarioView = "edit") =>
       inOrder(async () => {
         const { projectId } = session;
         if (!projectId) return;
         if (await openDocument({ kind: "scenario", projectId, id })) {
-          show({ section: "pages", open: { kind: "scenario", id } });
+          show({ section: "pages", open: { kind: "scenario", id, view } });
         }
       }),
     openSource: async (ref: SpecRef) => {
@@ -172,12 +178,17 @@ export function WorkspaceScreen({ session }: { session: Session }) {
     );
   }
   if (screen.open?.kind === "scenario") {
+    const { open } = screen;
     return (
       <ScenarioPage
-        key={screen.open.id}
+        key={open.id}
         shell={shell}
         projectId={session.projectId}
-        scenarioId={screen.open.id}
+        scenarioId={open.id}
+        view={open.view}
+        onViewChange={(view) =>
+          show({ section: "pages", open: { ...open, view } })
+        }
         onBack={() => show(PAGE_MAIN)}
         onOpenPage={openPage}
       />
@@ -189,6 +200,7 @@ export function WorkspaceScreen({ session }: { session: Session }) {
       returned={returned}
       onEdit={openPage}
       onOpenScenario={openScenario}
+      onPlayScenario={(id) => openScenario(id, "play")}
     />
   );
 }

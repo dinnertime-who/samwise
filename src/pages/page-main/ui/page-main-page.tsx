@@ -44,12 +44,14 @@ export function PageMainPage({
   returned,
   onEdit,
   onOpenScenario,
+  onPlayScenario,
 }: {
   shell: Shell;
   /** 연 페이지에서 돌아왔으면 캔버스를 옮기지 않고 그 페이지에 초점을 둔다. */
   returned: boolean;
   onEdit: (pageId: Id) => void;
   onOpenScenario: (scenarioId: Id) => void;
+  onPlayScenario: (scenarioId: Id) => void;
 }) {
   const view = useWorkspace((state) => state.view);
   const contents = useWorkspace(workspaceContents);
@@ -153,6 +155,16 @@ export function PageMainPage({
             pick(id);
             onOpenScenario(id);
           }}
+          actions={(id) => (
+            <Button
+              onClick={() => {
+                pick(id);
+                onPlayScenario(id);
+              }}
+            >
+              재생
+            </Button>
+          )}
         />
       }
     >
