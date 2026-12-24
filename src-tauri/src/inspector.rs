@@ -3,3 +3,5 @@
 #[cfg(debug_assertions)]
 pub mod dev;
 mod process;
+#[cfg(any(debug_assertions, test))]
+mod results;
