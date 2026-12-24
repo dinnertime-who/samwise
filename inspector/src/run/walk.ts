@@ -1,7 +1,13 @@
 /* 시나리오의 단계를 차례로 지난다. */
 import type { FailureAt } from "../../../src/shared/inspection/index.ts";
 import type { FlowStep } from "../plan.ts";
-import { checkStep, INTERVAL, joinPath, perform } from "./page-step.ts";
+import {
+  checkStep,
+  INTERVAL,
+  joinPath,
+  perform,
+  shownExpectations,
+} from "./page-step.ts";
 import { compareScreen } from "./screen-step.ts";
 import type { Position, Session } from "./session.ts";
 import { Stop } from "./stop.ts";
@@ -143,6 +149,7 @@ export async function walk(
     if (!login && result) {
       const screen = await compareScreen(session, step, index);
       result.screen = screen;
+      result.expectations = shownExpectations(step);
       result.verdict = screen.failures.length > 0 ? "failed" : "passed";
     }
     const to = steps[index + 1];

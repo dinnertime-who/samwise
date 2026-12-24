@@ -10,6 +10,7 @@ import type {
   Refusal,
   RunPlan,
 } from "../../src/shared/inspection/index.ts";
+import { elementNameParts } from "../../src/shared/inspection/index.ts";
 import {
   type Action,
   type ElementPath,
@@ -71,22 +72,6 @@ export type Plan =
       account: { roleId: Id } | null;
       job: Job;
     };
-
-/** `card/button`이면 card 자리의 이름과 button의 이름을 잇는다. */
-function targetName(elements: DesignElement[], path: ElementPath): string {
-  const byPath = new Map(elements.map((element) => [element.path, element]));
-  const keys = path.split("/");
-  return keys
-    .map((key, index) => {
-      const element = byPath.get(keys.slice(0, index + 1).join("/"));
-      if (!element) return null;
-      if (element.name) return element.name;
-      if (element.type === "Input") return element.label || key;
-      return "text" in element ? element.text || key : key;
-    })
-    .filter((name) => name !== null)
-    .join(" / ");
-}
 
 function approvalTarget(
   elements: DesignElement[],
@@ -174,7 +159,7 @@ function displayStep(
 ): DisplayStep {
   const target = (path: ElementPath): DisplayTarget => ({
     path,
-    name: targetName(elements, path),
+    name: elementNameParts(elements, path).join(" / "),
   });
   return {
     stepId,

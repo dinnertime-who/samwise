@@ -13,7 +13,7 @@ import {
 import { startDesignServer } from "../design/server.ts";
 import type { Job } from "../plan.ts";
 import { missingDeviceFonts } from "./device-fonts.ts";
-import { expectationsOf, joinPath } from "./page-step.ts";
+import { joinPath, shownExpectations } from "./page-step.ts";
 import { Reporter } from "./progress.ts";
 import { Secrets } from "./secrets.ts";
 import type { Session } from "./session.ts";
@@ -69,18 +69,14 @@ async function failureOf(
   const saved = await secrets
     .capture(page, join(options.outputDir, name), timings.screenshotMs)
     .catch(() => false);
-  const shown = [
-    { type: "path" as const, path: step.path },
-    ...step.display.expectations,
-  ];
   const url = page.url();
   return {
     login,
     at,
     reason,
     actions,
-    expectations: expectationsOf(step).map((_, index) => ({
-      ...(shown[index] as (typeof shown)[number]),
+    expectations: shownExpectations(step).map((expectation, index) => ({
+      ...expectation,
       met: met[index] ?? false,
     })),
     url:
@@ -184,6 +180,7 @@ export async function runInspection(
     pageId,
     pageName,
     verdict: "unknown",
+    expectations: [],
     screen: null,
   }));
   let failure: ActionFailure | null = null;

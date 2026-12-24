@@ -85,6 +85,8 @@ export interface PageResult {
   pageName: string;
   /** unknown: 확인 못 함. 동작 실패나 취소로 화면을 비교하지 못함 */
   verdict: PageVerdict;
+  /** 도착해서 모두 맞은 기대 결과. 맨 앞은 URL 경로다. 확인 못 함이면 비어 있다 */
+  expectations: DisplayExpectation[];
   screen: ScreenResult | null;
 }
 

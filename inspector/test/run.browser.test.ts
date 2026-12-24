@@ -18,6 +18,13 @@ describe("전체 검수", () => {
     });
     expect(verdicts(result)).toEqual(["passed", "passed"]);
     expect(result.uncheckedCount).toBeGreaterThan(0);
+    expect(result.pages.map((page) => page.expectations)).toEqual([
+      [{ type: "path", path: "/login" }],
+      [
+        { type: "path", path: "/dashboard" },
+        { type: "visible", target: { path: "title", name: "대시보드" } },
+      ],
+    ]);
     expect(received).toEqual([DEFAULT_PASSWORD]);
     expect((await readdir(outputDir)).sort()).toEqual([
       "1-actual.png",
@@ -53,6 +60,8 @@ describe("전체 검수", () => {
       "click",
     ]);
     expect(verdicts(result)).toEqual(["passed", "unknown"]);
+    // 확인 못 함인 페이지에는 맞은 기대 결과가 없다.
+    expect(result.pages[1]?.expectations).toEqual([]);
     expect(result.verdict).toBe("failed");
   });
 

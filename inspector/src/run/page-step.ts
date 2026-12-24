@@ -1,6 +1,9 @@
 /* 지금 화면에서 기대 결과를 보고, 행동 하나를 실행한다. */
 import type { ElementHandle, Page } from "playwright-core";
-import type { DesignElement } from "../../../src/shared/inspection/index.ts";
+import type {
+  DesignElement,
+  DisplayExpectation,
+} from "../../../src/shared/inspection/index.ts";
 import type {
   Action,
   ElementPath,
@@ -91,6 +94,11 @@ async function isMet(
 /** 도착할 단계의 기대 결과. 맨 앞은 언제나 보는 페이지의 URL 경로다. */
 export function expectationsOf(step: FlowStep): Expectation[] {
   return [{ type: "path", path: step.path }, ...step.expectations];
+}
+
+/** `expectationsOf`를 화면에 보여줄 모양으로. 순서가 같다. */
+export function shownExpectations(step: FlowStep): DisplayExpectation[] {
+  return [{ type: "path", path: step.path }, ...step.display.expectations];
 }
 
 /** 지금 화면에서 기대 결과마다 맞는지. 기다리지 않는다. */
