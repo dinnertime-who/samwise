@@ -51,4 +51,13 @@
   --radius-box: 7px;
 
   --shadow-*: initial;
+
+  /* 재생할 때 페이지가 바뀌는 전환 */
+  --animate-page-in: page-in 0.15s ease-out;
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
+  }
 }

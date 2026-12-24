@@ -1,5 +1,6 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { ScenarioPanel, useScenario } from "../../../features/edit-scenario";
+import { ScenarioPlayer } from "../../../features/play-scenario";
 import { shortAddress } from "../../../shared/lib/address-text.ts";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
 import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
@@ -106,6 +107,24 @@ export function ScenarioPage({
         )
       }
     >
+      {view === "play" && (
+        <ScenarioPlayer
+          source={source}
+          reach={{
+            onSelect: (next) => {
+              setSelection(next);
+              onViewChange("edit");
+              focusPanel();
+            },
+            onOpenPage,
+          }}
+          onEdit={() => {
+            setSelection(null);
+            onViewChange("edit");
+          }}
+          onFinished={() => {}}
+        />
+      )}
       {view === "edit" && (
         <ScenarioGraph
           viewKey={`${projectId}|${scenarioId}`}
