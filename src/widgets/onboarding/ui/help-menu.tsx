@@ -41,10 +41,8 @@ const STEPS: TourStep[] = [
 
 /** 위 막대의 도움말 아이콘. 처음 켰을 때의 안내 여정도 여기서 띄운다. */
 export function HelpMenu() {
-  const touring = useStore(
-    onboardingStore,
-    ({ saved, replaying }) => replaying || saved?.tour === "new",
-  );
+  const first = useStore(onboardingStore, ({ saved }) => saved?.tour === "new");
+  const replaying = useStore(onboardingStore, (state) => state.replaying);
   const [shortcuts, setShortcuts] = useState(false);
   useEffect(loadOnboarding, []);
 
@@ -74,7 +72,13 @@ export function HelpMenu() {
       >
         <Icon name="help" />
       </MenuButton>
-      {touring && <Tour steps={STEPS} onClose={closeTour} />}
+      {(first || replaying) && (
+        <Tour
+          steps={STEPS}
+          leaveLabel={first ? "다시 보지 않기" : "닫기"}
+          onClose={closeTour}
+        />
+      )}
       {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
     </div>
   );

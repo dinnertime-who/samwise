@@ -51,13 +51,17 @@ function cycleFocus(card: HTMLElement | null, backward: boolean): void {
 
 /**
  * 화면의 자리를 차례로 짚는다. 화면에 없는 자리의 걸음은 뺀다. 모달 `dialog`라 초점이 안에
- * 머물고, 닫히면 열기 전의 요소로 돌아간다. 마치기, 건너뛰기, Esc는 모두 `onClose`다.
+ * 머물고, 닫히면 열기 전의 요소로 돌아간다. 마치기, `leaveLabel` 버튼, Esc는
+ * 모두 `onClose`다.
  */
 export function Tour({
   steps,
+  leaveLabel,
   onClose,
 }: {
   steps: TourStep[];
+  /** 끝까지 보지 않고 닫는 버튼의 이름 */
+  leaveLabel: string;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -167,7 +171,7 @@ export function Tour({
             </div>
             <div className="mt-3 flex items-center gap-2">
               <Button variant="text" onClick={onClose}>
-                건너뛰기
+                {leaveLabel}
               </Button>
               <span className="flex-1" />
               {index > 0 && <Button onClick={() => move(-1)}>이전</Button>}

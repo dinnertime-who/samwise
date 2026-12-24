@@ -51,7 +51,7 @@ export function WorkspaceScreen({ session }: { session: Session }) {
         <HelpMenu />
       </>
     ),
-    below: <Checklist onGo={setSection} />,
+    floating: <Checklist onGo={setSection} />,
     notice: <DocumentNotices />,
     section,
     onSectionChange: setSection,

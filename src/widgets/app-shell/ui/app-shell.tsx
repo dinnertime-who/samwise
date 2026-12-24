@@ -21,8 +21,8 @@ type AppShellProps = {
   notice?: ReactNode;
   /** 폭 288 */
   panel?: ReactNode;
-  /** 작업 영역 아래에 붙어 그만큼 자리를 차지하는 것 */
-  below?: ReactNode;
+  /** 작업 영역 위에 떠 있는 것. 자리는 스스로 정한다. */
+  floating?: ReactNode;
   /** 작업 영역 */
   children: ReactNode;
 };
@@ -36,7 +36,7 @@ export function AppShell({
   header,
   notice,
   panel,
-  below,
+  floating,
   children,
 }: AppShellProps) {
   const flyout = useFlyout();
@@ -75,7 +75,7 @@ export function AppShell({
           )}
           {notice}
           <div className="flex min-h-0 flex-1">
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="relative flex min-w-0 flex-1 flex-col">
               <main
                 aria-label="작업 영역"
                 data-tour="canvas"
@@ -86,7 +86,7 @@ export function AppShell({
               >
                 {children}
               </main>
-              {below}
+              {floating}
             </div>
             {panel && (
               <aside
