@@ -43,7 +43,7 @@ const factories: {
       width: { mode: "fill" },
       direction: "vertical",
       gap: 8,
-      align: "stretch",
+      align: "start",
       justify: "start",
     },
     children: [],

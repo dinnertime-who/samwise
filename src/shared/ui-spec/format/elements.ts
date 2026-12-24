@@ -39,7 +39,7 @@ export const containerPropsSchema = z.strictObject({
   ...boxShape,
   direction: z.enum(["vertical", "horizontal"]),
   gap: z.number().min(0),
-  align: z.enum(["start", "center", "end", "stretch"]),
+  align: z.enum(["start", "center", "end"]),
   justify: z.enum(["start", "center", "end", "space-between"]),
 });
 
