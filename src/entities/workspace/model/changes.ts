@@ -1,0 +1,120 @@
+import {
+  type OpenedWorkspace,
+  onWorkspaceChanged,
+  readSpec,
+  reloadWorkspace,
+  type WorkspaceChanged,
+} from "../../../shared/api/index.ts";
+import { errorLine } from "../lib/error-text.ts";
+import { editor } from "./editor.ts";
+import { epochNow } from "./epoch.ts";
+import {
+  closeDocument,
+  hasUnsaved,
+  leaveDocument,
+  settleDocument,
+} from "./leave.ts";
+import { showStart, toOpenError } from "./open.ts";
+import {
+  applyChanges,
+  buildSession,
+  deriveSession,
+  findOpenable,
+} from "./session.ts";
+import { sessionNow, updateSession, workspaceStore } from "./store.ts";
+
+/** 연 워크스페이스의 폴더가 없어졌다. */
+async function loseWorkspace(path: string): Promise<void> {
+  if (hasUnsaved() && (await settleDocument("lost")) !== "discarded") return;
+  await showStart(path, {
+    code: "folderMissing",
+    message: `폴더를 찾지 못했습니다: ${path}`,
+  });
+}
+
+/** 연 프로젝트를 열 수 없게 됐다. 거짓이면 편집을 이어 간다. */
+async function leaveLostProject(projectId: string): Promise<boolean> {
+  const state = editor.getState();
+  const inside =
+    state.phase === "editing" &&
+    "projectId" in state.ref &&
+    state.ref.projectId === projectId;
+  if (!inside) return leaveDocument();
+  return !hasUnsaved() || (await settleDocument("lost")) === "discarded";
+}
+
+async function reload(): Promise<void> {
+  const before = sessionNow();
+  if (!before) return;
+  const at = epochNow();
+  let opened: OpenedWorkspace;
+  try {
+    opened = await reloadWorkspace();
+  } catch (error) {
+    if (toOpenError(error).code === "folderMissing") {
+      await loseWorkspace(before.path);
+    } else {
+      // `samwise.json`이 깨진 동안에는 직전에 읽은 내용으로 계속한다.
+      workspaceStore.setState({ alert: errorLine(error) });
+    }
+    return;
+  }
+  const current = sessionNow();
+  if (!current || at !== epochNow()) return;
+  const built = buildSession(opened);
+  if (!built.ok) {
+    workspaceStore.setState({ alert: errorLine(built.error) });
+    return;
+  }
+  const { projectId } = current;
+  const kept = !projectId || findOpenable(built.session, projectId);
+  if (!kept && !(await leaveLostProject(projectId))) return;
+  if (!kept) closeDocument();
+  workspaceStore.setState(({ projectMenuRequest }) => ({
+    view: {
+      phase: "open",
+      session: deriveSession({
+        ...built.session,
+        projectId: kept ? projectId : null,
+      }),
+    },
+    alert: null,
+    projectMenuRequest: projectMenuRequest + (kept ? 0 : 1),
+  }));
+}
+
+async function handle(change: WorkspaceChanged): Promise<void> {
+  const session = sessionNow();
+  if (!session) return;
+  if (change.workspaceMissing) return loseWorkspace(session.path);
+  if (change.needsReload) return reload();
+  const at = epochNow();
+  const files = await Promise.all(change.changed.map(readSpec)).catch(
+    () => null,
+  );
+  if (at !== epochNow()) return;
+  if (!files) return reload();
+  updateSession((current) => applyChanges(current, files, change.removed));
+}
+
+let queue: Promise<void> = Promise.resolve();
+
+/** 알림은 온 순서대로 하나씩 처리한다. */
+function receive(change: WorkspaceChanged): void {
+  editor.notifyOutside(change);
+  const at = epochNow();
+  queue = queue
+    .then(() => (at === epochNow() ? handle(change) : undefined))
+    .catch((error) => workspaceStore.setState({ alert: errorLine(error) }));
+}
+
+let watching = false;
+
+export function watchChanges(): void {
+  if (watching) return;
+  watching = true;
+  onWorkspaceChanged(receive).catch((error) => {
+    watching = false;
+    workspaceStore.setState({ alert: errorLine(error) });
+  });
+}

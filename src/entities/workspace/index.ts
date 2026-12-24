@@ -1,0 +1,97 @@
+import { useStore } from "zustand";
+import { contentsOf } from "./model/contents.ts";
+import {
+  sessionNow,
+  type WorkspaceStore,
+  workspaceStore,
+} from "./model/store.ts";
+
+export {
+  describeError,
+  type ErrorText,
+  errorLine,
+  problemText,
+  REASON_TEXT,
+} from "./lib/error-text.ts";
+export { type RefKey, refKey } from "./lib/ref-key.ts";
+export { watchChanges } from "./model/changes.ts";
+export {
+  type DuplicateComponent,
+  duplicateComponents,
+} from "./model/contents.ts";
+export {
+  editDocument,
+  endCoalescing,
+  redoDocument,
+  resolveConflict,
+  retrySave,
+  undoDocument,
+} from "./model/edit.ts";
+export type {
+  CloseNotice,
+  Editing,
+  EditorState,
+  Loaded,
+  Outside,
+  Resolution,
+  SaveStatus,
+} from "./model/editing/index.ts";
+export { closeDocument, leaveDocument, openDocument } from "./model/leave.ts";
+export {
+  createNewWorkspace,
+  openLastWorkspace,
+  openWorkspaceAt,
+  refreshRecent,
+} from "./model/open.ts";
+export {
+  addProject,
+  giveNewProjectId,
+  removeProject,
+  renameProject,
+  renameWorkspace,
+  selectProject,
+} from "./model/projects.ts";
+export type {
+  DocumentFileKind,
+  Problem,
+  ProjectItem,
+  Session,
+} from "./model/session.ts";
+export { findOpenable } from "./model/session.ts";
+export type {
+  LeaveChoice,
+  LeaveIntent,
+  LeavePrompt,
+  OpenFailure,
+  WorkspaceState,
+  WorkspaceStore,
+} from "./model/store.ts";
+
+/** 읽기만 한다. 바꾸는 일은 이 조각이 내놓은 함수로 한다. */
+export function useWorkspace<T>(selector: (state: WorkspaceStore) => T): T {
+  return useStore(workspaceStore, selector);
+}
+
+export function getWorkspaceState(): WorkspaceStore {
+  return workspaceStore.getState();
+}
+
+export function dismissSwitchFailure(): void {
+  workspaceStore.setState({ switchFailure: null });
+}
+
+export function dismissAlert(): void {
+  workspaceStore.setState({ alert: null });
+}
+
+export function showAlert(alert: string): void {
+  workspaceStore.setState({ alert });
+}
+
+/** 연 문서를 고치는 중인 내용으로 바꿔 넣은 워크스페이스. 연 것이 없으면 null. */
+export function workspaceContents(state: WorkspaceStore) {
+  const session = state.view.phase === "open" ? state.view.session : null;
+  return session ? contentsOf(session, state.editing) : null;
+}
+
+export { sessionNow as getSession };

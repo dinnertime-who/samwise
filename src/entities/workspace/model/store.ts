@@ -1,0 +1,75 @@
+import { createStore } from "zustand/vanilla";
+import type { AppError, RecentWorkspace } from "../../../shared/api/index.ts";
+import type { ParseIssue } from "../../../shared/ui-spec/index.ts";
+import { type EditorState, INITIAL_STATE } from "./editing/index.ts";
+import type { Session } from "./session.ts";
+
+/** 워크스페이스를 열지 못한 이유. */
+export interface OpenFailure {
+  /** 열려던 폴더 */
+  path: string;
+  error: AppError;
+  /** 형식 검사에서 틀린 위치 */
+  issues: ParseIssue[];
+}
+
+export type WorkspaceState =
+  | { phase: "starting" }
+  | { phase: "start"; error?: OpenFailure }
+  | { phase: "opening"; name: string }
+  | { phase: "open"; session: Session };
+
+/**
+ * 문서를 떠나는 길. `lost`는 연 폴더가 없어진 경우이고, `switch`는 다른 문서,
+ * 프로젝트, 워크스페이스로 옮기는 경우다.
+ */
+export type LeaveIntent = "switch" | "close" | "lost";
+
+export type LeaveChoice = "retry" | "discard" | "cancel";
+
+/** 저장하지 못해 사용자에게 묻는 중. */
+export interface LeavePrompt {
+  intent: LeaveIntent;
+  /** null이면 밖의 내용과 겹쳐 있다. */
+  error: AppError | null;
+  answer(choice: LeaveChoice): void;
+}
+
+export interface WorkspaceStore {
+  view: WorkspaceState;
+  /** 최근 것부터. */
+  recent: RecentWorkspace[];
+  /** 지금 연 문서 */
+  editing: EditorState;
+  /** 다른 워크스페이스를 연 채로 있을 때, 열지 못한 이유 */
+  switchFailure: OpenFailure | null;
+  leavePrompt: LeavePrompt | null;
+  /** 늘어나면 프로젝트 메뉴를 연다. */
+  projectMenuRequest: number;
+  /** 작업 영역 위에 알릴 것 */
+  alert: string | null;
+}
+
+export const workspaceStore = createStore<WorkspaceStore>()(() => ({
+  view: { phase: "starting" },
+  recent: [],
+  editing: INITIAL_STATE,
+  switchFailure: null,
+  leavePrompt: null,
+  projectMenuRequest: 0,
+  alert: null,
+}));
+
+export function sessionNow(): Session | null {
+  const { view } = workspaceStore.getState();
+  return view.phase === "open" ? view.session : null;
+}
+
+/** 연 워크스페이스가 있을 때만 바꾼다. */
+export function updateSession(change: (session: Session) => Session): void {
+  const session = sessionNow();
+  if (!session) return;
+  workspaceStore.setState({
+    view: { phase: "open", session: change(session) },
+  });
+}

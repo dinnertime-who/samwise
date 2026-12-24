@@ -1,0 +1,97 @@
+import type { SpecRef } from "../../../shared/api/index.ts";
+import { refKey } from "../lib/ref-key.ts";
+import { hasUnsavedWork } from "./editing/index.ts";
+import { editor, markOpened } from "./editor.ts";
+import {
+  type LeaveChoice,
+  type LeaveIntent,
+  type LeavePrompt,
+  sessionNow,
+  workspaceStore,
+} from "./store.ts";
+
+export type LeaveOutcome = "saved" | "discarded" | null;
+
+function ask(
+  intent: LeaveIntent,
+  error: LeavePrompt["error"],
+): Promise<LeaveChoice> {
+  return new Promise((resolve) => {
+    workspaceStore.setState({
+      leavePrompt: {
+        intent,
+        error,
+        answer: (choice) => {
+          workspaceStore.setState({ leavePrompt: null });
+          resolve(choice);
+        },
+      },
+    });
+  });
+}
+
+async function run(intent: LeaveIntent): Promise<LeaveOutcome> {
+  for (;;) {
+    const result = await editor.leave();
+    if (result.ok) return "saved";
+    const error = result.reason === "failed" ? result.error : null;
+    const choice = await ask(intent, error);
+    if (choice === "discard") {
+      editor.discardAndClose();
+      return "discarded";
+    }
+    if (choice === "cancel") return null;
+    // 저장하지 못한 것은 `leave`가 다시 저장해 본다. 지워진 파일은 여기서 시도한다.
+    if (result.reason === "conflict") editor.retry();
+  }
+}
+
+let leaving = false;
+
+/**
+ * 문서를 떠나는 길은 모두 이 함수를 거친다. 저장을 끝내고, 못 하면 사용자에게 묻는다.
+ * null이면 떠나지 않는다.
+ */
+export async function settleDocument(
+  intent: LeaveIntent,
+): Promise<LeaveOutcome> {
+  if (leaving) return null;
+  leaving = true;
+  try {
+    return await run(intent);
+  } finally {
+    leaving = false;
+  }
+}
+
+/** 저장하지 못한 내용이 남아 있는지. */
+export function hasUnsaved(): boolean {
+  return hasUnsavedWork(editor.getState());
+}
+
+/** 거짓이면 지금 자리에 남아야 한다. 문서를 닫지는 않는다. */
+export async function leaveDocument(
+  intent: LeaveIntent = "switch",
+): Promise<boolean> {
+  return (await settleDocument(intent)) !== null;
+}
+
+/** `leaveDocument`가 참인 뒤에만 부른다. */
+export function closeDocument(): void {
+  editor.discardAndClose();
+}
+
+/** 앞의 문서를 저장한 뒤 연다. 거짓이면 열지 않았다. */
+export async function openDocument(ref: SpecRef): Promise<boolean> {
+  const state = editor.getState();
+  if (state.phase === "editing" && refKey(state.ref) === refKey(ref)) {
+    return true;
+  }
+  if (!(await leaveDocument())) return false;
+  const loaded = sessionNow()?.documents.get(refKey(ref));
+  if (!loaded) return false;
+  editor.discardAndClose();
+  markOpened();
+  editor.open(loaded);
+  return true;
+}
