@@ -15,7 +15,7 @@ import type { Id, Position, Viewport } from "../format/primitives.ts";
 import { createElement } from "./elements.ts";
 import { createId } from "./ids.ts";
 
-const DEFAULT_VIEWPORT: Viewport = { width: 1440, height: 900 };
+export const DEFAULT_VIEWPORT: Viewport = { width: 1440, height: 900 };
 
 function header(name: string) {
   return {

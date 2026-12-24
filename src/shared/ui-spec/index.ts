@@ -7,6 +7,7 @@ export {
   createScenario,
   createStep,
   createWorkspace,
+  DEFAULT_VIEWPORT,
 } from "./create/documents.ts";
 export { createComponentRef, createElement } from "./create/elements.ts";
 export { createId } from "./create/ids.ts";
@@ -151,3 +152,4 @@ export {
   type ElementReference,
   findElementReferences,
 } from "./usage/element-references.ts";
+export { pageViewports } from "./usage/page-viewports.ts";
