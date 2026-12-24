@@ -10,6 +10,7 @@ import { DEBUG } from "../shared/lib/debug";
 import { loadHomeFolder } from "../shared/lib/display-path";
 import App from "./app";
 import { guardClose } from "./close-guard";
+import { trackInputMode } from "./input-mode";
 import { bindInspection } from "./inspection-host";
 import { bindUndoKeys } from "./undo-keys";
 import "./styles/index.css";
@@ -21,6 +22,7 @@ async function start() {
     guardClose();
     bindInspection().catch((error) => showAlert(errorLine(error)));
     bindUndoKeys();
+    trackInputMode();
     if (DEBUG) (await import("./debug-hooks")).exposeDebugHooks();
     await loadHomeFolder().catch(() => {});
     openLastWorkspace();

@@ -35,6 +35,11 @@
     outline-offset: 2px;
   }
 
+  /* 마우스를 쓰는 동안 앱이 옮긴 초점은 표시하지 않는다. 글자를 치는 칸은 늘 표시한다. */
+  [data-pointer] :focus-visible:not(input, textarea) {
+    outline: none;
+  }
+
   dialog::backdrop {
     /* ::backdrop 은 일부 WebKit 에서 :root 변수를 물려받지 않아 값을 빌드 때 넣는다. */
     background: color-mix(
