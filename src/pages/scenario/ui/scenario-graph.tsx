@@ -23,6 +23,13 @@ import {
 } from "../../../widgets/page-flow";
 import { PlacePage } from "./place-page";
 
+/** 화면에 들어오며 초점을 잃었으면 페이지를 놓는 버튼에 둔다. */
+function focusEntry(element: HTMLElement | null): void {
+  if (element && document.activeElement === document.body) {
+    element.querySelector("button")?.focus();
+  }
+}
+
 /** 단계를 놓고 잇는 가운데의 그래프 */
 export function ScenarioGraph({
   viewKey,
@@ -106,12 +113,14 @@ export function ScenarioGraph({
       <EmptyState
         description="아직 단계가 없습니다."
         action={
-          <PlacePage
-            pages={project.pages}
-            label="시작 페이지 고르기"
-            primary
-            onPlace={place}
-          />
+          <div ref={focusEntry}>
+            <PlacePage
+              pages={project.pages}
+              label="시작 페이지 고르기"
+              primary
+              onPlace={place}
+            />
+          </div>
         }
       />
     );
@@ -130,7 +139,7 @@ export function ScenarioGraph({
       onConnect={join}
       onDelete={remove}
     >
-      <div className="absolute top-3 left-3 z-10">
+      <div ref={focusEntry} className="absolute top-3 left-3 z-10">
         <PlacePage
           pages={project.pages}
           label="페이지 놓기"
