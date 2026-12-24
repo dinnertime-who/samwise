@@ -2,6 +2,7 @@ import {
   type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
+  useEffect,
   useRef,
 } from "react";
 import {
@@ -12,6 +13,12 @@ import {
 } from "#kit/dialog";
 import { takenByComposition } from "../lib/composing";
 import { Button, IconButton } from "./button";
+
+/** 막을 눌러도 초점이 창에 남게 한다. 빠져나가면 Esc와 Tab이 창에 오지 않는다. */
+function keepFocus(event: MouseEvent) {
+  const target = event.target as Element;
+  if (target.closest("[data-slot=dialog-overlay]")) event.preventDefault();
+}
 
 /**
  * 화면을 막는 창의 틀. Esc는 `onClose`를 부르고, 바깥을 눌러서는 닫히지 않아 적던 것을 잃지
@@ -31,6 +38,12 @@ export function Modal({
 }) {
   const content = useRef<HTMLDivElement>(null);
   const before = useRef<Element | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    document.addEventListener("mousedown", keepFocus);
+    return () => document.removeEventListener("mousedown", keepFocus);
+  }, [open]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     // 창에서 연 고르기 목록의 키도 React를 따라 여기로 올라온다.
@@ -54,7 +67,8 @@ export function Modal({
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           before.current = document.activeElement;
-          if (content.current) firstFocus(content.current)?.focus();
+          const box = content.current;
+          if (box) (firstFocus(box) ?? box).focus();
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();

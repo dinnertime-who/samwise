@@ -59,9 +59,13 @@ test("Esc in an open list closes the list only", () => {
   expect(onClose).not.toHaveBeenCalled();
 });
 
-test("pressing outside keeps the dialog open", () => {
+test("pressing outside keeps the dialog open and the focus inside", () => {
   const onClose = open();
-  fireEvent.pointerDown(document.body);
-  fireEvent.click(document.body);
+  const overlay = document.querySelector("[data-slot=dialog-overlay]");
+  if (!overlay) throw new Error("막이 없습니다");
+  fireEvent.pointerDown(overlay);
+  // 기본 동작을 막지 않으면 브라우저가 초점을 창 밖으로 옮긴다.
+  expect(fireEvent.mouseDown(overlay)).toBe(false);
+  fireEvent.click(overlay);
   expect(onClose).not.toHaveBeenCalled();
 });
