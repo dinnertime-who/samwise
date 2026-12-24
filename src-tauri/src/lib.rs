@@ -2,6 +2,7 @@
 mod dev_driver;
 mod error;
 mod inspector;
+mod spec_files;
 
 pub fn run() {
     tauri::Builder::default()
