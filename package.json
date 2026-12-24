@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:inspector": "tsc -p inspector && vite build --config inspector/vite.config.ts && node scripts/prepare-inspector.mjs",
+    "build:app-driver": "tauri build --debug --no-bundle",
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run",

@@ -1,0 +1,188 @@
+//! 실제 앱 화면(WebKit)을 바깥에서 조작하고 확인하는 개발용 실행기.
+//!
+//! macOS의 WebKit 화면에는 표준 자동화 도구가 없다. `--dev-driver`로 앱을 켜면 표준 입력에서
+//! 명령을 한 줄에 JSON 하나씩 받고, 결과를 표준 출력에 같은 순서로 한 줄씩 적는다.
+//! 부르는 쪽은 `scripts/app-driver.mjs`다. 배포용 빌드에는 들어가지 않는다.
+
+use std::io::BufRead;
+use std::sync::mpsc::{Sender, channel};
+
+use block2::RcBlock;
+use objc2::rc::Retained;
+use objc2::runtime::AnyObject;
+use objc2::{AnyThread, MainThreadMarker, MainThreadOnly};
+use objc2_app_kit::{
+    NSApplication, NSBitmapImageFileType, NSBitmapImageRep, NSEvent, NSEventModifierFlags,
+    NSEventType, NSImage,
+};
+use objc2_foundation::{NSDictionary, NSError, NSPoint, NSString};
+use objc2_web_kit::{WKContentWorld, WKWebView};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager};
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+enum Command {
+    /// 비동기 함수의 본문으로 실행하고 `return`한 값을 돌려준다.
+    Evaluate { script: String },
+    /// 화면을 PNG로 저장한다.
+    Snapshot { path: String },
+    /// 창에 진짜 키 입력을 보낸다.
+    #[serde(rename_all = "camelCase")]
+    Key {
+        key_code: u16,
+        characters: String,
+        #[serde(default)]
+        modifiers: Vec<Modifier>,
+    },
+}
+
+#[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+enum Modifier {
+    Command,
+    Shift,
+    Option,
+    Control,
+}
+
+type Reply = Result<Value, String>;
+
+pub fn run_from_args(app: &AppHandle) {
+    if !std::env::args().any(|arg| arg == "--dev-driver") {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+            let reply = match execute(&app, &line) {
+                Ok(value) => json!({ "ok": value }),
+                Err(message) => json!({ "error": message }),
+            };
+            println!("{reply}");
+        }
+        app.exit(0);
+    });
+}
+
+fn execute(app: &AppHandle, line: &str) -> Reply {
+    let command = serde_json::from_str(line).map_err(|error| error.to_string())?;
+    let window = app.get_webview_window("main").ok_or("창이 없습니다")?;
+    let (sender, receiver) = channel();
+    let sent = window.with_webview(move |webview| {
+        // SAFETY: macOS에서 inner()는 창이 살아 있는 동안 유효한 WKWebView다.
+        let webview: &WKWebView = unsafe { &*webview.inner().cast() };
+        match command {
+            Command::Evaluate { script } => evaluate(webview, &script, sender),
+            Command::Snapshot { path } => snapshot(webview, path, sender),
+            Command::Key {
+                key_code,
+                characters,
+                modifiers,
+            } => {
+                let _ = sender.send(press_key(webview, key_code, &characters, &modifiers));
+            }
+        }
+    });
+    sent.map_err(|error| error.to_string())?;
+    receiver.recv().map_err(|error| error.to_string())?
+}
+
+fn evaluate(webview: &WKWebView, script: &str, sender: Sender<Reply>) {
+    let body = format!("return JSON.stringify(await (async () => {{ {script}\n}})() ?? null)");
+    let done = RcBlock::new(move |value: *mut AnyObject, error: *mut NSError| {
+        // SAFETY: WebKit은 끝난 뒤 두 값 중 하나를 준다. 값은 위에서 문자열로 바꿨다.
+        let reply = match unsafe { (value.as_ref(), error.as_ref()) } {
+            (_, Some(error)) => Err(describe(error)),
+            (Some(value), None) => value
+                .downcast_ref::<NSString>()
+                .ok_or_else(|| "문자열이 아닌 결과".to_owned())
+                .and_then(|text| {
+                    serde_json::from_str(&text.to_string()).map_err(|error| error.to_string())
+                }),
+            (None, None) => Ok(Value::Null),
+        };
+        let _ = sender.send(reply);
+    });
+    let main_thread = MainThreadMarker::new().expect("with_webview는 메인 스레드에서 부른다");
+    // SAFETY: 메인 스레드이고 인자를 넘기지 않는다.
+    unsafe {
+        webview.callAsyncJavaScript_arguments_inFrame_inContentWorld_completionHandler(
+            &NSString::from_str(&body),
+            None,
+            None,
+            &WKContentWorld::pageWorld(main_thread),
+            Some(&done),
+        );
+    }
+}
+
+/// 자바스크립트 오류의 내용은 `userInfo`에만 있다.
+fn describe(error: &NSError) -> String {
+    let message = error
+        .userInfo()
+        .objectForKey(&NSString::from_str("WKJavaScriptExceptionMessage"))
+        .and_then(|value| value.downcast::<NSString>().ok());
+    message
+        .unwrap_or_else(|| error.localizedDescription())
+        .to_string()
+}
+
+fn snapshot(webview: &WKWebView, path: String, sender: Sender<Reply>) {
+    let done = RcBlock::new(move |image: *mut NSImage, error: *mut NSError| {
+        // SAFETY: WebKit은 끝난 뒤 두 값 중 하나를 준다.
+        let reply = match unsafe { (image.as_ref(), error.as_ref()) } {
+            (Some(image), _) => write_png(image, &path).map(|()| Value::Null),
+            (None, Some(error)) => Err(describe(error)),
+            (None, None) => Err("이미지를 받지 못했습니다".to_owned()),
+        };
+        let _ = sender.send(reply);
+    });
+    // SAFETY: 메인 스레드에서 부른다.
+    unsafe { webview.takeSnapshotWithConfiguration_completionHandler(None, &done) };
+}
+
+fn write_png(image: &NSImage, path: &str) -> Result<(), String> {
+    let tiff = image
+        .TIFFRepresentation()
+        .ok_or("이미지를 읽지 못했습니다")?;
+    let bitmap = NSBitmapImageRep::initWithData(NSBitmapImageRep::alloc(), &tiff)
+        .ok_or("이미지를 읽지 못했습니다")?;
+    // SAFETY: 빈 속성을 넘긴다.
+    let png: Option<Retained<_>> = unsafe {
+        bitmap.representationUsingType_properties(NSBitmapImageFileType::PNG, &NSDictionary::new())
+    };
+    let png = png.ok_or("PNG로 바꾸지 못했습니다")?;
+    std::fs::write(path, png.to_vec()).map_err(|error| error.to_string())
+}
+
+fn press_key(
+    webview: &WKWebView,
+    key_code: u16,
+    characters: &str,
+    modifiers: &[Modifier],
+) -> Reply {
+    let window = webview.window().ok_or("창이 없습니다")?;
+    let application = NSApplication::sharedApplication(webview.mtm());
+    let characters = NSString::from_str(characters);
+    let flags = modifiers
+        .iter()
+        .fold(NSEventModifierFlags::empty(), |flags, modifier| {
+            flags
+                | match modifier {
+                    Modifier::Command => NSEventModifierFlags::Command,
+                    Modifier::Shift => NSEventModifierFlags::Shift,
+                    Modifier::Option => NSEventModifierFlags::Option,
+                    Modifier::Control => NSEventModifierFlags::Control,
+                }
+        });
+    for kind in [NSEventType::KeyDown, NSEventType::KeyUp] {
+        let event = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
+            kind, NSPoint::ZERO, flags, 0.0, window.windowNumber(), None, &characters, &characters, false, key_code,
+        );
+        let event = event.ok_or("키 입력을 만들지 못했습니다")?;
+        application.sendEvent(&event);
+    }
+    Ok(Value::Null)
+}

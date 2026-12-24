@@ -28,6 +28,7 @@
 - `pnpm build`: 타입 검사와 프론트엔드 빌드
 - `pnpm tauri build`: 배포용 앱 빌드
 - `pnpm build:inspector`: 검수기(`inspector/`)를 묶고 Node, playwright-core와 함께 `src-tauri/`에 둔다. 이 파일들이 없으면 Rust가 컴파일되지 않으므로 `cargo` 명령을 직접 쓰기 전에 한 번 실행한다
+- `pnpm build:app-driver`: 실제 앱(WebKit)을 스크립트로 조작할 수 있는 개발용 빌드. `scripts/app-driver.mjs`의 `launchApp()`으로 켜서 화면을 읽고, 키를 누르고, 사진을 찍는다. `home`을 넘기면 사용자의 앱 데이터를 쓰지 않는다
 - `pnpm test`: Vitest 실행. Rust 테스트는 `src-tauri/`에서 `cargo test`
 - `pnpm check`: Biome 린트, 포맷, import 정렬 검사
 - `pnpm check:fix`: 위 검사에서 자동 수정 가능한 항목 수정
