@@ -12,7 +12,8 @@ import type {
 
 /** 고치는 문서 하나와 그것을 펼친 결과 */
 export interface SpecContext {
-  document: Editable;
+  /** 컴포넌트와 페이지 문서에는 이름이 있다. */
+  document: Editable & { name?: string };
   host: ExpandHost;
   expansion: Expansion;
   library: WorkspaceContents;

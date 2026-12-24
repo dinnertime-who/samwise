@@ -39,7 +39,7 @@ export function ColorField({
   });
 
   return (
-    <div className="flex h-7.5 w-full min-w-0 items-center gap-1.5 rounded-control border border-field bg-panel pl-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink has-[input:focus-visible]:outline-offset-2">
+    <div className="flex h-7.5 w-full min-w-0 items-center gap-1 rounded-control border border-field bg-panel pl-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink has-[input:focus-visible]:outline-offset-2">
       <span
         aria-hidden="true"
         className="size-3.5 shrink-0 rounded-inner border border-field"

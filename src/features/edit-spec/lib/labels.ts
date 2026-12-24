@@ -30,6 +30,11 @@ export function defaultName(
   if (target?.type === "placement") {
     return target.component?.document.name ?? "없는 컴포넌트";
   }
+  // 요소 하나뿐인 컴포넌트의 그 요소는 컴포넌트 자신이다.
+  const { spec, name } = context.document;
+  if (path === spec.root && Object.keys(spec.elements).length === 1 && name) {
+    return name;
+  }
   const origin = context.expansion.origins[path];
   const placed = origin?.placements.filter((item) => item.path === path).pop();
   if (placed) {

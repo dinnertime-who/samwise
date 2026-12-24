@@ -115,7 +115,7 @@ export function ComponentList({
   };
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+    <div className="flex min-h-0 flex-1 flex-col">
       <PanelHeader
         title="컴포넌트"
         actions={
@@ -163,40 +163,42 @@ export function ComponentList({
               onChange={(sort) => changeListState({ sort })}
             />
           </div>
-          {shown.length === 0 && blocked.length === 0 && (
-            <EmptyState
-              description="맞는 항목 없음"
-              action={
-                <Button
-                  onClick={() => {
-                    setQuery(null);
-                    changeListState({ scope: "all" });
-                  }}
-                >
-                  검색어와 필터 지우기
-                </Button>
-              }
+          <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+            {shown.length === 0 && blocked.length === 0 && (
+              <EmptyState
+                description="맞는 항목 없음"
+                action={
+                  <Button
+                    onClick={() => {
+                      setQuery(null);
+                      changeListState({ scope: "all" });
+                    }}
+                  >
+                    검색어와 필터 지우기
+                  </Button>
+                }
+              />
+            )}
+            <Tree
+              label="컴포넌트"
+              groups={groups.map((group) => ({
+                id: group.id,
+                title: group.title,
+                items: group.items.map((item) => ({
+                  id: item.key,
+                  label: item.name,
+                  icon: item.icon,
+                  tag: tagOf(item.owner),
+                })),
+              }))}
+              openId={shown.find((item) => item.ref?.id === openId)?.key}
+              onOpen={(key) => {
+                const ref = shown.find((item) => item.key === key)?.ref;
+                if (ref) onOpen(ref);
+              }}
             />
-          )}
-          <Tree
-            label="컴포넌트"
-            groups={groups.map((group) => ({
-              id: group.id,
-              title: group.title,
-              items: group.items.map((item) => ({
-                id: item.key,
-                label: item.name,
-                icon: item.icon,
-                tag: tagOf(item.owner),
-              })),
-            }))}
-            openId={shown.find((item) => item.ref?.id === openId)?.key}
-            onOpen={(key) => {
-              const ref = shown.find((item) => item.key === key)?.ref;
-              if (ref) onOpen(ref);
-            }}
-          />
-          <Blocked items={blocked} />
+            <Blocked items={blocked} />
+          </div>
         </>
       )}
     </div>
