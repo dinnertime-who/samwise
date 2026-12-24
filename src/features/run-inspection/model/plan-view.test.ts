@@ -73,4 +73,17 @@ describe("확인 창의 달라진 것", () => {
       "선택자 없음 → '#new'",
     ]);
   });
+
+  it("없어진 행동과 새 행동을 따로 적는다", () => {
+    const short = plan(null, "a");
+    short.approval.steps[0]?.actions.pop();
+    short.display.steps[0]?.actions.pop();
+    const kinds = (now: RunPlan, before: RunPlan) =>
+      changeGroups(now, before)?.[0]?.lines.map((line) => [
+        line.kind,
+        line.text,
+      ]);
+    expect(kinds(short, plan(null, "a"))).toEqual([["없어짐", "로그인 누름"]]);
+    expect(kinds(plan(null, "a"), short)).toEqual([["추가", "로그인 누름"]]);
+  });
 });

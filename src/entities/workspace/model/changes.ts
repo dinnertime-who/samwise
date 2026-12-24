@@ -50,7 +50,8 @@ async function leaveLostProject(
     if (outcome === "saved") return "saved";
     return outcome === "discarded" ? "left" : "stay";
   }
-  return (await leaveDocument()) ? "left" : "stay";
+  // 폴더가 이미 없어졌으므로 바꾸지 못하게 막은 동안에도 떠난다.
+  return (await leaveDocument("document")) ? "left" : "stay";
 }
 
 /** 워크스페이스를 처음부터 다시 읽는다. 읽지 못하면 이유를 알리고 session을 그대로 둔다. */
