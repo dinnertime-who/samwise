@@ -12,13 +12,16 @@ export function SaveStatusView() {
   const save = editing.phase === "editing" ? editing.save : null;
 
   if (editing.phase === "editing" && save?.type === "failed") {
-    const { message, detail } = describeError(save.error);
-    const why = `${fileName(editing.ref)}: ${[message, detail].filter(Boolean).join(". ")}`;
+    const { message, next, detail } = describeError(save.error);
+    // 앞부분만 보여도 할 일이 읽히게 두고, 전체는 마우스를 올리면 나온다.
+    const why = [next, fileName(editing.ref), message, detail]
+      .filter(Boolean)
+      .join(". ");
     return (
       <span role="alert" className="flex min-w-0 items-center gap-1.5">
         <Icon name="close" size={14} className="shrink-0 text-actual" />
         <span className="shrink-0 font-semibold text-actual">저장 못 함</span>
-        <Truncate text={why} className="max-w-44 text-actual" />
+        <Truncate text={why} className="max-w-56 text-actual" />
         <span data-tauri-drag-region="false">
           <Button size="sm" variant="text" onClick={retrySave}>
             다시 시도

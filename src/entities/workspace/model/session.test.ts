@@ -16,6 +16,7 @@ import { contentsOf, duplicateComponents } from "./contents.ts";
 import type { EditorState } from "./editing/index.ts";
 import {
   applyChanges,
+  applyLoaded,
   buildSession,
   deriveSession,
   type Session,
@@ -181,6 +182,28 @@ test("밖에서 깨진 파일은 빠지고, 고치면 돌아오고, 지우면 �
   expect(contentsOf(fixed, null).projects[0]?.pages[0]?.name).toBe("새 로그인");
   expect(fixed.problems).toEqual([]);
   expect(contentsOf(removed, null).projects[0]?.pages).toEqual([]);
+});
+
+test("우리가 저장해 고친 파일의 문제는 사라진다", () => {
+  const session = open({
+    files: [file({ kind: "project", projectId: project.id }, project)],
+    problems: [
+      {
+        path: `projects/admin/pages/${page.id}.json`,
+        reason: "invalidJson",
+        projectFolder: "admin",
+      },
+    ],
+  });
+
+  const saved = applyLoaded(session, {
+    ref: pageRef,
+    hash: "h",
+    modifiedAt: 1,
+    document: page,
+  });
+
+  expect(saved.problems).toEqual([]);
 });
 
 test("연 문서는 고치는 중인 내용을 쓰고, 같은 입력에는 같은 객체를 준다", () => {

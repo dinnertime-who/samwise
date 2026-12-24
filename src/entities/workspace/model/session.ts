@@ -11,6 +11,7 @@ import {
   type Id,
   type ParseIssue,
   parseDocument,
+  type UnreadableFile,
 } from "../../../shared/ui-spec/index.ts";
 import { type RefKey, refKey } from "../lib/ref-key.ts";
 import type { Loaded } from "./editing/index.ts";
@@ -63,6 +64,43 @@ export interface Session extends SessionSource {
 export type SessionResult =
   | { ok: true; session: Session }
   | { ok: false; error: AppError; issues: ParseIssue[] };
+
+const KINDS: Record<string, UnreadableFile["kind"]> = {
+  components: "component",
+  pages: "page",
+  roles: "role",
+  scenarios: "scenario",
+};
+
+const ID = /^[a-z0-9]{1,64}$/;
+
+/** `components/x.json`이나 `projects/<폴더>/pages/x.json` 같은 문제의 위치를 나눈다. */
+export function locate(entries: ProjectEntry[], path: string): UnreadableFile {
+  const parts = path.split("/");
+  let projectId: Id | null = null;
+  if (parts[0] === "projects") {
+    projectId = entries.find(({ folder }) => folder === parts[1])?.id ?? null;
+    parts.splice(0, 2);
+  }
+  const kind = KINDS[parts[0] ?? ""];
+  if (!kind) return { kind: "project", projectId, id: null };
+  const stem = parts[1]?.replace(/\.json$/, "") ?? "";
+  return { kind, projectId, id: ID.test(stem) ? stem : null };
+}
+
+/** `path`의 문제가 `ref`의 파일에 관한 것인지. */
+function concerns(
+  entries: ProjectEntry[],
+  path: string,
+  ref: SpecRef,
+): boolean {
+  if (ref.kind === "workspace") return false;
+  const at = locate(entries, path);
+  if (at.kind !== ref.kind || at.projectId !== ref.projectId) return false;
+  return ref.kind === "project"
+    ? path.endsWith("/project.json")
+    : at.id === ref.id;
+}
 
 function problemOf(
   source: SessionSource,
@@ -165,6 +203,10 @@ function draftOf(source: SessionSource): Draft {
 function put(draft: Draft, loaded: Loaded): void {
   const { ref } = loaded;
   draft.formatProblems.delete(refKey(ref));
+  // 우리가 저장해 고친 파일은 다시 읽으라는 알림이 오지 않는다.
+  draft.fileProblems = draft.fileProblems.filter(
+    ({ path }) => !concerns(draft.entries, path, ref),
+  );
   if (ref.kind === "workspace") {
     draft.workspace = loaded as Loaded<"workspace">;
   } else if (ref.kind === "project") {

@@ -10,45 +10,18 @@ import type {
 } from "../../../shared/ui-spec/index.ts";
 import { refKey } from "../lib/ref-key.ts";
 import type { EditorState, Loaded } from "./editing/index.ts";
-import type { DocumentFileKind, Problem, Session } from "./session.ts";
-
-const KINDS: Record<string, UnreadableFile["kind"]> = {
-  components: "component",
-  pages: "page",
-  roles: "role",
-  scenarios: "scenario",
-};
-
-const ID = /^[a-z0-9]{1,64}$/;
-
-/** `components/x.json`이나 `projects/<폴더>/pages/x.json` 같은 문제의 위치를 나눈다. */
-function fromPath(
-  path: string,
-  idOfFolder: (folder: string) => Id | null,
-): UnreadableFile {
-  const parts = path.split("/");
-  let projectId: Id | null = null;
-  if (parts[0] === "projects") {
-    projectId = parts[1] ? idOfFolder(parts[1]) : null;
-    parts.splice(0, 2);
-  }
-  const kind = KINDS[parts[0] ?? ""];
-  if (!kind) return { kind: "project", projectId, id: null };
-  const stem = parts[1]?.replace(/\.json$/, "") ?? "";
-  return { kind, projectId, id: ID.test(stem) ? stem : null };
-}
+import {
+  type DocumentFileKind,
+  locate,
+  type Problem,
+  type Session,
+} from "./session.ts";
 
 function unreadableOf(
   session: Session,
   problem: Problem,
 ): UnreadableFile | null {
-  if (problem.type === "file") {
-    return fromPath(
-      problem.path,
-      (folder) =>
-        session.entries.find((entry) => entry.folder === folder)?.id ?? null,
-    );
-  }
+  if (problem.type === "file") return locate(session.entries, problem.path);
   const { ref } = problem;
   if (ref.kind === "workspace") return null;
   return {

@@ -1,5 +1,5 @@
 import {
-  errorLine,
+  describeError,
   type LeavePrompt,
   useWorkspace,
 } from "../../../entities/workspace";
@@ -12,6 +12,16 @@ const DISCARD: Record<LeavePrompt["intent"], string> = {
   close: "저장하지 않고 계속",
   lost: "저장하지 않고 계속",
 };
+
+function Reason({ error }: { error: unknown }) {
+  const { next, detail } = describeError(error);
+  return (
+    <>
+      <p className="mt-1 break-all text-actual">{detail}</p>
+      <p className="mt-1">{next}</p>
+    </>
+  );
+}
 
 /** 저장하지 못해 문서를 떠날 수 없을 때 고른다. */
 export function LeaveDialog() {
@@ -61,9 +71,7 @@ export function LeaveDialog() {
       }
     >
       <p>{name}의 고친 내용이 저장되지 않았습니다.</p>
-      {prompt.error && !lost && (
-        <p className="mt-1 break-all text-actual">{errorLine(prompt.error)}</p>
-      )}
+      {prompt.error && !lost && <Reason error={prompt.error} />}
     </Dialog>
   );
 }

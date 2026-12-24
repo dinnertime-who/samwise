@@ -28,6 +28,8 @@ enum Command {
     Evaluate { script: String },
     /// 화면을 PNG로 저장한다.
     Snapshot { path: String },
+    /// 창의 닫기 단추를 누른다.
+    CloseWindow,
     /// 창 크기를 바꾼다(논리 픽셀).
     Resize { width: f64, height: f64 },
     /// 창에 진짜 키 입력을 보낸다.
@@ -83,6 +85,9 @@ fn execute(app: &AppHandle, line: &str) -> Reply {
         match command {
             Command::Evaluate { script } => evaluate(webview, &script, sender),
             Command::Snapshot { path } => snapshot(webview, path, sender),
+            Command::CloseWindow => {
+                let _ = sender.send(close_window(webview));
+            }
             // 창 크기는 웹뷰 없이 위에서 바꿨다.
             Command::Resize { .. } => {}
             Command::Key {
@@ -166,6 +171,11 @@ fn write_png(image: &NSImage, path: &str) -> Result<(), String> {
     std::fs::write(path, png.to_vec()).map_err(|error| error.to_string())
 }
 
+fn close_window(webview: &WKWebView) -> Reply {
+    webview.window().ok_or("창이 없습니다")?.performClose(None);
+    Ok(Value::Null)
+}
+
 fn press_key(
     webview: &WKWebView,
     key_code: u16,
@@ -191,7 +201,12 @@ fn press_key(
             kind, NSPoint::ZERO, flags, 0.0, window.windowNumber(), None, &characters, &characters, false, key_code,
         );
         let event = event.ok_or("키 입력을 만들지 못했습니다")?;
-        application.sendEvent(&event);
+        // 뒤에서 켠 창은 키 창이 아니라 `sendEvent`가 ⌘ 조합을 메뉴에만 준다. 앞에 있는 창처럼
+        // 화면에 먼저 준다.
+        let command = modifiers.iter().any(|m| matches!(m, Modifier::Command));
+        if !(command && window.performKeyEquivalent(&event)) {
+            application.sendEvent(&event);
+        }
     }
     Ok(Value::Null)
 }

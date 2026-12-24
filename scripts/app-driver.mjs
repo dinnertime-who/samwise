@@ -66,6 +66,7 @@ export function launchApp({ home } = {}) {
     evaluate,
     snapshot: (path) => send({ type: "snapshot", path }),
     resize: (width, height) => send({ type: "resize", width, height }),
+    closeWindow: () => send({ type: "closeWindow" }),
     /** 앱이 꺼지면 끝난다. */
     exited,
     press: (key, modifiers = []) => {
