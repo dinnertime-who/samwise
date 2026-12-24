@@ -52,14 +52,15 @@ pub fn reset_project_id(store: &SpecStore, folder: &str) -> Result<OpenedWorkspa
         return Err(AppError::FileMissing(display));
     }
     let text = fs::read_to_string(&path).map_err(|error| AppError::read_failed(&path, error))?;
+    let hash = hash_of(text.as_bytes());
     let replaced = replace_id(&text, &Id::random()?).map_err(|reason| match reason {
         ProblemReason::NewerFormat => AppError::NewerFormat(display.clone()),
         reason => AppError::FileInvalid {
             path: display.clone(),
             reason,
+            hash: hash.clone(),
         },
     })?;
-    let hash = hash_of(text.as_bytes());
     write_file(locked.root(), &relative, replaced.as_bytes(), Some(&hash))?;
     let scan = locked.rescan()?;
     Ok(OpenedWorkspace::new(locked.root(), scan))

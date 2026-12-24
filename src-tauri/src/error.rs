@@ -27,8 +27,13 @@ pub enum AppError {
     InvalidName(String),
     #[error("저장할 내용이 올바르지 않습니다")]
     InvalidSpec(ProblemReason),
+    /// `hash`는 `FileChanged`와 같다.
     #[error("파일을 열 수 없습니다: {path}")]
-    FileInvalid { path: String, reason: ProblemReason },
+    FileInvalid {
+        path: String,
+        reason: ProblemReason,
+        hash: String,
+    },
     #[error("링크는 열거나 쓰지 않습니다: {0}")]
     Symlink(String),
     /// `hash`는 지금 디스크에 있는 내용의 해시다. 이 값으로 다시 저장하면 덮어쓴다.
@@ -98,14 +103,18 @@ impl AppError {
 
 impl Serialize for AppError {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
-        let mut state = serializer.serialize_struct("AppError", 3)?;
+        let mut state = serializer.serialize_struct("AppError", 4)?;
         state.serialize_field("code", self.code())?;
         state.serialize_field("message", &self.to_string())?;
         match self {
             Self::FileChanged { hash, .. } => state.serialize_field("hash", hash)?,
-            Self::WorkspaceBroken(reason)
-            | Self::InvalidSpec(reason)
-            | Self::FileInvalid { reason, .. } => state.serialize_field("reason", reason)?,
+            Self::FileInvalid { reason, hash, .. } => {
+                state.serialize_field("reason", reason)?;
+                state.serialize_field("hash", hash)?;
+            }
+            Self::WorkspaceBroken(reason) | Self::InvalidSpec(reason) => {
+                state.serialize_field("reason", reason)?;
+            }
             _ => {}
         }
         state.end()

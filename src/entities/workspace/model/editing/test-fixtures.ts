@@ -90,7 +90,10 @@ export class FakeDisk {
     if (text === undefined) throw appError("fileMissing");
     if (isNewer(text)) throw appError("newerFormat");
     if (!header(text)) {
-      throw { ...appError("fileInvalid"), reason: "invalidJson" };
+      throw {
+        ...appError("fileInvalid", hashOf(text)),
+        reason: "invalidJson",
+      };
     }
     return { ref, hash: hashOf(text), modifiedAt: 1, text };
   }

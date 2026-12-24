@@ -138,8 +138,8 @@ export function createEditor(ports: EditorPorts): Editor {
   }
 
   async function read(effect: Extract<Effect, { type: "read" }>) {
-    const { session, readId, ref, draftText } = effect;
-    const result = await readOutside(ports, ref, draftText);
+    const { session, readId, ref } = effect;
+    const result = await readOutside(ports, ref);
     dispatch({ type: "outsideRead", session, readId, result });
   }
 

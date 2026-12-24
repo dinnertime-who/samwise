@@ -48,7 +48,7 @@ export function startSave(state: Editing, recheck = false): Step {
 
 /** 밖의 파일을 읽는다. 겹친 상태면 고를 것을 그대로 보여준 채 읽는다. */
 export function startRead(state: Editing): Step {
-  const { session, ref, draft, save } = state;
+  const { session, ref, save } = state;
   const readId = state.lastReadId + 1;
   const next: SaveStatus =
     save.type === "conflict"
@@ -56,7 +56,7 @@ export function startRead(state: Editing): Step {
       : { type: "checking", readId };
   return {
     state: { ...state, save: next, lastReadId: readId },
-    effects: [{ type: "read", session, readId, ref, draftText: draft.text }],
+    effects: [{ type: "read", session, readId, ref }],
   };
 }
 

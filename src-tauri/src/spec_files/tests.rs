@@ -171,6 +171,8 @@ fn saves_over_a_broken_outside_file_with_the_reported_hash() {
     else {
         panic!("바뀐 파일을 알려야 한다");
     };
+    let read = fixture.store.locked().unwrap().read(&page("a"));
+    assert!(matches!(read, Err(AppError::FileInvalid { hash: on_read, .. }) if on_read == hash));
     fixture
         .save(&page("a"), &text("a", "내 것"), Some(&hash))
         .unwrap();

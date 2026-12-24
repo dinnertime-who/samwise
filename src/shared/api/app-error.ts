@@ -29,7 +29,7 @@ export type AppErrorCode =
 export interface AppError {
   code: AppErrorCode;
   message: string;
-  /** `fileChanged`일 때 지금 디스크의 해시. 이 값으로 다시 저장하면 덮어쓴다. */
+  /** `fileChanged`, `fileInvalid`일 때 지금 디스크의 해시. 이 값으로 다시 저장하면 덮어쓴다. */
   hash?: string;
   /** `workspaceBroken`, `invalidSpec`, `fileInvalid`의 이유. */
   reason?: ProblemReason;

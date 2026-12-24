@@ -237,17 +237,18 @@ impl Locked<'_> {
         let path = self.root().join(&relative);
         let display = path.display().to_string();
         let file = read_file(&path)?.ok_or_else(|| AppError::FileMissing(display.clone()))?;
+        let hash = hash_of(&file.bytes);
         let invalid = |reason| match reason {
             ProblemReason::NewerFormat => AppError::NewerFormat(display.clone()),
             reason => AppError::FileInvalid {
                 path: display.clone(),
                 reason,
+                hash: hash.clone(),
             },
         };
         if parse_header(&file.bytes).map_err(invalid)? != *self.expected_id(spec_ref) {
             return Err(invalid(ProblemReason::IdMismatch));
         }
-        let hash = hash_of(&file.bytes);
         let text = String::from_utf8(file.bytes).map_err(|_| invalid(ProblemReason::Unreadable))?;
         Ok(SpecFile {
             spec_ref: spec_ref.clone(),

@@ -129,7 +129,7 @@ export type Effect =
       snapshot: Snapshot;
       expectedHash: string | null;
     }
-  | ({ type: "read"; ref: SpecRef; draftText: string } & ReadTicket)
+  | ({ type: "read"; ref: SpecRef } & ReadTicket)
   | { type: "startTimer" }
   | { type: "cancelTimer" };
 
