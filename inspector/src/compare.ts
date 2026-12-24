@@ -14,6 +14,7 @@ import type {
 } from "../../src/shared/inspection/index.ts";
 import type { ElementPath } from "../../src/shared/ui-spec/index.ts";
 import { comparedElements, scopes } from "./design/elements.ts";
+import { shownBoxes } from "./shown.ts";
 import { type Anchor, anchors, containingLists } from "./vertical.ts";
 
 export interface CompareRequest {
@@ -84,24 +85,26 @@ interface Layout {
 
 function compareGeometry(
   differ: Difference,
-  { element, design, actual }: Pair,
+  pair: Pair,
   { anchors, holdsList }: Layout,
 ): void {
-  differ("x", design.box.x, actual.box.x);
-  differ("width", design.box.width, actual.box.width);
+  const { element } = pair;
+  const { design, actual } = shownBoxes(element, pair);
+  differ("x", design.x, actual.x);
+  differ("width", design.width, actual.width);
   const anchor = anchors.get(element.path);
   if (anchor === undefined) {
-    differ("y", design.box.y, actual.box.y);
+    differ("y", design.y, actual.y);
   } else if (anchor) {
     differ(
       "offsetY",
-      design.box.y - anchor.design,
-      actual.box.y - anchor.actual,
+      design.y - anchor.design,
+      actual.y - anchor.actual,
       anchor.path,
     );
   }
   if (element.mark !== "dynamicList" && !holdsList.has(element.path)) {
-    differ("height", design.box.height, actual.box.height);
+    differ("height", design.height, actual.height);
   }
 }
 
@@ -124,6 +127,8 @@ function compareDrawnText(differ: Difference, pair: Pair): void {
   }
   if (!(wanted.box && found.box)) return;
   differ("fonts", wanted.fonts, found.fonts);
+  // 글자가 그려진 자리를 요소의 자리로 본 것은 위에서 비교했다.
+  if (shownBoxes(element, pair).byText) return;
   // 요소의 위치는 따로 비교하므로 글자는 요소 안에서의 위치를 본다.
   differ("textX", wanted.box.x - design.box.x, found.box.x - actual.box.x);
   differ("textY", wanted.box.y - design.box.y, found.box.y - actual.box.y);

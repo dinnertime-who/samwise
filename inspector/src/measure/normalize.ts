@@ -92,16 +92,31 @@ export function toShadows(shadows: RawLooks["shadows"]): Shadow[] {
   });
 }
 
-/** 아무것도 바꾸지 않는 변형은 없는 것이다. */
+/** 옮기기만 하는 행렬인지. 옮긴 것은 위치에 드러난다. */
+function onlyMoves(matrix: string): boolean {
+  const found = matrix.match(/^matrix(3d)?\(([^)]+)\)$/);
+  if (!found?.[2]) return false;
+  const values = found[2].split(",").map(Number);
+  const [size, moved] = found[1] ? [16, [12, 13, 14]] : [6, [4, 5]];
+  const columns = found[1] ? 4 : 2;
+  return (
+    values.length === size &&
+    values.every(
+      (value, index) =>
+        (moved as number[]).includes(index) ||
+        value === (index % (columns + 1) === 0 ? 1 : 0),
+    )
+  );
+}
+
+/** 위치만 바꾸거나 아무것도 바꾸지 않는 변형은 없는 것이다. */
 export function toTransforms(values: string[]): string[] {
-  const identity = [
-    "matrix matrix(1, 0, 0, 1, 0, 0)",
-    "matrix matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)",
-    "translate 0px",
-    "scale 1",
-    "rotate 0deg",
-  ];
-  return values.filter((value) => !identity.includes(value));
+  return values.filter((value) => {
+    const [name, ...rest] = value.split(" ");
+    if (name === "translate") return false;
+    if (name === "matrix") return !onlyMoves(rest.join(" "));
+    return value !== "scale 1" && value !== "rotate 0deg";
+  });
 }
 
 const toBox = ({ x, y, width, height }: RawBox): Box => ({
@@ -160,18 +175,24 @@ function toText(
 export function toMeasured(raw: RawElement, screen: Screen): Measured {
   const box = toBox(raw.box);
   const [top, right, bottom, left] = raw.borders.map(toBorder);
+  const borders = {
+    top: top ?? null,
+    right: right ?? null,
+    bottom: bottom ?? null,
+    left: left ?? null,
+  };
+  const background = toRgba(raw.background);
+  const shadows = toShadows(raw.shadows);
+  // 배경, 테두리, 그림자가 모두 없으면 둥근 모서리는 보이지 않는다.
+  const painted =
+    !!background || shadows.length > 0 || Object.values(borders).some(Boolean);
   return {
     box,
     text: raw.text && toText(raw.text, raw.probes, screen),
-    background: toRgba(raw.background),
-    borders: {
-      top: top ?? null,
-      right: right ?? null,
-      bottom: bottom ?? null,
-      left: left ?? null,
-    },
-    radius: toCorners(raw.radius, box),
-    shadows: toShadows(raw.shadows),
+    background,
+    borders,
+    radius: toCorners(painted ? raw.radius : [], box),
+    shadows,
     opacity: round(raw.opacity, 3),
     filters: raw.filters,
     transforms: toTransforms(raw.transforms),

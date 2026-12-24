@@ -57,11 +57,32 @@ export function readLooks(elements: Element[]): RawLooks[] {
     return { opacity, filters, transforms };
   }
 
+  const transparent = (color: string) => / \/ 0\)$/.test(srgb(color));
+
+  /** 글자나 그림을 넣거나 배경, 테두리, 그림자를 칠하는지 */
+  function paints(style: CSSStyleDeclaration): boolean {
+    const sides = ["Top", "Right", "Bottom", "Left"] as const;
+    return (
+      !/^"\s*"$/.test(style.content) ||
+      !transparent(style.backgroundColor) ||
+      style.backgroundImage !== "none" ||
+      sides.some(
+        (side) =>
+          Number.parseFloat(style[`border${side}Width`]) > 0 &&
+          style[`border${side}Style`] !== "none" &&
+          !transparent(style[`border${side}Color`]),
+      ) ||
+      shadows(style.boxShadow).some(({ color }) => !/ \/ 0\)$/.test(color))
+    );
+  }
+
   function hasPseudo(el: Element): boolean {
     return ["::before", "::after"].some((pseudo) => {
       const style = getComputedStyle(el, pseudo);
       return (
-        !["none", "normal"].includes(style.content) && style.display !== "none"
+        !["none", "normal"].includes(style.content) &&
+        style.display !== "none" &&
+        paints(style)
       );
     });
   }

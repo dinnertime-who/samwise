@@ -39,27 +39,48 @@ export function readTexts(targets: ReadTarget[]): RawTextReading[] {
     );
   }
 
-  /** 넘친 글자를 숨기는 조상의 안쪽 영역을 벗어나면 잘린 것이다. */
-  function isClipped(owner: Element, rects: DOMRect[]): boolean {
+  /** 넘친 글자를 숨기는 조상의 안쪽 영역. 숨기지 않는 축은 끝이 없다. */
+  function clipArea(owner: Element) {
+    const area = {
+      left: -Infinity,
+      top: -Infinity,
+      right: Infinity,
+      bottom: Infinity,
+    };
+    const hides = (overflow: string) => ["hidden", "clip"].includes(overflow);
     for (let el: Element | null = owner; el; el = parentOf(el)) {
       const style = getComputedStyle(el);
       if (el === document.body || el === document.documentElement) break;
-      const clipsX = ["hidden", "clip"].includes(style.overflowX);
-      const clipsY = ["hidden", "clip"].includes(style.overflowY);
-      if (!(clipsX || clipsY)) continue;
       const outer = el.getBoundingClientRect();
-      const left = outer.left + el.clientLeft;
-      const top = outer.top + el.clientTop;
-      const outside = rects.some((r) => {
-        const wide =
-          r.left < left - 0.5 || r.right > left + el.clientWidth + 0.5;
-        const middle = r.top + r.height / 2;
-        const low = middle < top || middle > top + el.clientHeight;
-        return (clipsX && wide) || (clipsY && low);
-      });
-      if (outside) return true;
+      if (hides(style.overflowX)) {
+        const left = outer.left + el.clientLeft;
+        area.left = Math.max(area.left, left);
+        area.right = Math.min(area.right, left + el.clientWidth);
+      }
+      if (hides(style.overflowY)) {
+        const top = outer.top + el.clientTop;
+        area.top = Math.max(area.top, top);
+        area.bottom = Math.min(area.bottom, top + el.clientHeight);
+      }
     }
-    return false;
+    return area;
+  }
+
+  /** 글자 조각 가운데 보이는 부분과, 잘린 것이 있는지. */
+  function clip(owner: Element, rects: DOMRect[]) {
+    const area = clipArea(owner);
+    let truncated = false;
+    const shown = rects.flatMap((r) => {
+      const middle = r.top + r.height / 2;
+      const hidden = middle < area.top || middle > area.bottom;
+      const wide = r.left < area.left - 0.5 || r.right > area.right + 0.5;
+      truncated ||= hidden || wide;
+      const left = Math.max(r.left, area.left);
+      const width = Math.min(r.right, area.right) - left;
+      if (hidden || width <= 0) return [];
+      return [new DOMRect(left, r.top, width, r.height)];
+    });
+    return { shown, truncated };
   }
 
   /** 밑줄은 상속되지 않지만 조상의 것이 안쪽 글자에도 그려진다. */
@@ -100,8 +121,9 @@ export function readTexts(targets: ReadTarget[]): RawTextReading[] {
       const range = document.createRange();
       range.selectNodeContents(node);
       const own = [...range.getClientRects()].filter((r) => r.width > 0);
-      rects.push(...own);
-      truncated ||= isClipped(node.parentElement ?? el, own);
+      const visible = clip(node.parentElement ?? el, own);
+      rects.push(...visible.shown);
+      truncated ||= visible.truncated;
     }
     const owner = owners[0] ?? el;
     const box = union(rects);

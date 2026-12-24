@@ -4,10 +4,12 @@
  * 목록(또는 목록을 담은 요소)보다 뒤에 놓인 형제와 그 안의 요소다.
  */
 import type {
+  Box,
   DesignElement,
   Measured,
 } from "../../src/shared/inspection/index.ts";
 import type { ElementPath } from "../../src/shared/ui-spec/index.ts";
+import { type Shown, shownBoxes } from "./shown.ts";
 
 interface Tree {
   elements: Map<ElementPath, DesignElement>;
@@ -64,18 +66,14 @@ export interface Anchor {
   actual: number;
 }
 
-interface Measures {
-  design: Measured;
-  actual: Measured;
-}
-
-type Found = Map<ElementPath, Measures>;
+/** 찾은 요소의 눈에 보이는 자리 */
+type Found = Map<ElementPath, Shown>;
 
 /** 요소의 아래 끝. 찾지 못한 요소는 안에서 찾은 요소의 가장 아래를 쓴다. */
 function bottom(path: ElementPath, shape: Tree, found: Found): Anchor | null {
   const own = found.get(path);
   if (own) {
-    const end = ({ box }: Measured) => box.y + box.height;
+    const end = ({ y, height }: Box) => y + height;
     return { path, design: end(own.design), actual: end(own.actual) };
   }
   const inside = (shape.elements.get(path)?.children ?? []).flatMap(
@@ -108,7 +106,7 @@ function previous(
 function top(path: ElementPath, found: Found): Anchor | undefined {
   const own = found.get(path);
   if (!own) return undefined;
-  return { path, design: own.design.box.y, actual: own.actual.box.y };
+  return { path, design: own.design.y, actual: own.actual.y };
 }
 
 /** 바로 위에 있는 요소의 아래 끝, 없으면 감싼 요소의 위 끝 */
@@ -131,10 +129,12 @@ function above(path: ElementPath, shape: Tree, found: Found): Anchor | null {
 /** 밀리는 요소마다 거리를 잴 곳. 잴 수 없으면 null이고, 밀리지 않는 요소는 넣지 않는다. */
 export function anchors(
   elements: DesignElement[],
-  pairs: (Measures & { element: DesignElement })[],
+  pairs: { element: DesignElement; design: Measured; actual: Measured }[],
 ): Map<ElementPath, Anchor | null> {
   const shape = tree(elements);
-  const found: Found = new Map(pairs.map((pair) => [pair.element.path, pair]));
+  const found: Found = new Map(
+    pairs.map((pair) => [pair.element.path, shownBoxes(pair.element, pair)]),
+  );
   return new Map(
     [...shifted(elements)].map((path) => [path, above(path, shape, found)]),
   );

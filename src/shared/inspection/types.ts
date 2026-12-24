@@ -144,6 +144,10 @@ export type MeasuredElements = Record<ElementPath, Measured>;
 
 /** 비교하는 값의 이름과 그 값의 형식 */
 export interface ComparedValues {
+  /**
+   * x, y, width, height는 눈에 보이는 자리다. 텍스트와 칠하는 것이 없는 버튼은 글자가
+   * 그려진 자리, 그 밖에는 요소의 상자다.
+   */
   x: number;
   y: number;
   width: number;
