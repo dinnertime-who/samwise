@@ -1,21 +1,76 @@
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useEffect, useMemo, useState } from "react";
 import {
   DeleteDocumentDialog,
   trashPage,
   useWorkspace,
   workspaceContents,
 } from "../../../entities/workspace";
+import {
+  ElementPanel,
+  ElementTree,
+  SpecCanvas,
+  useSpecEditor,
+} from "../../../features/edit-spec";
 import { PageInfo, PageList, shownName } from "../../../features/page-library";
 import type { SpecRef } from "../../../shared/api";
-import { IconButton, Truncate } from "../../../shared/ui";
-import { DEFAULT_VIEWPORT, type Id } from "../../../shared/ui-spec";
+import { IconButton, Select, Truncate } from "../../../shared/ui";
+import {
+  DEFAULT_VIEWPORT,
+  type Id,
+  pageHost,
+  pageViewports,
+  type Viewport,
+} from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
 import { findSpot } from "../../../widgets/page-flow";
+import { fitScale, viewportKey, viewportLabel } from "../model/screen";
+import { useAreaSize } from "./use-area-size";
+import { useLeaveKey } from "./use-screen-keys";
 
 type Shell = Omit<
   ComponentProps<typeof AppShell>,
   "list" | "panel" | "header" | "children"
 >;
+
+interface Props {
+  shell: Shell;
+  projectId: Id;
+  pageId: Id;
+  onBack: () => void;
+  onOpenPage: (id: Id) => void;
+  onOpenSource: (ref: SpecRef) => void;
+}
+
+/** 고치는 문서가 이 페이지일 때만 그 페이지를 다룬다. */
+function usePage(projectId: Id, pageId: Id) {
+  const contents = useWorkspace(workspaceContents);
+  const editing = useWorkspace((state) => state.editing);
+  const project = contents?.projects.find((item) => item.id === projectId);
+  const open =
+    editing.phase === "editing" &&
+    editing.ref.kind === "page" &&
+    editing.ref.projectId === projectId &&
+    editing.ref.id === pageId;
+  const page = open
+    ? project?.pages.find((item) => item.id === pageId)
+    : undefined;
+  return { contents, project, page };
+}
+
+/** 화면에 들어오며 초점을 잃었으면 요소 목록에, 목록이 접혀 있으면 작업 영역에 둔다. */
+function useEntryFocus(
+  ready: boolean,
+  tree: HTMLElement | null,
+  canvas: HTMLElement | null,
+) {
+  useEffect(() => {
+    if (!(ready && canvas) || document.activeElement !== document.body) return;
+    const item = tree?.querySelector<HTMLElement>(
+      '[role="treeitem"][tabindex="0"]',
+    );
+    (item ?? canvas.closest("main"))?.focus();
+  }, [ready, tree, canvas]);
+}
 
 export function PageEditorPage({
   shell,
@@ -23,26 +78,44 @@ export function PageEditorPage({
   pageId,
   onBack,
   onOpenPage,
-}: {
-  shell: Shell;
-  projectId: Id;
-  pageId: Id;
-  onBack: () => void;
-  onOpenPage: (id: Id) => void;
-  onOpenSource: (ref: SpecRef) => void;
-}) {
+  onOpenSource,
+}: Props) {
   const view = useWorkspace((state) => state.view);
-  const contents = useWorkspace(workspaceContents);
+  const { contents, project, page } = usePage(projectId, pageId);
   const [deleting, setDeleting] = useState<Id | null>(null);
-  const session = view.phase === "open" ? view.session : null;
-  const pages =
-    contents?.projects.find((item) => item.id === projectId)?.pages ?? [];
-  const page = pages.find((item) => item.id === pageId);
-  const deletingPage = pages.find((item) => item.id === deleting);
+  const [wanted, setWanted] = useState<string | null>(null);
+  const [tree, setTree] = useState<HTMLDivElement | null>(null);
+  const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
+  const area = useAreaSize(canvas);
 
+  const viewports = useMemo(
+    () => (project ? pageViewports(project, pageId) : [DEFAULT_VIEWPORT]),
+    [project, pageId],
+  );
+  const viewport: Viewport =
+    viewports.find((item) => viewportKey(item) === wanted) ??
+    viewports[0] ??
+    DEFAULT_VIEWPORT;
+  const scale = fitScale(viewport, area);
+
+  const host = useMemo(
+    () => page && pageHost(page, projectId),
+    [page, projectId],
+  );
+  const editor = useSpecEditor(
+    page && host && contents
+      ? { document: page, host, library: contents }
+      : null,
+  );
+  useLeaveKey(Boolean(editor?.selected), onBack);
+  useEntryFocus(Boolean(editor), tree, canvas);
+
+  const session = view.phase === "open" ? view.session : null;
+  const pages = project?.pages ?? [];
+  const deletingPage = pages.find((item) => item.id === deleting);
   const refOf = (id: Id) => ({ kind: "page" as const, projectId, id });
   /** 캔버스 없이 만드는 페이지는 지금 페이지에서 가장 가까운 빈자리에 놓는다. */
-  const place = (size: typeof DEFAULT_VIEWPORT) => {
+  const place = (size: Viewport) => {
     const { x, y } = page?.position ?? { x: 0, y: 0 };
     return findSpot(
       pages.map((item) => ({ ...item.position, ...DEFAULT_VIEWPORT })),
@@ -57,23 +130,67 @@ export function PageEditorPage({
       header={
         <>
           <IconButton icon="back" label="페이지 메인으로" onClick={onBack} />
-          <h1 className="min-w-0 font-semibold text-title">
+          <h1 className="min-w-0 flex-1 font-semibold text-title">
             <Truncate text={shownName(page?.name ?? "")} />
           </h1>
+          <div className="w-36 shrink-0">
+            <Select
+              label="화면 크기"
+              value={viewportKey(viewport)}
+              options={viewports.map((item) => ({
+                value: viewportKey(item),
+                label: viewportLabel(item),
+              }))}
+              onChange={setWanted}
+            />
+          </div>
+          <p data-scale className="w-18 shrink-0 text-right text-sub">
+            비율 {Math.round(scale * 100)}%
+          </p>
         </>
       }
       list={
-        <PageList
-          place={place}
-          onCreated={onOpenPage}
-          selectedId={pageId}
-          onSelect={onOpenPage}
-          onOpen={onOpenPage}
-          onDelete={setDeleting}
-        />
+        <>
+          <PageList
+            place={place}
+            onCreated={onOpenPage}
+            selectedId={pageId}
+            onSelect={onOpenPage}
+            onOpen={onOpenPage}
+            onDelete={setDeleting}
+          />
+          {editor && (
+            <div
+              ref={setTree}
+              className="max-h-1/2 shrink-0 overflow-y-auto border-line border-t pb-2"
+            >
+              <ElementTree editor={editor} />
+            </div>
+          )}
+        </>
       }
-      panel={page && <PageInfo page={page} projectId={projectId} />}
+      panel={
+        editor &&
+        page &&
+        (editor.target ? (
+          <ElementPanel editor={editor} onOpenSource={onOpenSource} />
+        ) : (
+          <PageInfo key={page.id} page={page} projectId={projectId} />
+        ))
+      }
     >
+      <div ref={setCanvas} className="h-full">
+        {editor && scale > 0 && (
+          <SpecCanvas
+            key={editor.document.id}
+            editor={editor}
+            width={viewport.width}
+            minHeight={viewport.height}
+            scale={scale}
+            paper
+          />
+        )}
+      </div>
       {deletingPage && session && contents && (
         <DeleteDocumentDialog
           target={refOf(deletingPage.id)}

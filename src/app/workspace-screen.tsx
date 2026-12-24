@@ -152,7 +152,6 @@ export function WorkspaceScreen({ session }: { session: Session }) {
   if (screen.open?.kind === "page") {
     return (
       <PageEditorPage
-        key={screen.open.id}
         shell={shell}
         projectId={session.projectId}
         pageId={screen.open.id}
