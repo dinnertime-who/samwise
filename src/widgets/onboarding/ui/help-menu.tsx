@@ -30,7 +30,7 @@ const STEPS: TourStep[] = [
   {
     target: "panel",
     title: "패널",
-    body: "선택한 것의 값을 바꿉니다.",
+    body: "선택한 것의 값을 바꿉니다. 페이지 화면에서는 시나리오 목록이 있습니다.",
   },
   {
     target: "titlebar",

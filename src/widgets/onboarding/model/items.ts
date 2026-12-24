@@ -23,6 +23,9 @@ function hasComponent(
   );
 }
 
+const hasDocument = (session: Session, kind: "page" | "scenario"): boolean =>
+  [...session.documents.values()].some(({ ref }) => ref.kind === kind);
+
 export const ITEMS: ChecklistItem[] = [
   {
     id: "component",
@@ -39,6 +42,20 @@ export const ITEMS: ChecklistItem[] = [
     focus: '[data-tour="list"] [role="treeitem"][tabindex="0"]',
     isDone: (session) =>
       hasComponent(session, (projectId) => projectId === null),
+  },
+  {
+    id: "page",
+    label: "페이지 만들기",
+    section: "pages",
+    focus: '[aria-label="새 페이지"]',
+    isDone: (session) => hasDocument(session, "page"),
+  },
+  {
+    id: "scenario",
+    label: "시나리오 만들기",
+    section: "pages",
+    focus: '[aria-label="새 시나리오"]',
+    isDone: (session) => hasDocument(session, "scenario"),
   },
 ];
 
