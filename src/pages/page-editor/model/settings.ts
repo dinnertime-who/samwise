@@ -107,7 +107,10 @@ export function lookupText(
     : `${id}, 없으면 글자 내용으로 찾습니다.`;
 }
 
-/** 요소 목록의 줄에 붙이는 설정. 접혀 안 보이는 안쪽의 것은 놓은 자리에 알린다. */
+/**
+ * 요소 목록의 줄에 붙이는 설정. 접혀 안 보이는 안쪽의 것은 놓은 자리에 알린다. 자리에 표시가
+ * 있으면 그것만 붙인다. 태그 둘이면 이름이 가려진다.
+ */
 export function settingNotes(
   page: PageDocument,
   path: ElementPath,
@@ -116,6 +119,7 @@ export function settingNotes(
   const own = page.elementSettings[path];
   const within =
     inner &&
+    !own?.mark &&
     Object.keys(page.elementSettings).some(
       (other) => other !== path && isWithinPath(other, path),
     );
