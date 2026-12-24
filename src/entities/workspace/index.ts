@@ -75,6 +75,7 @@ export type {
 } from "./model/session.ts";
 export { findOpenable } from "./model/session.ts";
 export type {
+  FontState,
   LeaveChoice,
   LeaveIntent,
   LeavePrompt,

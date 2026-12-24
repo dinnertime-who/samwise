@@ -13,6 +13,7 @@ import {
 import type { Id, ParseIssue } from "../../../shared/ui-spec/index.ts";
 import { errorLine } from "../lib/error-text.ts";
 import { nextEpoch } from "./epoch.ts";
+import { clearFonts, loadFonts } from "./fonts.ts";
 import { closeDocument, leaveDocument } from "./leave.ts";
 import { buildSession, deriveSession, pickProject } from "./session.ts";
 import { sessionNow, workspaceStore } from "./store.ts";
@@ -68,6 +69,7 @@ export async function showStart(
 ): Promise<void> {
   nextEpoch();
   closeDocument();
+  clearFonts();
   await closeWorkspace().catch(() => {});
   await refreshRecent().catch(() => {});
   workspaceStore.setState({
@@ -106,6 +108,8 @@ async function enter(opened: OpenedWorkspace): Promise<void> {
   }
   nextEpoch();
   closeDocument();
+  clearFonts();
+  void loadFonts();
   await refreshRecent().catch(() => {});
   const wanted =
     workspaceStore.getState().recent.find(({ path }) => path === opened.path)

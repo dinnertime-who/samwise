@@ -1,5 +1,9 @@
 import { createStore } from "zustand/vanilla";
-import type { AppError, RecentWorkspace } from "../../../shared/api/index.ts";
+import type {
+  AppError,
+  FontProblem,
+  RecentWorkspace,
+} from "../../../shared/api/index.ts";
 import type { ParseIssue } from "../../../shared/ui-spec/index.ts";
 import {
   type CloseNotice,
@@ -39,6 +43,17 @@ export interface LeavePrompt {
   answer(choice: LeaveChoice): void;
 }
 
+/** 연 워크스페이스의 `fonts/`에서 읽어 문서에 등록한 글꼴 */
+export interface FontState {
+  /** 고를 수 있는 글꼴 이름 */
+  families: string[];
+  problems: FontProblem[];
+  /** 읽었지만 WebView가 불러오지 못한 파일 */
+  failed: string[];
+}
+
+export const NO_FONTS: FontState = { families: [], problems: [], failed: [] };
+
 export interface WorkspaceStore {
   view: WorkspaceState;
   /** 최근 것부터. */
@@ -54,6 +69,7 @@ export interface WorkspaceStore {
   dismissedNotice: CloseNotice | null;
   /** 작업 영역 위에 알릴 것 */
   alert: string | null;
+  fonts: FontState;
 }
 
 export const workspaceStore = createStore<WorkspaceStore>()(() => ({
@@ -65,6 +81,7 @@ export const workspaceStore = createStore<WorkspaceStore>()(() => ({
   projectMenuRequest: 0,
   alert: null,
   dismissedNotice: null,
+  fonts: NO_FONTS,
 }));
 
 export function sessionNow(): Session | null {

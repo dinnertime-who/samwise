@@ -8,6 +8,7 @@ import {
 import { errorLine } from "../lib/error-text.ts";
 import { editor } from "./editor.ts";
 import { epochNow } from "./epoch.ts";
+import { loadFonts } from "./fonts.ts";
 import {
   closeDocument,
   hasUnsaved,
@@ -109,6 +110,8 @@ export function serially<T>(task: () => Promise<T>): Promise<T> {
 
 function receive(change: WorkspaceChanged): Promise<void> {
   editor.notifyOutside(change);
+  // 글꼴은 문서를 다시 읽는 일과 따로다. 늦은 결과는 `loadFonts`가 버린다.
+  if (change.fontsChanged && !change.workspaceMissing) void loadFonts();
   const at = epochNow();
   return serially(async () => {
     if (at === epochNow()) await handle(change);
