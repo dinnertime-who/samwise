@@ -11,6 +11,7 @@ import {
   type Id,
   type PageDocument,
   planMoveToWorkspace,
+  type ScenarioDocument,
   serializeDocument,
   type WorkspaceContents,
 } from "../../../shared/ui-spec/index.ts";
@@ -26,6 +27,8 @@ import { sessionNow, updateSession, workspaceStore } from "./store.ts";
 
 export type ComponentFileRef = Extract<SpecRef, { kind: "component" }>;
 export type PageFileRef = { kind: "page"; projectId: Id; id: Id };
+export type ScenarioFileRef = { kind: "scenario"; projectId: Id; id: Id };
+type FileRef = ComponentFileRef | PageFileRef | ScenarioFileRef;
 
 const CHANGED =
   "그 사이 워크스페이스의 내용이 달라져 멈췄습니다. 다시 확인해 주세요";
@@ -38,9 +41,9 @@ function alert(message: string): void {
  * 지금 연 프로젝트에 새 파일을 만들고 연다.
  * 만들지 않았거나 열지 못했으면 null이고, 실패한 이유는 알림으로 남긴다.
  */
-async function createFile<Kind extends "component" | "page">(
+async function createFile<Kind extends FileRef["kind"]>(
   kind: Kind,
-  document: ComponentDocument | PageDocument,
+  document: ComponentDocument | PageDocument | ScenarioDocument,
 ): Promise<{ kind: Kind; projectId: Id; id: Id } | null> {
   const projectId = sessionNow()?.projectId;
   if (!projectId || !(await leaveDocument("document"))) return null;
@@ -73,6 +76,12 @@ export function createPageFile(
   document: PageDocument,
 ): Promise<PageFileRef | null> {
   return createFile("page", document);
+}
+
+export function createScenarioFile(
+  document: ScenarioDocument,
+): Promise<ScenarioFileRef | null> {
+  return createFile("scenario", document);
 }
 
 /** 옮긴 파일은 새 ref, 지운 파일은 null. */
@@ -143,7 +152,7 @@ async function withDocumentClosed(
   }
 }
 
-function loadedOf(ref: ComponentFileRef | PageFileRef) {
+function loadedOf(ref: FileRef) {
   const loaded = sessionNow()?.documents.get(refKey(ref));
   if (!loaded) throw new Refused(CHANGED);
   return loaded;
@@ -208,7 +217,7 @@ export function moveComponents({
 }
 
 /** 쓰는 곳이 없는 파일을 휴지통으로 옮긴다. 거짓이면 지우지 않았다. */
-function trash(ref: ComponentFileRef | PageFileRef): Promise<boolean> {
+function trash(ref: FileRef): Promise<boolean> {
   return withDocumentClosed(async (replaced) => {
     const { contents } = current();
     const check = checkDeletion(contents, ref);
@@ -225,5 +234,9 @@ export function trashComponent(ref: ComponentFileRef): Promise<boolean> {
 }
 
 export function trashPage(ref: PageFileRef): Promise<boolean> {
+  return trash(ref);
+}
+
+export function trashScenario(ref: ScenarioFileRef): Promise<boolean> {
   return trash(ref);
 }

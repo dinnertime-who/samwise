@@ -65,13 +65,12 @@ export async function giveNewProjectId(folder: string): Promise<void> {
   show(opened, sessionNow()?.projectId ?? null);
 }
 
-async function rename<K extends "workspace" | "project">(
+/** 화면에서 여는 문서가 아닌 파일은 바로 저장한다. */
+async function saveNow<K extends "workspace" | "project">(
   ref: SpecRef,
-  current: { hash: string; document: DocumentOfKind<K> },
-  name: string,
+  current: { hash: string },
+  document: DocumentOfKind<K>,
 ): Promise<void> {
-  if (name === current.document.name) return;
-  const document = { ...current.document, name };
   const saved = await saveSpec({
     ref,
     text: serializeDocument(document),
@@ -83,8 +82,12 @@ async function rename<K extends "workspace" | "project">(
 /** 실패하면 던진다. */
 export async function renameWorkspace(name: string): Promise<void> {
   const session = sessionNow();
-  if (!session) return;
-  await rename({ kind: "workspace" }, session.workspace, name);
+  if (!session || name === session.workspace.document.name) return;
+  const { document } = session.workspace;
+  await saveNow({ kind: "workspace" }, session.workspace, {
+    ...document,
+    name,
+  });
   await refreshRecent();
 }
 
@@ -94,6 +97,24 @@ export async function renameProject(
   name: string,
 ): Promise<void> {
   const file = sessionNow()?.projectFiles.get(projectId);
-  if (!file) return;
-  await rename({ kind: "project", projectId }, file, name);
+  if (!file || name === file.document.name) return;
+  await saveNow({ kind: "project", projectId }, file, {
+    ...file.document,
+    name,
+  });
+}
+
+/** `url`은 다듬은 주소다. 비우면 주소를 지운다. 실패하면 던진다. */
+export async function setProjectInspectionUrl(
+  projectId: Id,
+  url: string | undefined,
+): Promise<void> {
+  const file = sessionNow()?.projectFiles.get(projectId);
+  if (!file || url === file.document.inspectionUrl) return;
+  const { inspectionUrl: _, ...rest } = file.document;
+  await saveNow(
+    { kind: "project", projectId },
+    file,
+    url === undefined ? rest : { ...rest, inspectionUrl: url },
+  );
 }

@@ -20,10 +20,13 @@ export {
   type ComponentFileRef,
   createComponentFile,
   createPageFile,
+  createScenarioFile,
   moveComponents,
   type PageFileRef,
+  type ScenarioFileRef,
   trashComponent,
   trashPage,
+  trashScenario,
 } from "./model/components.ts";
 export {
   type BrokenFile,
@@ -70,6 +73,7 @@ export {
   renameProject,
   renameWorkspace,
   selectProject,
+  setProjectInspectionUrl,
 } from "./model/projects.ts";
 export type {
   DocumentFileKind,
