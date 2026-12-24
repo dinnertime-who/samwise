@@ -36,10 +36,12 @@ describe("값 비교", () => {
   const wanted = { a: measured([0, 0, 100, 20], { text: text("a") }) };
 
   it("위치와 크기는 1px까지 같고, 넘으면 설계와 실제 값을 함께 알린다", () => {
-    const near = { a: measured([1, 1, 101, 19], { text: text("a") }) };
-    expect(run(one, wanted, near).failures).toEqual([]);
-    const far = { a: measured([0, 0, 100, 22], { text: text("a") }) };
-    expect(run(one, wanted, far).failures).toEqual([
+    const box = [column("a", [])];
+    const design = { a: measured([0, 0, 100, 20]) };
+    const near = { a: measured([1, 1, 101, 19]) };
+    expect(run(box, design, near).failures).toEqual([]);
+    const far = { a: measured([0, 0, 100, 22]) };
+    expect(run(box, design, far).failures).toEqual([
       {
         kind: "valueMismatch",
         path: "a",
@@ -61,12 +63,26 @@ describe("값 비교", () => {
     expect(properties(result)).toEqual(["a.color", "a.letterSpacing"]);
   });
 
-  it("글자가 요소와 함께 움직인 것은 글자 위치의 차이가 아니다", () => {
-    const moved = text("a", { box: { x: 30, y: 10, width: 40, height: 16 } });
+  it("텍스트는 상자가 달라도 글자가 그려진 자리가 같으면 같다", () => {
+    const wide = { a: measured([0, 0, 800, 30], { text: text("a") }) };
+    expect(run(one, wanted, wide).failures).toEqual([]);
+    const moved = text("a", { box: { x: 10, y: 12, width: 40, height: 16 } });
     const result = run(one, wanted, {
-      a: measured([20, 0, 100, 20], { text: moved }),
+      a: measured([0, 0, 100, 20], { text: moved }),
     });
-    expect(properties(result)).toEqual(["a.x"]);
+    expect(properties(result)).toEqual(["a.y"]);
+  });
+
+  it("칠한 버튼은 상자를 보고 글자는 상자 안의 위치를 본다", () => {
+    const button = [label("a", { type: "Button" } as Partial<DesignElement>)];
+    const at = (x: number, textX: number) => ({
+      a: measured([x, 0, 100, 20], {
+        background: BLUE,
+        text: text("a", { box: { x: textX, y: 2, width: 40, height: 16 } }),
+      }),
+    });
+    expect(properties(run(button, at(0, 30), at(20, 50)))).toEqual(["a.x"]);
+    expect(properties(run(button, at(0, 30), at(0, 40)))).toEqual(["a.textX"]);
   });
 
   it("텍스트의 배경은 비교하지 않고 컨테이너의 배경은 비교한다", () => {

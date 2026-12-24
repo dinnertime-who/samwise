@@ -160,6 +160,6 @@ export async function openApp(page: BrowserPage, fonts: SnapshotFont[] = []) {
 }
 
 /** 실제 페이지 구실을 하는, 손으로 짠 HTML을 연다. */
-export async function openHtml(page: BrowserPage, html: string) {
-  await page.setContent(`<!doctype html><html lang="ko">${html}</html>`);
+export async function openHtml(page: BrowserPage, html: string, lang = "ko") {
+  await page.setContent(`<!doctype html><html lang="${lang}">${html}</html>`);
 }
