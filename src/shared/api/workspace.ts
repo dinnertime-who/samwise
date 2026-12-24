@@ -1,0 +1,67 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { Id, OpenedWorkspace, WorkspaceChanged } from "./types";
+
+export function chooseFolder(title: string): Promise<string | null> {
+  return invoke("choose_folder", { title });
+}
+
+interface NewWorkspace {
+  name: string;
+  projectName: string;
+  projectFolder: string;
+}
+
+/** `parent`에 워크스페이스 이름의 폴더를 만든다. */
+export function createWorkspace(
+  request: NewWorkspace & { parent: string },
+): Promise<OpenedWorkspace> {
+  return invoke("create_workspace", { ...request });
+}
+
+export function createWorkspaceHere(
+  request: NewWorkspace & { path: string },
+): Promise<OpenedWorkspace> {
+  return invoke("create_workspace_here", { ...request });
+}
+
+export function openWorkspace(path: string): Promise<OpenedWorkspace> {
+  return invoke("open_workspace", { path });
+}
+
+export function reloadWorkspace(): Promise<OpenedWorkspace> {
+  return invoke("reload_workspace");
+}
+
+export function closeWorkspace(): Promise<void> {
+  return invoke("close_workspace");
+}
+
+/** `text`는 새 `project.json`의 내용이다. */
+export function createProject(request: {
+  folder: string;
+  text: string;
+}): Promise<OpenedWorkspace> {
+  return invoke("create_project", request);
+}
+
+export function resetProjectId(folder: string): Promise<OpenedWorkspace> {
+  return invoke("reset_project_id", { folder });
+}
+
+export function trashProject(projectId: Id): Promise<OpenedWorkspace> {
+  return invoke("trash_project", { projectId });
+}
+
+export function revealWorkspace(): Promise<void> {
+  return invoke("reveal_workspace");
+}
+
+/** 앱이 직접 저장해 생긴 변경은 오지 않는다. */
+export function onWorkspaceChanged(
+  listener: (changes: WorkspaceChanged) => void,
+): Promise<UnlistenFn> {
+  return listen<WorkspaceChanged>("workspace-changed", (event) =>
+    listener(event.payload),
+  );
+}
