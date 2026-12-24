@@ -1,4 +1,10 @@
-import { type ComponentProps, type KeyboardEvent, useState } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { type TreeRow, treeArrow } from "../lib/roving";
 import { rovingItems, useRovingFocus } from "../lib/use-roving-focus";
 import { Icon, type IconName } from "./icon";
@@ -77,12 +83,19 @@ export function Tree({
     rows: visibleRows(group.items, collapsed),
   }));
   const rows = sections.flatMap((section) => section.rows);
-  const { containerProps, itemProps } = useRovingFocus({
+  const { lost, containerProps, itemProps } = useRovingFocus({
     keys: rows.map((row) => row.id),
     labels: rows.map((row) => row.node.label),
     preferred: selectedId ?? openId,
     axis: "vertical",
   });
+
+  const tree = useRef<HTMLDivElement>(null);
+  // 초점이 있던 항목이 지워지면 Tab이 닿을 항목이 이어받는다.
+  useLayoutEffect(() => {
+    if (!lost || document.activeElement !== document.body) return;
+    tree.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+  }, [lost]);
 
   const toggle = (id: string) =>
     setCollapsed((before) => {
@@ -111,6 +124,7 @@ export function Tree({
 
   return (
     <div
+      ref={tree}
       role="tree"
       aria-label={label}
       tabIndex={-1}

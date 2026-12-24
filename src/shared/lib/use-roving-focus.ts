@@ -68,6 +68,8 @@ export function useRovingFocus({
   }, []);
 
   return {
+    /** 초점이 있던 항목이 없어졌다. */
+    lost: focused !== null && !keys.includes(focused),
     containerProps: { onKeyDown, onBlur },
     itemProps: (key: string) => ({
       [ITEM]: key,
