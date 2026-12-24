@@ -21,14 +21,8 @@ import {
   type StepFlowHandle,
   type StepSelection,
 } from "../../../widgets/page-flow";
+import { focusEntry } from "./focus-entry";
 import { PlacePage } from "./place-page";
-
-/** 화면에 들어오며 초점을 잃었으면 페이지를 놓는 버튼에 둔다. */
-function focusEntry(element: HTMLElement | null): void {
-  if (element && document.activeElement === document.body) {
-    element.querySelector("button")?.focus();
-  }
-}
 
 /** 단계를 놓고 잇는 가운데의 그래프 */
 export function ScenarioGraph({

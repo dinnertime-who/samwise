@@ -1,12 +1,16 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { fitScale, scaled } from "../../../shared/lib/scale.ts";
 import { useElementSize } from "../../../shared/lib/use-element-size.ts";
-import type { ElementPath, Expansion, Viewport } from "../../../shared/ui-spec";
+import type {
+  ElementPath,
+  Expansion,
+  Unresolved,
+  Viewport,
+} from "../../../shared/ui-spec";
 import {
   SpecFrame,
   type SpecFrameHandle,
 } from "../../../shared/ui-spec/render";
-import { unresolvedText } from "../../edit-spec";
 import { moveFocus } from "./move-focus.ts";
 import { type Box, useTargetBox } from "./use-target-box.ts";
 
@@ -79,6 +83,7 @@ export function PlayScreen({
   target,
   label,
   step,
+  unresolvedLabel,
   onPress,
 }: {
   /** 바뀌면 새 페이지다 */
@@ -90,6 +95,7 @@ export function PlayScreen({
   label: string;
   /** 지금까지 한 행동의 수 */
   step: number;
+  unresolvedLabel: (unresolved: Unresolved) => string;
   onPress?: () => void;
 }) {
   const [area, setArea] = useState<HTMLDivElement | null>(null);
@@ -138,7 +144,7 @@ export function PlayScreen({
                 minHeight={viewport.height}
                 interactive={false}
                 values={values}
-                unresolvedLabel={unresolvedText}
+                unresolvedLabel={unresolvedLabel}
               />
             </div>
           </div>

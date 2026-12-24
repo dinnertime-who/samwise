@@ -1,5 +1,6 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { ScenarioPanel, useScenario } from "../../../features/edit-scenario";
+import { unresolvedText } from "../../../features/edit-spec";
 import { ScenarioPlayer } from "../../../features/play-scenario";
 import { shortAddress } from "../../../shared/lib/address-text.ts";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
@@ -7,6 +8,7 @@ import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
 import { recordPlayed } from "../../../widgets/onboarding";
 import type { StepSelection } from "../../../widgets/page-flow";
+import { BlockedPlay } from "./blocked-play";
 import { ScenarioGraph } from "./scenario-graph";
 
 type Shell = Omit<
@@ -108,8 +110,8 @@ export function ScenarioPage({
         )
       }
     >
-      {view === "play" && (
-        <ScenarioPlayer
+      {view === "play" && source.problems.length > 0 && (
+        <BlockedPlay
           source={source}
           reach={{
             onSelect: (next) => {
@@ -123,6 +125,15 @@ export function ScenarioPage({
             setSelection(null);
             onViewChange("edit");
           }}
+        />
+      )}
+      {view === "play" && source.problems.length === 0 && (
+        <ScenarioPlayer
+          contents={source.contents}
+          project={project}
+          scenario={scenario}
+          nameOn={source.nameOn}
+          unresolvedLabel={unresolvedText}
           onFinished={recordPlayed}
         />
       )}

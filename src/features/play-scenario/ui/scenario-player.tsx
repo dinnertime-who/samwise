@@ -1,8 +1,23 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { pageName } from "../../../shared/lib/scenario-text.ts";
 import { Button, Icon, Segmented } from "../../../shared/ui";
-import { expandSpec, pageHost } from "../../../shared/ui-spec";
-import { ProblemList, type Reach, type Scenario } from "../../edit-scenario";
+import {
+  type ElementPath,
+  expandSpec,
+  type Id,
+  type ProjectContents,
+  pageHost,
+  type ScenarioDocument,
+  type Unresolved,
+  type WorkspaceContents,
+} from "../../../shared/ui-spec";
 import { actionLabel, fillText, frameAt, playbackOf } from "../model/playback";
 import { moveFocus } from "./move-focus";
 import { PlayScreen } from "./play-screen";
@@ -17,43 +32,27 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "auto", label: "자동" },
 ];
 
-/** 재생할 수 없는 이유와 고칠 곳 */
-function Blocked({
-  source,
-  reach,
-  onEdit,
-}: {
-  source: Scenario;
-  reach: Reach;
-  onEdit: () => void;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    moveFocus(box.current?.querySelector("button"));
-  }, []);
-  return (
-    <div className="flex min-h-full p-6">
-      <div
-        ref={box}
-        className="m-auto w-full max-w-100 rounded-box border border-line bg-panel pb-3 [&>section]:border-t-0"
-      >
-        <ProblemList source={source} problems={source.problems} reach={reach} />
-        <div className="px-4">
-          <Button onClick={onEdit}>편집으로 가기</Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Player({
-  source,
+/**
+ * 설계도 위에서 시나리오를 눌러 보거나 자동으로 돌려 본다. 재생을 막는 문제
+ * (`findRunProblems`)가 없는 시나리오를 받는다.
+ */
+export function ScenarioPlayer({
+  contents,
+  project,
+  scenario,
+  nameOn,
+  unresolvedLabel,
   onFinished,
 }: {
-  source: Scenario;
+  contents: WorkspaceContents;
+  project: ProjectContents;
+  scenario: ScenarioDocument;
+  /** 그 페이지의 요소 이름 */
+  nameOn: (pageId: Id) => (path: ElementPath | null) => string;
+  unresolvedLabel: (unresolved: Unresolved) => string;
+  /** 끝까지 재생했다 */
   onFinished: () => void;
 }) {
-  const { contents, project, scenario, nameOn } = source;
   const [wanted, setCount] = useState(0);
   const [mode, setMode] = useState<Mode>("manual");
   const restart = useRef<HTMLButtonElement>(null);
@@ -95,11 +94,19 @@ function Player({
     moveFocus(restart.current);
   }, [done]);
 
-  const label = next && page ? actionLabel(next, nameOn(page.id)) : "";
   const steps = playback.steps.length;
 
+  // 단계가 하나면 조작할 것이 없어 작업 영역이 초점을 받는다.
+  const alone = useCallback((element: HTMLDivElement | null) => {
+    if (element && document.activeElement === document.body) {
+      element.closest("main")?.focus();
+    }
+  }, []);
+
+  const label = next && page ? actionLabel(next, nameOn(page.id)) : "";
+
   return (
-    <div className="flex h-full flex-col">
+    <div ref={steps > 1 ? undefined : alone} className="flex h-full flex-col">
       {steps > 1 && (
         <div className="flex h-12 shrink-0 items-center gap-2 border-line border-b bg-panel px-4">
           <div className="w-36 shrink-0">
@@ -119,8 +126,8 @@ function Player({
           <Button
             ref={restart}
             onClick={(event) => {
-              // 다시 시작하면 누를 곳이 초점을 받는다.
-              if (mode === "manual") event.currentTarget.blur();
+              // 다시 시작하면 누를 곳이 초점을 받는다. 처음이면 누를 곳이 새로 생기지 않는다.
+              if (mode === "manual" && count > 0) event.currentTarget.blur();
               setCount(0);
             }}
           >
@@ -157,29 +164,10 @@ function Player({
           target={next?.target ?? null}
           label={label}
           step={count}
+          unresolvedLabel={unresolvedLabel}
           onPress={mode === "manual" ? () => setCount(count + 1) : undefined}
         />
       )}
     </div>
   );
-}
-
-/** 설계도 위에서 시나리오를 눌러 보거나 자동으로 돌려 본다. */
-export function ScenarioPlayer({
-  source,
-  reach,
-  onEdit,
-  onFinished,
-}: {
-  source: Scenario;
-  /** 막힌 시나리오에서 고칠 곳으로 간다 */
-  reach: Reach;
-  onEdit: () => void;
-  /** 끝까지 재생했다 */
-  onFinished: () => void;
-}) {
-  if (source.problems.length > 0) {
-    return <Blocked source={source} reach={reach} onEdit={onEdit} />;
-  }
-  return <Player source={source} onFinished={onFinished} />;
 }
