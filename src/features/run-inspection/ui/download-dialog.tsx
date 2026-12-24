@@ -7,7 +7,7 @@ import {
 } from "../../../shared/api";
 import { Button, Dialog } from "../../../shared/ui";
 import type { Id } from "../../../shared/ui-spec";
-import { sizeText } from "../model/result-line";
+import { sizeText } from "../model/size-text";
 
 const report = (error: unknown) => showAlert(errorLine(error));
 

@@ -18,7 +18,7 @@ import { AppShell, type Section } from "../widgets/app-shell";
 import { DocumentNotices, SaveStatusView } from "../widgets/document-status";
 import { Checklist, HelpMenu } from "../widgets/onboarding";
 import { TitleMenus } from "../widgets/title-menus";
-import { useFixNavigation } from "./inspection-host";
+import { useFixNavigation, useRunningNavigation } from "./inspection-host";
 
 /** 지금 보는 화면. `open`이 null이면 페이지 메인이다. */
 type Screen =
@@ -27,7 +27,8 @@ type Screen =
       section: "pages";
       open:
         | null
-        | { kind: "page"; id: Id }
+        /** `back`이 있으면 뒤로 갈 때 그 시나리오의 결과로 간다. */
+        | { kind: "page"; id: Id; back?: Id }
         | { kind: "scenario"; id: Id; view: ScenarioView };
     };
 
@@ -114,14 +115,23 @@ function useScreen(session: Session) {
     screen,
     returned,
     show,
-    openPage: (id: Id) =>
-      inOrder(async () => {
+    openPage: (id: Id) => {
+      // 결과에서 고치러 왔으면 페이지를 옮겨 다녀도 돌아갈 곳을 지닌다.
+      let back: Id | undefined;
+      if (open?.kind === "page") back = open.back;
+      else if (open?.kind === "scenario" && open.view === "results") {
+        back = open.id;
+      }
+      let opened = false;
+      return inOrder(async () => {
         const { projectId } = session;
         if (!projectId) return;
-        if (await openDocument({ kind: "page", projectId, id })) {
-          show({ section: "pages", open: { kind: "page", id } });
+        opened = await openDocument({ kind: "page", projectId, id });
+        if (opened) {
+          show({ section: "pages", open: { kind: "page", id, back } });
         }
-      }),
+      }).then(() => opened);
+    },
     openScenario: (id: Id, view: ScenarioView = "edit") =>
       inOrder(async () => {
         const { projectId } = session;
@@ -140,6 +150,8 @@ export function WorkspaceScreen({ session }: { session: Session }) {
   const { screen, returned, show, openPage, openScenario, openSource } =
     useScreen(session);
   useFixNavigation({ openScenario, openPage });
+  useRunningNavigation(session.projectId, (id) => openScenario(id, "results"));
+  const contents = useWorkspace(workspaceContents);
   const goSection = (section: Section) =>
     show(section === "pages" ? PAGE_MAIN : { section });
   /** 메뉴마다의 화면이 `AppShell`에 그대로 넘긴다. */
@@ -168,12 +180,24 @@ export function WorkspaceScreen({ session }: { session: Session }) {
     return <ComponentEditorPage shell={shell} />;
   }
   if (screen.open?.kind === "page") {
+    const { back } = screen.open;
+    const toResults =
+      back !== undefined &&
+      exists(contents, session.projectId, {
+        kind: "scenario",
+        id: back,
+        view: "edit",
+      });
     return (
       <PageEditorPage
         shell={shell}
         projectId={session.projectId}
         pageId={screen.open.id}
-        onBack={() => show(PAGE_MAIN)}
+        onBack={() => {
+          if (toResults) openScenario(back, "results");
+          else show(PAGE_MAIN);
+        }}
+        backLabel={toResults ? "검수 결과로" : "페이지 메인으로"}
         onOpenPage={openPage}
         onOpenSource={openSource}
       />

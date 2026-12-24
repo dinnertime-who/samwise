@@ -66,6 +66,15 @@ export const ITEMS: ChecklistItem[] = [
     // 명세로는 알 수 없어 재생 화면이 `recordPlayed`로 적는다.
     isDone: () => false,
   },
+  {
+    id: "inspect",
+    label: "검수하기",
+    note: "시나리오를 고르면 '검수 시작'이 나옵니다",
+    section: "pages",
+    focus: '[data-tour="panel"] [data-roving-key][tabindex="0"]',
+    // 명세로는 알 수 없어 검수가 끝날 때 `recordInspected`로 적는다.
+    isDone: () => false,
+  },
 ];
 
 /** 한 번 해낸 것은 만든 것을 지워도 남는다. */

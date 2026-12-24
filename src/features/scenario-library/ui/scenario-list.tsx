@@ -138,6 +138,8 @@ export function ScenarioList({
   onSelect,
   onOpen,
   actions,
+  mark,
+  note,
 }: {
   selectedId: Id | null;
   onSelect: (id: Id | null) => void;
@@ -145,6 +147,10 @@ export function ScenarioList({
   onOpen: (id: Id) => void;
   /** 고른 시나리오의 '편집' 옆에 놓는 버튼 */
   actions?: (scenarioId: Id) => ReactNode;
+  /** 줄마다 이름의 오른쪽에 놓는 것 */
+  mark?: (scenarioId: Id, picked: boolean) => ReactNode;
+  /** 줄마다 요약 아래에 놓는 것 */
+  note?: (scenarioId: Id, picked: boolean) => ReactNode;
 }) {
   const view = useWorkspace((state) => state.view);
   const contents = useWorkspace(workspaceContents);
@@ -287,12 +293,16 @@ export function ScenarioList({
                     onDoubleClick={() => onOpen(item.id)}
                     className="block w-full rounded-box px-3 py-2 text-left"
                   >
-                    <span className="block font-semibold">
-                      <Truncate text={item.name} />
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="min-w-0 flex-1 font-semibold">
+                        <Truncate text={item.name} />
+                      </span>
+                      {mark?.(item.id, picked)}
                     </span>
                     <span className="block text-caption text-label">
                       {item.summary}
                     </span>
+                    {note?.(item.id, picked)}
                   </button>
                   {scenario && (
                     <Picked

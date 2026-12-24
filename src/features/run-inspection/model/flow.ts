@@ -10,7 +10,7 @@ import {
   confirmInspection,
   startInspection,
 } from "../../../shared/api";
-import type { Id } from "../../../shared/ui-spec";
+import type { ElementPath, Id } from "../../../shared/ui-spec";
 
 export interface Target {
   projectId: Id;
@@ -20,8 +20,12 @@ export interface Target {
 /** 시나리오 화면에서 보여줄 자리. 'address'는 시나리오 설정의 검수 주소다. */
 export type FixSpot = { type: "step" | "connection"; id: Id } | "address";
 
-/** 고칠 곳. 페이지 편집이거나 시나리오 화면의 자리다. */
-export type FixRequest = { pageId: Id } | { scenarioId: Id; spot: FixSpot };
+/**
+ * 고칠 곳. 페이지 편집이거나 시나리오 화면의 자리다. `path`가 있으면 그 요소를 골라 선택자
+ * 칸에 초점을 둔다.
+ */
+export type FixRequest =
+  { pageId: Id; path?: ElementPath } | { scenarioId: Id; spot: FixSpot };
 
 export const flowStore = createStore<{
   starting: boolean;

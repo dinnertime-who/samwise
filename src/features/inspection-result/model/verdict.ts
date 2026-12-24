@@ -19,6 +19,26 @@ export interface VerdictSummary {
 const uncheckedNote = (count: number) =>
   count > 0 ? `검사 안 함 ${count}` : null;
 
+/** 실패의 까닭 한 줄. 동작이 멈췄으면 그 자리와 이유, 아니면 다른 요소의 수다. */
+function failedReason({ failure, pages }: RunResult): string | null {
+  if (failure?.login) return "로그인 준비 실패";
+  if (failure) {
+    const { at } = failure;
+    const stepId = at.type === "page" ? at.stepId : at.toStepId;
+    const name = pages.find((page) => page.stepId === stepId)?.pageName;
+    const reason = shortReason(failure.reason);
+    return name ? `${name}: ${reason}` : reason;
+  }
+  const screens = pages.flatMap((page) => page.screen ?? []);
+  const count = screens.reduce(
+    (sum, screen) => sum + screenDifferences(screen).count,
+    0,
+  );
+  if (count > 0) return `요소 ${count}개가 다름`;
+  const unstable = screens.some((screen) => screen.failures.length > 0);
+  return unstable ? "화면이 안정되지 않음" : null;
+}
+
 export function verdictSummary(result: RunResult): VerdictSummary {
   if (result.verdict === null) {
     return { state: "canceled", label: "취소함", note: null };
@@ -27,8 +47,7 @@ export function verdictSummary(result: RunResult): VerdictSummary {
     const note = uncheckedNote(result.uncheckedCount);
     return { state: "passed", label: "통과", note };
   }
-  const note = result.failure?.login ? "로그인 준비 실패" : null;
-  return { state: "failed", label: "실패", note };
+  return { state: "failed", label: "실패", note: failedReason(result) };
 }
 
 /** 동작 실패가 난 페이지. 연결선의 실패면 도착하려던 페이지다. 로그인 준비의 실패면 null */

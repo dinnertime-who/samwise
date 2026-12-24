@@ -5,5 +5,8 @@ export {
   type PasswordRequest,
   type ProblemsRequest,
 } from "./ui/inspection-dialogs.tsx";
-export { InspectionStatus } from "./ui/inspection-status.tsx";
-export { useFixRequest, useFixSpot } from "./ui/use-fix-request.ts";
+export {
+  useFixElement,
+  useFixRequest,
+  useFixSpot,
+} from "./ui/use-fix-request.ts";

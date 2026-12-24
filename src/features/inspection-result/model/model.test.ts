@@ -8,11 +8,18 @@ import type {
 } from "../../../shared/inspection";
 import { follow } from "./frame.ts";
 import { graphLayout, NODE } from "./graph-layout.ts";
+import { progressNodes } from "./progress.ts";
 import { notFoundText } from "./reasons.ts";
 import { screenDifferences } from "./screen.ts";
 import { initialSelection } from "./selection.ts";
 import { valueLines } from "./values.ts";
-import { failedInto, failureAt, failurePages, graphNodes } from "./verdict.ts";
+import {
+  failedInto,
+  failureAt,
+  failurePages,
+  graphNodes,
+  verdictSummary,
+} from "./verdict.ts";
 
 const button = (path: string, name?: string): DesignElement => ({
   path,
@@ -210,5 +217,51 @@ describe("그래프의 세로 자리", () => {
   it("지워진 단계와 한 줄로 놓인 단계는 가운데에 둔다", () => {
     const middle = (height - NODE.height) / 2;
     expect(tops({ a: 40, b: 40 })).toEqual([middle, middle, middle]);
+  });
+});
+
+describe("판정 옆의 까닭", () => {
+  it("동작 실패는 도착할 페이지와 이유를, 아니면 다른 요소의 수를 적는다", () => {
+    const stopped = run({
+      failure: failure({ reason: { kind: "pathNotReached" } }),
+      pages: [page("a", {}), page("b", {})],
+    });
+    expect(verdictSummary(stopped).note).toBe("b: 주소에 도착하지 못함");
+    const differ = run({
+      failure: null,
+      pages: [page("a", { screen: screen({ failures: [moved("link")] }) })],
+    });
+    expect(verdictSummary(differ).note).toBe("요소 1개가 다름");
+  });
+});
+
+describe("진행 그래프", () => {
+  const steps = ["s1", "s2", "s3"].map((stepId) => ({
+    stepId,
+    pageId: stepId,
+    pageName: stepId,
+    path: "/",
+    expectations: [],
+    actions: [],
+  }));
+  const settling = {
+    stepId: "s2",
+    login: false,
+    phase: "settling",
+    since: 1000,
+  } as const;
+
+  it("지난 단계는 판정하지 않고, 지금 단계에 초를 적는다", () => {
+    expect(progressNodes(steps, settling, 7400)).toMatchObject([
+      { state: "done", note: "지남" },
+      { state: "running", note: "글꼴과 이미지 기다리는 중 6초" },
+      { state: "waiting", note: "남음" },
+    ]);
+  });
+
+  it("로그인 준비의 단계는 id가 같아도 이 시나리오의 단계가 아니다", () => {
+    const login = { ...settling, login: true };
+    const states = progressNodes(steps, login, 7400).map((node) => node.state);
+    expect(states).toEqual(["waiting", "waiting", "waiting"]);
   });
 });

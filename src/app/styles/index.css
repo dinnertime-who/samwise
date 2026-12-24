@@ -55,3 +55,23 @@
     }
   }
 }
+
+/*
+ * '검수 후 바뀜'이 붙은 결과. 판정은 아이콘과 글자로 남고 색만 옅어진다. `faded`는 `panel`
+ * 위에서만 4.5:1이라, 고른 것(`pick` 바탕)과 마우스를 올린 것은 `caption`으로 둔다.
+ */
+.stale-result {
+  --color-ink: var(--color-faded);
+  --color-sub: var(--color-faded);
+  --color-actual: var(--color-faded);
+  --color-design: var(--color-faded);
+  color: var(--color-faded);
+}
+
+.stale-result :is(.bg-pick, .bg-pick *, button:hover, button:hover *) {
+  color: var(--color-caption);
+}
+
+.stale-images img {
+  opacity: 0.55;
+}

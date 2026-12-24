@@ -9,9 +9,11 @@ import {
   ElementPanel,
   ElementTree,
   SpecCanvas,
+  type SpecEditor,
   useSpecEditor,
 } from "../../../features/edit-spec";
 import { PageInfo, PageList, shownName } from "../../../features/page-library";
+import { useFixElement } from "../../../features/run-inspection";
 import type { SpecRef } from "../../../shared/api";
 import { fitScale } from "../../../shared/lib/scale.ts";
 import { useElementSize } from "../../../shared/lib/use-element-size.ts";
@@ -43,6 +45,8 @@ interface Props {
   projectId: Id;
   pageId: Id;
   onBack: () => void;
+  /** 뒤로 가기 버튼의 이름 */
+  backLabel: string;
   onOpenPage: (id: Id) => void;
   onOpenSource: (ref: SpecRef) => void;
 }
@@ -78,11 +82,41 @@ function useEntryFocus(
   }, [ready, tree, canvas]);
 }
 
+/**
+ * 검수 결과의 '선택자 지정'으로 왔으면 그 요소를 고르고 선택자 칸에 초점을 둔다. 컴포넌트를
+ * 열 수 없어 안의 요소를 다룰 수 없으면 가장 가까운 놓은 자리를 고른다.
+ */
+function useSelectorFocus(pageId: Id, editor: SpecEditor | null) {
+  const [wanted, setWanted] = useState<object | null>(null);
+  useFixElement(pageId, Boolean(editor), (path) => {
+    if (!editor) return;
+    const outer = editor.expansion.origins[path]?.placements[0]?.path;
+    const found = [path, outer].find(
+      (item) => item !== undefined && editor.at(item).target !== null,
+    );
+    if (found === undefined) return;
+    editor.select(found);
+    setWanted({});
+  });
+  useEffect(() => {
+    if (!wanted) return;
+    const timer = setTimeout(() => {
+      const field = document.querySelector<HTMLInputElement>(
+        'input[aria-label="선택자"]',
+      );
+      field?.focus();
+      field?.scrollIntoView({ block: "nearest" });
+    });
+    return () => clearTimeout(timer);
+  }, [wanted]);
+}
+
 export function PageEditorPage({
   shell,
   projectId,
   pageId,
   onBack,
+  backLabel,
   onOpenPage,
   onOpenSource,
 }: Props) {
@@ -115,6 +149,7 @@ export function PageEditorPage({
   );
   useLeaveKey(Boolean(editor?.selected), onBack);
   useEntryFocus(Boolean(editor), tree, canvas);
+  useSelectorFocus(pageId, editor);
 
   const session = view.phase === "open" ? view.session : null;
   const pages = project?.pages ?? [];
@@ -135,7 +170,7 @@ export function PageEditorPage({
       {...shell}
       header={
         <>
-          <IconButton icon="back" label="페이지 메인으로" onClick={onBack} />
+          <IconButton icon="back" label={backLabel} onClick={onBack} />
           <h1 className="min-w-0 flex-1 font-semibold text-title">
             <Truncate text={shownName(page?.name ?? "")} />
           </h1>

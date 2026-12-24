@@ -68,3 +68,8 @@ export function recordDone(ids: string[]): void {
 export function recordPlayed(): void {
   recordDone(["play"]);
 }
+
+/** 검수는 저장된 명세에 남지 않아 통과나 실패로 끝났을 때 적는다. */
+export function recordInspected(): void {
+  recordDone(["inspect"]);
+}

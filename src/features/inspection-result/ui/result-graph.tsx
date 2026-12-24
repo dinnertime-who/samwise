@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useRovingFocus } from "../../../shared/lib/use-roving-focus";
 import { Icon, type IconName, Truncate } from "../../../shared/ui";
 import type { Id } from "../../../shared/ui-spec";
@@ -15,6 +16,7 @@ const HEIGHT = 180;
 const STATE: Record<NodeState, { icon: IconName; text: string }> = {
   waiting: { icon: "minus", text: "text-sub" },
   running: { icon: "chevron-right", text: "font-semibold text-design" },
+  done: { icon: "check", text: "text-sub" },
   passed: { icon: "check", text: "text-sub" },
   failed: { icon: "close", text: "text-actual" },
   unknown: { icon: "help", text: "text-sub" },
@@ -84,6 +86,7 @@ function Node({
       {...rest}
       type="button"
       aria-pressed={selected}
+      data-running={node.state === "running" || undefined}
       className={`absolute flex flex-col overflow-hidden rounded-box text-left ${selected ? "bg-pick" : "bg-panel"} ${border}`}
       style={{ left: at.x, top: at.y, ...NODE }}
     >
@@ -110,6 +113,15 @@ export function ResultGraph({
   onSelect,
 }: ResultGraphProps) {
   const ids = nodes.map((node) => node.stepId);
+  const container = useRef<HTMLDivElement>(null);
+  const running = nodes.find((node) => node.state === "running")?.stepId;
+  // 진행 중인 노드가 넘친 자리에 있으면 보이게 굴린다.
+  useEffect(() => {
+    if (!running) return;
+    container.current
+      ?.querySelector("[data-running]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [running]);
   const layout = graphLayout(ids, positions, HEIGHT);
   const { containerProps, itemProps } = useRovingFocus({
     keys: ids,
@@ -119,7 +131,7 @@ export function ResultGraph({
   });
 
   return (
-    <div className="shrink-0 overflow-x-auto overflow-y-hidden">
+    <div ref={container} className="shrink-0 overflow-x-auto overflow-y-hidden">
       <div
         {...containerProps}
         role="toolbar"

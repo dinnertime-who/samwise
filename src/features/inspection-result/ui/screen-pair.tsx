@@ -118,9 +118,19 @@ export function ScreenPair({
   const [sizes, setSizes] = useState<(Size | undefined)[]>([]);
   const onSize = (index: number) => (size: Size) =>
     setSizes((all) => Object.assign([...all], { [index]: size }));
+  /** 두 칸의 크기가 바뀔 때마다 는다. */
+  const [resized, setResized] = useState(0);
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(() => setResized((count) => count + 1));
+    for (const pane of panes) {
+      if (pane.current) observer.observe(pane.current);
+    }
+    return () => observer.disconnect();
+  }, [panes]);
 
-  // 이미지의 크기를 알게 되면 스크롤할 수 있는 길이가 생기므로 다시 맞춘다.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sizes 가 바뀔 때도 맞춘다
+  // 이미지의 크기를 알게 되면 스크롤할 수 있는 길이가 생기고, 칸의 크기가 바뀌면 가운데가
+  // 옮겨 가므로 다시 맞춘다.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sizes, resized 가 바뀔 때도 맞춘다
   useLayoutEffect(() => {
     const own = path ? design.values[path]?.box : undefined;
     const other = path ? actual.values[path]?.box : undefined;
@@ -128,7 +138,7 @@ export function ScreenPair({
       target(first.current, own ?? other),
       target(second.current, other ?? own),
     ]);
-  }, [path, design, actual, start, sizes]);
+  }, [path, design, actual, start, sizes, resized]);
 
   const nowhere =
     path !== null && !(design.values[path] || actual.values[path]);

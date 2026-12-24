@@ -13,18 +13,15 @@ import {
 import { unresolvedText } from "../../../features/edit-spec";
 import { ScenarioPlayer } from "../../../features/play-scenario";
 import { RoleDialog } from "../../../features/role";
-import {
-  InspectionButton,
-  InspectionStatus,
-  useFixSpot,
-} from "../../../features/run-inspection";
-import { shortAddress } from "../../../shared/lib/address-text.ts";
+import { useFixSpot } from "../../../features/run-inspection";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
 import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
 import { recordPlayed } from "../../../widgets/onboarding";
 import type { StepSelection } from "../../../widgets/page-flow";
 import { BlockedPlay } from "./blocked-play";
+import { useResultsTab } from "./results-tab";
+import { RunControls } from "./run-controls";
 import { ScenarioGraph } from "./scenario-graph";
 
 type Shell = Omit<
@@ -33,11 +30,12 @@ type Shell = Omit<
 >;
 
 /** 시나리오 화면에서 보는 것 */
-export type ScenarioView = "edit" | "play";
+export type ScenarioView = "edit" | "play" | "results";
 
 const VIEWS: { value: ScenarioView; label: string }[] = [
   { value: "edit", label: "편집" },
   { value: "play", label: "재생" },
+  { value: "results", label: "결과" },
 ];
 
 /** 선택을 바꾼 뒤 패널의 첫 조작 요소로 초점을 옮겨 달라는 요청 */
@@ -88,6 +86,10 @@ export function ScenarioPage({
         : undefined,
     );
   });
+  const results = useResultsTab(projectId, scenarioId, {
+    active: view === "results",
+    source,
+  });
   if (!source) return <AppShell {...shell}>{null}</AppShell>;
   const { project, scenario } = source;
   const address = resolveInspectionUrl(project, scenario);
@@ -96,60 +98,60 @@ export function ScenarioPage({
     <AppShell
       {...shell}
       header={
-        <>
-          <IconButton icon="back" label="페이지 메인으로" onClick={onBack} />
-          <h1 className="min-w-0 flex-1 font-semibold text-title">
-            <Truncate text={scenario.name || "이름 없음"} />
-          </h1>
-          <div className="w-36 shrink-0">
-            <Segmented
-              label="화면"
-              value={view}
-              options={VIEWS}
-              onChange={onViewChange}
-            />
+        // 왼쪽과 오른쪽의 폭이 같아 탭은 글이 길어져도 가운데에 있다.
+        <div className="grid w-full grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)] items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <IconButton icon="back" label="페이지 메인으로" onClick={onBack} />
+            <div className="flex min-w-0 flex-col min-[1200px]:flex-row min-[1200px]:items-center min-[1200px]:gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <h1 className="flex min-w-0 font-semibold text-title">
+                  <Truncate text={scenario.name || "이름 없음"} />
+                </h1>
+                {results.heading}
+              </div>
+              {results.meta}
+            </div>
           </div>
-          <p className="min-w-0 flex-1 text-right text-label leading-tight">
-            {address ? (
-              <>
-                <span className="block truncate font-semibold">
-                  {shortAddress(address.url)}
-                </span>
-                <span className="block text-sub">
-                  {address.from === "project"
-                    ? "프로젝트 주소"
-                    : "이 시나리오에만 정한 주소"}
-                </span>
-              </>
-            ) : (
-              <span className="text-sub">검수 주소 없음</span>
-            )}
-          </p>
-          <InspectionStatus
-            projectId={projectId}
-            scenarioId={scenarioId}
-            className="max-w-48"
+          <Segmented
+            label="화면"
+            value={view}
+            options={VIEWS}
+            onChange={onViewChange}
           />
-          <InspectionButton projectId={projectId} scenarioId={scenarioId} />
-        </>
+          <div className="flex min-w-0 items-center justify-end gap-2.5">
+            {view === "results" ? (
+              results.action
+            ) : (
+              <RunControls
+                projectId={projectId}
+                scenarioId={scenarioId}
+                address={address}
+                onShowResult={() => onViewChange("results")}
+              />
+            )}
+          </div>
+        </div>
       }
       panel={
-        view === "edit" && (
-          <div ref={panel}>
-            <ScenarioPanel
-              source={source}
-              selection={selection}
-              onSelect={(next) => {
-                setSelection(next);
-                if (next) focusPanel();
-              }}
-              onOpenPage={onOpenPage}
-              onEditRole={(roleId) => setRoleDialog({ roleId })}
-            />
-          </div>
-        )
+        view === "results"
+          ? results.panel
+          : view === "edit" && (
+              <div ref={panel}>
+                <ScenarioPanel
+                  source={source}
+                  selection={selection}
+                  onSelect={(next) => {
+                    setSelection(next);
+                    if (next) focusPanel();
+                  }}
+                  onOpenPage={onOpenPage}
+                  onEditRole={(roleId) => setRoleDialog({ roleId })}
+                />
+              </div>
+            )
       }
     >
+      {view === "results" && results.body}
       {view === "play" && source.problems.length > 0 && (
         <BlockedPlay
           source={source}

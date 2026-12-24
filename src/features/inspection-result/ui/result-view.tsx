@@ -102,6 +102,12 @@ type ResultViewProps = {
   positions: Readonly<Record<Id, number>>;
   selection: ResultSelection;
   onSelectionChange(selection: ResultSelection): void;
+  /** 결과의 그래프 대신 놓는 것. 검수 중의 진행 그래프다 */
+  graph?: React.ReactNode;
+  /** 이미지 위에 적는 말. 예: '지난 결과' */
+  caption?: string;
+  /** 검수한 뒤에 명세가 바뀌었으면 흐리게 보인다. */
+  stale?: boolean;
 };
 
 function Body({
@@ -110,7 +116,10 @@ function Body({
   page,
   selection,
   onSelectionChange,
-}: Omit<ResultViewProps, "positions"> & { page: PageResult }) {
+}: Pick<
+  ResultViewProps,
+  "result" | "imageBase" | "selection" | "onSelectionChange"
+> & { page: PageResult }) {
   const failure = failureAt(result, page.stepId);
   if (failure) {
     return (
@@ -144,24 +153,33 @@ function Body({
 
 /** 결과 화면의 작업 영역: 위에 그래프, 아래에 설계와 실제 이미지나 멈춘 화면 */
 export function ResultView(props: ResultViewProps) {
-  const { result, positions, selection, onSelectionChange } = props;
+  const { result, positions, selection, onSelectionChange, stale } = props;
   const page = result.pages.find((item) => item.stepId === selection.stepId);
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <Banner result={result} />
-      <div className="shrink-0 border-line border-b">
-        <ResultGraph
-          nodes={graphNodes(result)}
-          positions={positions}
-          failedInto={failedInto(result)}
-          selected={selection.stepId}
-          onSelect={(stepId) => {
-            if (stepId !== selection.stepId) {
-              onSelectionChange({ stepId, path: null });
-            }
-          }}
-        />
-      </div>
+    <div
+      className={`flex h-full min-h-0 flex-col ${stale ? "stale-images" : ""}`}
+    >
+      {!props.graph && <Banner result={result} />}
+      {props.graph ?? (
+        <div
+          className={`shrink-0 border-line border-b ${stale ? "stale-result" : ""}`}
+        >
+          <ResultGraph
+            nodes={graphNodes(result)}
+            positions={positions}
+            failedInto={failedInto(result)}
+            selected={selection.stepId}
+            onSelect={(stepId) => {
+              if (stepId !== selection.stepId) {
+                onSelectionChange({ stepId, path: null });
+              }
+            }}
+          />
+        </div>
+      )}
+      {props.caption && (
+        <p className="shrink-0 px-4 pt-2 font-semibold">{props.caption}</p>
+      )}
       {page && <Body {...props} page={page} />}
     </div>
   );

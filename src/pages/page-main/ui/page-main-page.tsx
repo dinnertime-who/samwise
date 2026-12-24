@@ -20,10 +20,7 @@ import {
   PageList,
   shownName,
 } from "../../../features/page-library";
-import {
-  InspectionButton,
-  InspectionStatus,
-} from "../../../features/run-inspection";
+import { InspectionButton } from "../../../features/run-inspection";
 import { pageOrder, ScenarioList } from "../../../features/scenario-library";
 import { Button, EmptyState } from "../../../shared/ui";
 import {
@@ -34,6 +31,8 @@ import {
 } from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
 import { PageFlow, type PageFlowHandle } from "../../../widgets/page-flow";
+import { ScenarioMark, ScenarioNote } from "./scenario-result";
+import { useLostFocus } from "./use-lost-focus";
 
 type Shell = Omit<
   ComponentProps<typeof AppShell>,
@@ -100,6 +99,8 @@ export function PageMainPage({
       flow.current?.reveal(selectedId, { focus: true, keepView: true });
     }
   }, [returning, selectedId]);
+
+  useLostFocus(flow, project?.pages, returned && !selectedId);
 
   if (!session || !projectId || !contents || !project) {
     return <AppShell {...shell}>{null}</AppShell>;
@@ -170,12 +171,21 @@ export function PageMainPage({
                 재생
               </Button>
               <InspectionButton projectId={projectId} scenarioId={id} />
-              <InspectionStatus
-                projectId={projectId}
-                scenarioId={id}
-                className="order-last basis-full"
-              />
             </>
+          )}
+          mark={(id, picked) => (
+            <ScenarioMark
+              projectId={projectId}
+              scenarioId={id}
+              picked={picked}
+            />
+          )}
+          note={(id, picked) => (
+            <ScenarioNote
+              projectId={projectId}
+              scenarioId={id}
+              picked={picked}
+            />
           )}
         />
       }

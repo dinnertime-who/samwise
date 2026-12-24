@@ -1,7 +1,9 @@
 /* 결과 그래프의 자리. 가로는 실행 순서, 세로는 시나리오의 위치를 높이에 맞춰 줄인 값이다. */
 import type { Id } from "../../../shared/ui-spec";
 
-export type NodeState = "waiting" | "running" | "passed" | "failed" | "unknown";
+/** `done`은 검수 중에 지난 단계다. 판정은 끝난 뒤에 나온다. */
+export type NodeState =
+  "waiting" | "running" | "done" | "passed" | "failed" | "unknown";
 
 export interface GraphNode {
   stepId: Id;

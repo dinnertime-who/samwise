@@ -46,9 +46,12 @@ function actionOf(
 export function InspectionButton({
   projectId,
   scenarioId,
+  again = false,
 }: {
   projectId: Id;
   scenarioId: Id;
+  /** 결과가 있는 화면에서는 시작을 '다시 검수'라고 부른다. */
+  again?: boolean;
 }) {
   const state = useInspection();
   const contents = useWorkspace(workspaceContents);
@@ -66,8 +69,13 @@ export function InspectionButton({
             ?.scenarios.find((item) => item.id === state.scenarioId)?.name,
   });
 
+  const label =
+    again && action.label === "검수 시작" ? "다시 검수" : action.label;
+
   return (
     <Button
+      // 검수가 실행되면 화면이 옮겨 와 초점을 여기에 둔다.
+      data-run-action=""
       variant={action.type === "start" ? "primary" : "secondary"}
       disabledReason={action.disabledReason}
       onClick={(event) => {
@@ -77,7 +85,7 @@ export function InspectionButton({
         else startFrom(event.currentTarget, { projectId, scenarioId });
       }}
     >
-      {action.label}
+      {label}
     </Button>
   );
 }
