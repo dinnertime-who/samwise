@@ -4,11 +4,31 @@ import {
   type ProjectItem,
   removeProject,
   renameProject,
+  setProjectInspectionUrl,
+  useWorkspace,
+  workspaceContents,
 } from "../../../entities/workspace";
-import { Button, Dialog, Field, TextField } from "../../../shared/ui";
+import {
+  AddressField,
+  Button,
+  Dialog,
+  Field,
+  TextField,
+} from "../../../shared/ui";
 import type { Id } from "../../../shared/ui-spec";
 
 type Project = ProjectItem & { id: Id };
+
+/** 프로젝트 주소를 쓰는 시나리오와, 바꾸면 달라지는 일 */
+function addressNote(using: number, own: number): string {
+  const used = `시나리오 ${using}개가 이 주소를 씁니다.`;
+  const apart = own > 0 ? ` ${own}개는 따로 정했습니다.` : "";
+  const again =
+    using > 0
+      ? ` 주소를 바꾸면 ${using}개는 검수하기 전에 다시 확인받습니다.`
+      : "";
+  return used + apart + again;
+}
 
 export function ProjectSettingsDialog({
   project,
@@ -22,6 +42,19 @@ export function ProjectSettingsDialog({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const contents = useWorkspace(workspaceContents);
+  const saved = contents?.projects.find((item) => item.id === project.id);
+  const scenarios = saved?.scenarios ?? [];
+  const own = scenarios.filter((scenario) => scenario.inspectionUrl).length;
+
+  const changeUrl = async (url: string | undefined) => {
+    setFailure(null);
+    try {
+      await setProjectInspectionUrl(project.id, url);
+    } catch (error) {
+      setFailure(errorLine(error));
+    }
+  };
 
   const rename = async (value: string) => {
     const name = value.trim();
@@ -61,6 +94,20 @@ export function ProjectSettingsDialog({
             onCommit={rename}
           />
         </Field>
+        <div className="mb-1 flex">
+          <span className="w-21 shrink-0 text-sub leading-7.5">검수 주소</span>
+          <div className="min-w-0 flex-1">
+            <AddressField
+              label="검수 주소"
+              value={saved?.inspectionUrl ?? ""}
+              onCommit={changeUrl}
+            >
+              <p className="mt-1 text-label text-sub">
+                {addressNote(scenarios.length - own, own)}
+              </p>
+            </AddressField>
+          </div>
+        </div>
         <Field label="폴더">projects/{project.folder}</Field>
         <div className="mt-3">
           <Button

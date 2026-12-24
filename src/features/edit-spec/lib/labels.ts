@@ -4,7 +4,7 @@ import type {
   ElementPath,
   Unresolved,
 } from "../../../shared/ui-spec/index.ts";
-import { componentOf } from "../model/target.ts";
+import { childPaths, componentOf, targetAt } from "../model/target.ts";
 import type { SpecContext, Target } from "../model/types.ts";
 
 export const TYPE_LABEL: Record<BaseElement["type"], string> = {
@@ -91,4 +91,44 @@ const REASONS: Record<Unresolved["reason"], string> = {
 /** 그리지 못한 자리에 적는 이유 */
 export function unresolvedText({ reason, componentId }: Unresolved): string {
   return `${REASONS[reason]} (${componentId}.json)`;
+}
+
+/** 놓은 컴포넌트를 거친 이름. 예: '로그인 카드 / 기본 버튼' */
+export function pathName(context: SpecContext, path: ElementPath): string {
+  const placements = context.expansion.origins[path]?.placements ?? [];
+  return [...new Set([...placements.map((item) => item.path), path])]
+    .map((step) => elementLabel(context, step, targetAt(context, step)))
+    .join(" / ");
+}
+
+export interface ElementRow {
+  path: ElementPath;
+  label: string;
+  icon: IconName;
+  type: BaseElement["type"];
+  depth: number;
+}
+
+/** 묶음 안까지 모두 펼친 요소의 차례 */
+export function elementRows(
+  context: SpecContext,
+  path: ElementPath = context.expansion.spec.root,
+  depth = 0,
+): ElementRow[] {
+  const element = context.expansion.spec.elements[path];
+  if (!element) return [];
+  const target = targetAt(context, path);
+  const row = {
+    path,
+    label: elementLabel(context, path, target),
+    icon: elementIcon(context, path, target),
+    type: element.type,
+    depth,
+  };
+  return [
+    row,
+    ...childPaths(context.expansion, path).flatMap((child) =>
+      elementRows(context, child, depth + 1),
+    ),
+  ];
 }

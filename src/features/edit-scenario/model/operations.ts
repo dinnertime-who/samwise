@@ -157,6 +157,10 @@ export const newAction = (type: Action["type"]): Action =>
     ? { type, target: null }
     : { type, target: null, value: null };
 
+export function replaceAt<T>(items: T[], index: number, item: T): T[] {
+  return items.map((old, at) => (at === index ? item : old));
+}
+
 /** 한 칸 위(-1)나 아래(1)로 옮긴다. 옮길 수 없으면 그대로다. */
 export function moveItem<T>(items: T[], index: number, delta: -1 | 1): T[] {
   const to = index + delta;

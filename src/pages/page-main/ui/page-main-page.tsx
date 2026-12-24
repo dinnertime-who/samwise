@@ -20,6 +20,7 @@ import {
   PageList,
   shownName,
 } from "../../../features/page-library";
+import { pageOrder, ScenarioList } from "../../../features/scenario-library";
 import { Button, EmptyState } from "../../../shared/ui";
 import {
   DEFAULT_VIEWPORT,
@@ -35,15 +36,20 @@ type Shell = Omit<
   "list" | "panel" | "children"
 >;
 
+/** 프로젝트마다 고른 시나리오. 시나리오 화면에서 돌아오면 이어서 강조한다. */
+const pickedScenarios = new Map<Id, Id | null>();
+
 export function PageMainPage({
   shell,
   returned,
   onEdit,
+  onOpenScenario,
 }: {
   shell: Shell;
   /** 연 페이지에서 돌아왔으면 캔버스를 옮기지 않고 그 페이지에 초점을 둔다. */
   returned: boolean;
   onEdit: (pageId: Id) => void;
+  onOpenScenario: (scenarioId: Id) => void;
 }) {
   const view = useWorkspace((state) => state.view);
   const contents = useWorkspace(workspaceContents);
@@ -51,6 +57,7 @@ export function PageMainPage({
   const flow = useRef<PageFlowHandle>(null);
   const [deleting, setDeleting] = useState<Id | null>(null);
   const [returning, setReturning] = useState(returned);
+  const [, redraw] = useState(0);
 
   const session = view.phase === "open" ? view.session : null;
   const projectId = session?.projectId ?? null;
@@ -65,6 +72,14 @@ export function PageMainPage({
       })) ?? [],
     [project],
   );
+
+  const scenarioId = (projectId && pickedScenarios.get(projectId)) || null;
+  const scenario = project?.scenarios.find((item) => item.id === scenarioId);
+  // 페이지를 고치는 동안에도 시나리오가 그대로면 같은 객체다.
+  const highlighted = useMemo(() => {
+    const order = scenario && pageOrder(scenario);
+    return order?.size ? order : undefined;
+  }, [scenario]);
 
   const openRef = editing.phase === "editing" ? editing.ref : null;
   const selectedId =
@@ -110,6 +125,10 @@ export function PageMainPage({
     },
   };
   const deletingPage = project.pages.find((page) => page.id === deleting);
+  const pick = (id: Id | null) => {
+    pickedScenarios.set(projectId, id);
+    redraw((count) => count + 1);
+  };
 
   return (
     <AppShell
@@ -124,6 +143,16 @@ export function PageMainPage({
           }}
           onOpen={onEdit}
           onDelete={setDeleting}
+        />
+      }
+      panel={
+        <ScenarioList
+          selectedId={scenario?.id ?? null}
+          onSelect={pick}
+          onOpen={(id) => {
+            pick(id);
+            onOpenScenario(id);
+          }}
         />
       }
     >
@@ -147,6 +176,7 @@ export function PageMainPage({
           contents={contents}
           projectId={projectId}
           selectedId={selectedId}
+          highlighted={highlighted}
           onSelect={select}
           onOpen={onEdit}
           onMove={move}

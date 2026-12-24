@@ -1,3 +1,4 @@
+export { AddressField } from "./address-field";
 export { BlockedList } from "./blocked-list";
 export { Button, IconButton } from "./button";
 export { CategoryField } from "./category-field";

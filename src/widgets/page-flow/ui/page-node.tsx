@@ -61,7 +61,7 @@ function rememberHeight(
   heights.set(expansion, known);
 }
 
-const PageContent = memo(function PageContent({
+export const PageContent = memo(function PageContent({
   expansion,
   viewport,
 }: {
@@ -117,7 +117,7 @@ function useOnScreen(
   });
 }
 
-const DIRECTIONS: Record<string, [Direction, number, number]> = {
+export const DIRECTIONS: Record<string, [Direction, number, number]> = {
   ArrowLeft: ["left", -1, 0],
   ArrowRight: ["right", 1, 0],
   ArrowUp: ["up", 0, -1],

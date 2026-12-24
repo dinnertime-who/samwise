@@ -1,4 +1,5 @@
 /** 시나리오의 단계, 연결, 시작을 막는 문제를 부르는 말. */
+
 import {
   type ConnectionRejection,
   executionOrder,
@@ -7,6 +8,7 @@ import {
   type RunProblem,
   type ScenarioDocument,
 } from "../ui-spec";
+import { towardParticle } from "./names.ts";
 
 export function pageName(
   pages: readonly PageDocument[],
@@ -39,7 +41,8 @@ export function connectionName(
   if (!line) return "없는 연결";
   const name = (stepId: Id) =>
     pageName(pages, scenario.steps.find((item) => item.id === stepId)?.pageId);
-  return `${name(line.from)}에서 ${name(line.to)}(으)로`;
+  const to = name(line.to);
+  return `${name(line.from)}에서 ${to}${towardParticle(to)}`;
 }
 
 const REJECTIONS: Record<ConnectionRejection["reason"], string> = {

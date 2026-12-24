@@ -1,0 +1,99 @@
+import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { ScenarioPanel, useScenario } from "../../../features/edit-scenario";
+import { shortAddress } from "../../../shared/lib/address-text.ts";
+import { IconButton, Truncate } from "../../../shared/ui";
+import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
+import { AppShell } from "../../../widgets/app-shell";
+import type { StepSelection } from "../../../widgets/page-flow";
+import { ScenarioGraph } from "./scenario-graph";
+
+type Shell = Omit<
+  ComponentProps<typeof AppShell>,
+  "list" | "panel" | "header" | "children"
+>;
+
+/** 선택을 바꾼 뒤 패널의 첫 조작 요소로 초점을 옮겨 달라는 요청 */
+function usePanelFocus() {
+  const panel = useRef<HTMLDivElement>(null);
+  const [request, setRequest] = useState(0);
+  useEffect(() => {
+    if (!request) return;
+    panel.current?.querySelector<HTMLElement>("input, button, select")?.focus();
+  }, [request]);
+  return { panel, focusPanel: () => setRequest((count) => count + 1) };
+}
+
+export function ScenarioPage({
+  shell,
+  projectId,
+  scenarioId,
+  onBack,
+  onOpenPage,
+}: {
+  shell: Shell;
+  projectId: Id;
+  scenarioId: Id;
+  onBack: () => void;
+  onOpenPage: (pageId: Id) => void;
+}) {
+  const source = useScenario(projectId, scenarioId);
+  const [selection, setSelection] = useState<StepSelection | null>(null);
+  const { panel, focusPanel } = usePanelFocus();
+  if (!source) return <AppShell {...shell}>{null}</AppShell>;
+  const { project, scenario } = source;
+  const address = resolveInspectionUrl(project, scenario);
+
+  return (
+    <AppShell
+      {...shell}
+      header={
+        <>
+          <IconButton icon="back" label="페이지 메인으로" onClick={onBack} />
+          <h1 className="min-w-0 flex-1 font-semibold text-title">
+            <Truncate text={scenario.name || "이름 없음"} />
+          </h1>
+          <p className="max-w-1/2 text-right text-label leading-tight">
+            {address ? (
+              <>
+                <span className="block truncate font-semibold">
+                  {shortAddress(address.url)}
+                </span>
+                <span className="block text-sub">
+                  {address.from === "project"
+                    ? "프로젝트 주소"
+                    : "이 시나리오에만 정한 주소"}
+                </span>
+              </>
+            ) : (
+              <span className="text-sub">검수 주소 없음</span>
+            )}
+          </p>
+        </>
+      }
+      panel={
+        <div ref={panel}>
+          <ScenarioPanel
+            source={source}
+            selection={selection}
+            onSelect={(next) => {
+              setSelection(next);
+              if (next) focusPanel();
+            }}
+            onOpenPage={onOpenPage}
+          />
+        </div>
+      }
+    >
+      <ScenarioGraph
+        viewKey={`${projectId}|${scenarioId}`}
+        source={source}
+        selection={selection}
+        onSelect={setSelection}
+        onOpenStep={(id) => {
+          setSelection({ type: "step", id });
+          focusPanel();
+        }}
+      />
+    </AppShell>
+  );
+}

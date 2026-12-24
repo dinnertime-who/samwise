@@ -1,5 +1,6 @@
 import {
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
   useEffect,
   useId,
@@ -21,6 +22,8 @@ export type MenuItem = {
   /** 주면 눌리지 않고 이름 아래에 이유를 적는다. */
   disabledReason?: string;
   onSelect: () => void;
+  /** 항목을 끌어 옮길 때 */
+  onPointerDown?: (event: PointerEvent) => void;
 };
 
 export type MenuSection = {
@@ -40,9 +43,10 @@ type MenuButtonProps = {
   openRequest?: number;
   /**
    * 여는 버튼의 모양. 'icon'은 `children`에 아이콘을 주고 `label`로 읽힌다.
-   * 'primary'는 주요 버튼, 'row'는 목록 끝의 한 줄이다.
+   * 'primary'는 주요 버튼, 'add'는 +가 붙은 버튼, 'row'는 목록 끝의 한 줄, 'field'는 고른
+   * 값을 보이는 입력칸이다.
    */
-  trigger?: "title" | "icon" | "primary" | "row";
+  trigger?: "title" | "icon" | "primary" | "add" | "row" | "field";
 };
 
 const TRIGGER = {
@@ -51,6 +55,9 @@ const TRIGGER = {
   icon: "grid size-7 shrink-0 place-items-center rounded-control text-sub hover:bg-chrome hover:text-ink aria-expanded:bg-chrome",
   primary:
     "inline-flex h-7.5 shrink-0 items-center rounded-control bg-design px-3 font-semibold text-panel hover:bg-pick-ink",
+  add: "inline-flex h-7.5 shrink-0 items-center gap-1.5 rounded-control border border-field bg-panel px-3 text-ink hover:bg-chrome aria-expanded:bg-chrome",
+  field:
+    "flex h-7.5 w-full min-w-0 items-center justify-between gap-1 rounded-control border border-field bg-panel pr-1.25 pl-2.25 text-left text-ink hover:bg-chrome",
   row: "mx-2 flex h-7 w-[calc(100%-16px)] items-center gap-2 rounded-control pr-2 pl-2 text-left text-sub hover:bg-chrome aria-expanded:bg-chrome",
 };
 
@@ -145,6 +152,7 @@ export function MenuButton({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={look === "icon" ? label : undefined}
+        aria-description={look === "field" ? label : undefined}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -153,9 +161,14 @@ export function MenuButton({
         }}
         className={TRIGGER[look]}
       >
+        {look === "add" && <Icon name="plus" size={14} />}
         {children}
-        {look === "title" && (
-          <Icon name="chevron-down" size={14} className="text-caption" />
+        {(look === "title" || look === "field") && (
+          <Icon
+            name="chevron-down"
+            size={14}
+            className="shrink-0 text-caption"
+          />
         )}
       </button>
       <div
@@ -234,6 +247,7 @@ function MenuRow({
       aria-checked={checkable ? item.checked : undefined}
       aria-disabled={item.disabledReason ? true : undefined}
       onClick={() => !item.disabledReason && onSelect()}
+      onPointerDown={item.onPointerDown}
       className="flex min-h-7.5 w-full items-center gap-2 px-3 text-left hover:bg-hit focus-visible:-outline-offset-2 aria-checked:font-semibold aria-disabled:text-sub aria-disabled:hover:bg-transparent"
     >
       {hasMark && (

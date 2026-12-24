@@ -10,6 +10,7 @@ import { NewProjectDialog } from "../features/project";
 import { ComponentEditorPage } from "../pages/component-editor";
 import { PageEditorPage } from "../pages/page-editor";
 import { PageMainPage } from "../pages/page-main";
+import { ScenarioPage } from "../pages/scenario";
 import type { SpecRef } from "../shared/api";
 import { Button, EmptyState } from "../shared/ui";
 import type { Id, WorkspaceContents } from "../shared/ui-spec";
@@ -114,6 +115,14 @@ function useScreen(session: Session) {
           show({ section: "pages", open: { kind: "page", id } });
         }
       }),
+    openScenario: (id: Id) =>
+      inOrder(async () => {
+        const { projectId } = session;
+        if (!projectId) return;
+        if (await openDocument({ kind: "scenario", projectId, id })) {
+          show({ section: "pages", open: { kind: "scenario", id } });
+        }
+      }),
     openSource: async (ref: SpecRef) => {
       if (await openDocument(ref)) show({ section: "components" });
     },
@@ -121,8 +130,9 @@ function useScreen(session: Session) {
 }
 
 export function WorkspaceScreen({ session }: { session: Session }) {
-  const { screen, returned, show, openPage, openSource } = useScreen(session);
-  const go = (section: Section) =>
+  const { screen, returned, show, openPage, openScenario, openSource } =
+    useScreen(session);
+  const goSection = (section: Section) =>
     show(section === "pages" ? PAGE_MAIN : { section });
   /** 메뉴마다의 화면이 `AppShell`에 그대로 넘긴다. */
   const shell = {
@@ -133,10 +143,10 @@ export function WorkspaceScreen({ session }: { session: Session }) {
         <HelpMenu />
       </>
     ),
-    floating: <Checklist onGo={go} />,
+    floating: <Checklist onGo={goSection} />,
     notice: <DocumentNotices />,
     section: screen.section,
-    onSectionChange: go,
+    onSectionChange: goSection,
   };
 
   if (!session.projectId) {
@@ -161,5 +171,24 @@ export function WorkspaceScreen({ session }: { session: Session }) {
       />
     );
   }
-  return <PageMainPage shell={shell} returned={returned} onEdit={openPage} />;
+  if (screen.open?.kind === "scenario") {
+    return (
+      <ScenarioPage
+        key={screen.open.id}
+        shell={shell}
+        projectId={session.projectId}
+        scenarioId={screen.open.id}
+        onBack={() => show(PAGE_MAIN)}
+        onOpenPage={openPage}
+      />
+    );
+  }
+  return (
+    <PageMainPage
+      shell={shell}
+      returned={returned}
+      onEdit={openPage}
+      onOpenScenario={openScenario}
+    />
+  );
 }

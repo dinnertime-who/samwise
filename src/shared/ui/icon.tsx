@@ -35,6 +35,7 @@ const PATHS = {
   ),
   plus: <path d="M8 3v10M3 8h10" />,
   minus: <path d="M3 8h10" />,
+  "chevron-up": <path d="m4.5 9.5 3.5-3.5 3.5 3.5" />,
   "chevron-down": <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />,
   "chevron-right": <path d="m6.5 4.5 3.5 3.5-3.5 3.5" />,
   back: <path d="M9.5 3.5 5 8l4.5 4.5M5 8h9" />,

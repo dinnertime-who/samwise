@@ -13,4 +13,5 @@ test("빈 칸은 주소를 지우고, 못 쓰는 주소는 이유를 돌려준�
     url: "http://localhost:3000",
   });
   expect(readAddress("a.example?x=1")).toHaveProperty("error");
+  expect(readAddress("ftp://a.example")).toHaveProperty("error");
 });

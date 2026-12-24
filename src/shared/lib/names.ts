@@ -33,6 +33,14 @@ export function sortCategories(
   );
 }
 
+/** 받침에 맞는 '로', '으로'. ㄹ 받침은 '로'다. 한글로 끝나지 않으면 '(으)로'다. */
+export function towardParticle(word: string): string {
+  const code = (word.codePointAt(word.length - 1) ?? 0) - 0xac00;
+  if (code < 0 || code > 11171) return "(으)로";
+  const final = code % 28;
+  return final === 0 || final === 8 ? "로" : "으로";
+}
+
 /** 받침에 맞는 '을', '를'. 한글로 끝나지 않으면 둘 다 적는다. */
 export function objectParticle(word: string): string {
   const code = (word.codePointAt(word.length - 1) ?? 0) - 0xac00;
