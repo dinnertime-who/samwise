@@ -61,6 +61,17 @@ test("내용만큼의 높이는 줄어들지 않는다", () => {
   });
 });
 
+test("입력창의 내용만큼 크기는 줄 높이, 여백, 테두리로 정한다", () => {
+  const input = createElement("Input");
+  input.props.width = hug;
+
+  expect(elementStyle(input, "vertical")).toMatchObject({
+    width: "calc(20ch + 26px)",
+    height: "39px",
+    maxWidth: "100%",
+  });
+});
+
 describe("맨 바깥 요소", () => {
   test("높이가 고정이 아니면 틀의 최소 높이를 채우고 늘어난다", () => {
     for (const height of [hug, fill]) {

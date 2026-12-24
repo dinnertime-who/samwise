@@ -148,6 +148,25 @@ const CONTENT_STYLES: {
   }),
 };
 
+/**
+ * 입력창의 내용만큼 크기는 직접 정한다. 브라우저에 맡기면 WebKit은 줄 높이를 높이에 넣지 않고,
+ * 기본 너비도 엔진마다 다르다. 너비는 글자 20자 자리다.
+ */
+function inputHugStyle(element: BaseElement): ElementStyle {
+  if (element.type !== "Input") return {};
+  const { width, height, padding, border, fontSize, lineHeight } =
+    element.props;
+  const borders = 2 * (border?.width ?? 0);
+  const inline = padding.left + padding.right + borders;
+  const block = padding.top + padding.bottom + borders;
+  return {
+    ...(width.mode === "hug" && { width: `calc(20ch + ${inline}px)` }),
+    ...(height.mode === "hug" && {
+      height: `${fontSize * lineHeight + block}px`,
+    }),
+  };
+}
+
 /** 요소의 값을 CSS 선언으로 바꾼다. */
 export function elementStyle(
   element: BaseElement,
@@ -164,5 +183,6 @@ export function elementStyle(
     ...content(element.props),
     ...width,
     ...height,
+    ...inputHugStyle(element),
   };
 }
