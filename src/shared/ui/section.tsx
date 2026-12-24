@@ -11,7 +11,11 @@ export function PanelHeader({
   return (
     <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-4">
       <h2 className="truncate font-semibold text-title">{title}</h2>
-      {actions && <div className="-mr-1.5 flex gap-0.5">{actions}</div>}
+      {actions && (
+        <div className="flex gap-0.5 has-[>button[aria-label]]:-mr-1.5">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

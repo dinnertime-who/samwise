@@ -139,8 +139,8 @@ function TreeItem({
   onToggle: (id: string) => void;
 }) {
   const { node, depth, expanded } = row;
-  let tone = "hover:bg-chrome [&>svg]:text-sub";
-  if (open) tone = "bg-hit font-semibold [&>svg]:text-caption";
+  let tone = "hover:bg-chrome [&_svg]:text-sub";
+  if (open) tone = "bg-hit font-semibold [&_svg]:text-caption";
   if (selected) tone = "bg-pick font-semibold text-pick-ink";
   return (
     <button

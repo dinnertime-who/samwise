@@ -33,7 +33,7 @@ export function Select<V extends string>({
         <Icon
           name={icon}
           size={14}
-          className="pointer-events-none absolute left-2"
+          className="pointer-events-none absolute left-1.75"
         />
       )}
       <select
@@ -41,7 +41,7 @@ export function Select<V extends string>({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.value as V)}
-        className={`w-full min-w-0 appearance-none truncate rounded-control border border-field bg-panel pr-7 text-ink disabled:border-line disabled:text-sub ${box} ${icon ? "pl-7" : "pl-2.25"}`}
+        className={`w-full min-w-0 appearance-none truncate rounded-control border border-field bg-panel pr-5 text-ink disabled:border-line disabled:text-sub ${box} ${icon ? "pl-6" : "pl-2.25"}`}
       >
         {options.map((option) => (
           <option
@@ -56,7 +56,7 @@ export function Select<V extends string>({
       <Icon
         name="chevron-down"
         size={14}
-        className="pointer-events-none absolute right-2 text-sub"
+        className="pointer-events-none absolute right-1.25 text-sub"
       />
     </span>
   );
