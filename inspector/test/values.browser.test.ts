@@ -1,5 +1,5 @@
 /* 비밀번호가 새지 않는 것과, 실제에서 읽은 값을 설계에 채우는 것 */
-import type { Browser, ElementHandle, Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { inspectScreen } from "../src/screen.ts";
 import {
@@ -55,18 +55,22 @@ async function inspect(
   try {
     await designPage.goto(server.url);
     await openHtml(actual, html);
-    const passwordInputs: ElementHandle<Element>[] = [];
-    for (const selector of passwordSelectors) {
-      const handle = await actual.$(selector);
-      if (handle) passwordInputs.push(handle as ElementHandle<Element>);
-    }
     const cdp = [recordCdp(actual), recordCdp(designPage)];
     const result = await inspectScreen({
       actual,
       design: designPage,
       pageId: PAGE_ID,
       elements: elementsOf(drawn),
-      passwordInputs,
+      // 이번 검수에서 비밀번호를 넣은 입력창 구실
+      secrets: {
+        holds: (handle) =>
+          handle.evaluate(
+            (element, selectors) =>
+              selectors.some((selector) => element.matches(selector)),
+            passwordSelectors,
+          ),
+        contains: () => false,
+      },
       timeoutMs: 1500,
       stableMs: 200,
     });

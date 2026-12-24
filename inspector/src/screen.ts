@@ -20,8 +20,13 @@ export interface ScreenRequest extends ReadyRequest {
   actual: Page;
   /** 설계 페이지의 주소를 연 페이지. 실제 페이지와 배율이 같아야 한다 */
   design: Page;
-  /** 이번 검수에서 계정 비밀번호를 넣은 입력창 */
-  passwordInputs?: ElementHandle<Element>[];
+  /** 읽으면 안 되는 값. 그런 요소의 글자는 '입력됨'이 된다 */
+  secrets?: {
+    holds(element: ElementHandle<Element>): Promise<boolean>;
+    contains(text: string): boolean;
+  };
+  /** 실제 화면을 읽을 준비가 끝났을 때 */
+  onReady?(): void;
 }
 
 export interface Screen extends ScreenComparison {
@@ -40,20 +45,9 @@ async function read(
   ) as MeasuredElements;
 }
 
-function isPasswordInput(
-  page: Page,
-  handle: ElementHandle<Element>,
-  passwords: ElementHandle<Element>[],
-): Promise<boolean> {
-  return page.evaluate(([element, filled]) => filled.includes(element), [
-    handle,
-    passwords,
-  ] as const);
-}
-
 async function actualTargets(
   matches: Matched[],
-  { actual, elements, passwordInputs = [] }: ScreenRequest,
+  { elements, secrets }: ScreenRequest,
 ): Promise<MeasureTarget[]> {
   const byPath = new Map(elements.map((element) => [element.path, element]));
   const targets: MeasureTarget[] = [];
@@ -61,10 +55,25 @@ async function actualTargets(
     const element = byPath.get(match.path);
     if (match.status !== "found" || !element) continue;
     const { handle } = match;
-    const secret = await isPasswordInput(actual, handle, passwordInputs);
+    const secret = await secrets?.holds(handle);
     targets.push({ element, handle, secret });
   }
   return targets;
+}
+
+/** 비밀번호를 그대로 보이는 글자는 '입력됨'으로 바꾼다. 설계에도 채우지 않는다. */
+function withoutSecrets(
+  values: MeasuredElements,
+  secrets: ScreenRequest["secrets"],
+): MeasuredElements {
+  for (const measured of Object.values(values)) {
+    const { text } = measured;
+    if (!text || text.entered || !secrets?.contains(text.content)) continue;
+    const { color, fontSize, fontWeight, letterSpacing, underline } = text;
+    const style = { color, fontSize, fontWeight, letterSpacing, underline };
+    measured.text = { ...style, entered: true };
+  }
+  return values;
 }
 
 /** 실제에서 읽은 글자를 설계에 채울 값으로 바꾼다. */
@@ -116,7 +125,9 @@ export async function inspectScreen(request: ScreenRequest): Promise<Screen> {
     timeoutMs,
     stableMs,
   });
-  const found = await read(actual, await actualTargets(ready.matches, request));
+  request.onReady?.();
+  const targets = await actualTargets(ready.matches, request);
+  const found = withoutSecrets(await read(actual, targets), request.secrets);
   const wanted = await readDesign(request, designFills(elements, found));
   const matches: Match[] = ready.matches.map((match) => {
     if (match.status !== "found") return match;
