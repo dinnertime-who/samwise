@@ -25,14 +25,14 @@ describe("채우기는 부모가 쌓는 방향을 따른다", () => {
     expect(style).not.toHaveProperty("height");
   });
 
-  test("세로 부모에서 높이는 남는 자리를 나누고 너비는 늘어난다", () => {
+  test("세로 부모에서 높이는 남는 자리를 나누되 내용보다 작아지지 않는다", () => {
     const style = elementStyle(box(fill, fill), "vertical");
 
     expect(style).toMatchObject({
       flex: "1 1 0",
-      minHeight: 0,
       alignSelf: "stretch",
     });
+    expect(style).not.toHaveProperty("minHeight");
     expect(style).not.toHaveProperty("width");
     expect(style).not.toHaveProperty("height");
   });

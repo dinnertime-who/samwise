@@ -25,6 +25,7 @@ const GENERIC_FAMILIES = new Set([
 /**
  * 내용만큼의 높이는 줄어들지 않는다. 줄어들면 글자가 아래 요소와 겹친다.
  * 교차축 채우기는 크기가 auto여야 늘어나므로 크기를 적지 않는다.
+ * 높이 채우기에 min-height: 0을 주면 내용이 길어도 페이지가 늘어나지 않고 아래 요소와 겹친다.
  */
 const SIZE_STYLES: {
   [M in Size["mode"]]: (
@@ -49,8 +50,7 @@ const SIZE_STYLES: {
   },
   fill: (_, dimension, axis): ElementStyle => {
     if (axis === "cross") return { alignSelf: "stretch" };
-    const min = dimension === "width" ? "minWidth" : "minHeight";
-    return { flex: "1 1 0", [min]: 0 };
+    return { flex: "1 1 0", ...(dimension === "width" && { minWidth: 0 }) };
   },
   fixed: ({ value }, dimension, axis) => ({
     [dimension]: `${value}px`,
