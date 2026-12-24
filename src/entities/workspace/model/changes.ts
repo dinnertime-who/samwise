@@ -33,15 +33,24 @@ async function loseWorkspace(path: string): Promise<void> {
   });
 }
 
-/** 연 프로젝트를 열 수 없게 됐다. 거짓이면 편집을 이어 간다. */
-async function leaveLostProject(projectId: string): Promise<boolean> {
+/**
+ * 연 프로젝트를 열 수 없게 됐다. `left`면 떠난다. `saved`면 고친 내용을 저장했으니 다시
+ * 읽어 판단한다. `stay`면 편집을 이어 간다.
+ */
+async function leaveLostProject(
+  projectId: string,
+): Promise<"left" | "saved" | "stay"> {
   const state = editor.getState();
   const inside =
     state.phase === "editing" &&
     "projectId" in state.ref &&
     state.ref.projectId === projectId;
-  if (!inside) return leaveDocument();
-  return !hasUnsaved() || (await settleDocument("lost")) === "discarded";
+  if (inside && hasUnsaved()) {
+    const outcome = await settleDocument("lost");
+    if (outcome === "saved") return "saved";
+    return outcome === "discarded" ? "left" : "stay";
+  }
+  return (await leaveDocument()) ? "left" : "stay";
 }
 
 /** 워크스페이스를 처음부터 다시 읽는다. 읽지 못하면 이유를 알리고 session을 그대로 둔다. */
@@ -70,8 +79,13 @@ async function reload(): Promise<void> {
   }
   const { projectId } = current;
   const kept = !projectId || findOpenable(built.session, projectId);
-  if (!kept && !(await leaveLostProject(projectId))) return;
-  if (!kept) closeDocument();
+  if (!kept) {
+    const outcome = await leaveLostProject(projectId);
+    // 저장하는 동안 파일을 고쳤을 수 있다.
+    if (outcome === "saved") return reload();
+    if (outcome === "stay") return;
+    closeDocument();
+  }
   workspaceStore.setState(({ projectMenuRequest }) => ({
     view: {
       phase: "open",

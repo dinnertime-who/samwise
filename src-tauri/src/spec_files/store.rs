@@ -51,6 +51,18 @@ impl From<&Scan> for Seen {
     }
 }
 
+impl Seen {
+    /// `project.json`이 깨진 동안에도 그 프로젝트의 고친 문서를 저장할 수 있게 폴더를 기억한다.
+    fn keep_unreadable_folders(&mut self, before: &Seen) {
+        for (id, folder) in &before.folders {
+            let unreadable = |entry: &ProjectEntry| entry.folder == *folder && entry.id.is_none();
+            if self.projects.iter().any(unreadable) {
+                self.folders.insert(id.clone(), folder.clone());
+            }
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Saved {
@@ -159,13 +171,7 @@ impl SpecStore {
             workspace_missing: false,
             fonts_changed: old.fonts != seen.fonts,
         };
-        // `project.json`이 깨진 동안에도 그 프로젝트의 고친 문서를 저장할 수 있게 폴더를 기억한다.
-        for (id, folder) in &old.folders {
-            let unreadable = |entry: &ProjectEntry| entry.folder == *folder && entry.id.is_none();
-            if seen.projects.iter().any(unreadable) {
-                seen.folders.insert(id.clone(), folder.clone());
-            }
-        }
+        seen.keep_unreadable_folders(&open.seen);
         open.seen = seen;
         let quiet = changes.changed.is_empty() && changes.removed.is_empty();
         (!quiet || changes.needs_reload || changes.fonts_changed).then_some(changes)
@@ -194,7 +200,9 @@ impl Locked<'_> {
     /// 폴더를 다시 읽고, 돌려준 모습을 화면이 아는 것으로 삼는다.
     pub fn rescan(&mut self) -> Result<Scan> {
         let scan = scan(self.root())?;
-        *self.seen_mut() = Seen::from(&scan);
+        let mut seen = Seen::from(&scan);
+        seen.keep_unreadable_folders(&self.state().seen);
+        *self.seen_mut() = seen;
         Ok(scan)
     }
 

@@ -553,8 +553,14 @@ fn asks_to_reload_when_projects_or_problems_change() {
     assert!(changes.removed.is_empty());
     // 그 프로젝트의 고친 문서는 계속 저장할 수 있다.
     let hash = fixture.hash("projects/admin/pages/a.json");
-    fixture
+    let saved = fixture
         .save(&page("a"), &text("a", "저장"), Some(&hash))
+        .unwrap();
+
+    // 화면이 `needs_reload`를 받아 다시 읽은 뒤에도 같다.
+    fixture.store.locked().unwrap().rescan().unwrap();
+    fixture
+        .save(&page("a"), &text("a", "다시 저장"), Some(&saved.hash))
         .unwrap();
 }
 
