@@ -7,6 +7,8 @@ mod fonts;
 mod id;
 mod refs;
 mod scan;
+#[cfg(any(debug_assertions, test))]
+mod snapshot;
 mod store;
 #[cfg(test)]
 mod tests;
@@ -14,10 +16,16 @@ mod trash;
 mod watch;
 
 pub use disk::{check_no_symlink, hash_of, parse_header, write_file};
+#[cfg(any(debug_assertions, test))]
+pub use fonts::FontFile;
+#[cfg(test)]
+pub use fonts::tests::sample_font;
 pub use fonts::{FILE_SCHEME, FontList, font_content_type, list_fonts, read_font};
 pub use id::{FolderName, Id};
 pub use refs::{FileProblem, ProblemReason, ProjectEntry, SpecFile, SpecRef};
 pub use scan::{Scan, WORKSPACE_FILE, scan};
+#[cfg(any(debug_assertions, test))]
+pub use snapshot::Snapshot;
 pub use store::{Saved, SpecStore};
 pub use trash::{Trash, move_to_trash};
 pub use watch::{FolderWatcher, watch_folder};

@@ -18,6 +18,8 @@ use serde::Serialize;
 
 use super::disk::{check_no_symlink, hash_of};
 use crate::error::AppError;
+#[cfg(any(debug_assertions, test))]
+use crate::error::Result as AppResult;
 
 /// 앱 화면에 워크스페이스의 파일을 넘기는 주소의 이름.
 pub const FILE_SCHEME: &str = "samwise-file";
@@ -133,6 +135,27 @@ fn font_names(folder: &Path) -> std::io::Result<Vec<String>> {
 }
 
 pub fn list_fonts(root: &Path) -> FontList {
+    read_fonts(root, |_, _| {})
+}
+
+/// 글꼴을 `list_fonts`처럼 읽으면서 그 내용을 `folder`에 복사한다. 돌려주는 해시는 복사본의
+/// 것이라, 뒤에 `fonts/`가 바뀌어도 함께 넘긴 파일과 어긋나지 않는다.
+#[cfg(any(debug_assertions, test))]
+pub(super) fn copy_fonts(root: &Path, folder: &Path) -> AppResult<Vec<(FontFile, PathBuf)>> {
+    let mut copies = Vec::new();
+    let mut failed = None;
+    read_fonts(root, |font, bytes| {
+        let path = folder.join(&font.file_name);
+        match fs::write(&path, bytes) {
+            Ok(()) => copies.push((font.clone(), path)),
+            Err(error) => failed = Some(AppError::write_failed(&path, error)),
+        }
+    });
+    failed.map_or(Ok(copies), Err)
+}
+
+/// 읽은 글꼴마다 그 내용과 함께 `found`를 부른다.
+fn read_fonts(root: &Path, mut found: impl FnMut(&FontFile, &[u8])) -> FontList {
     let mut list = FontList::default();
     let folder = root.join(FONT_FOLDER);
     let folder_problem = |reason| FontProblem {
@@ -151,19 +174,22 @@ pub fn list_fonts(root: &Path) -> FontList {
     };
     for file_name in names {
         match read_font_file(root, &file_name) {
-            Ok(font) => list.fonts.push(font),
+            Ok((font, bytes)) => {
+                found(&font, &bytes);
+                list.fonts.push(font);
+            }
             Err(reason) => list.problems.push(FontProblem { file_name, reason }),
         }
     }
     list
 }
 
-fn read_font_file(root: &Path, file_name: &str) -> Result<FontFile, FontProblemReason> {
+fn read_font_file(root: &Path, file_name: &str) -> Result<(FontFile, Vec<u8>), FontProblemReason> {
     let bytes = read_font(root, file_name)?;
     let face = parse(&bytes)?;
     let hash = hash_of(&bytes);
     let encoded = utf8_percent_encode(file_name, URL_UNRESERVED);
-    Ok(FontFile {
+    let font = FontFile {
         family: face.family,
         weight_min: face.weight_min,
         weight_max: face.weight_max,
@@ -171,7 +197,8 @@ fn read_font_file(root: &Path, file_name: &str) -> Result<FontFile, FontProblemR
         url: format!("{}/{FONT_FOLDER}/{encoded}?v={hash}", url_origin()),
         file_name: file_name.to_owned(),
         hash,
-    })
+    };
+    Ok((font, bytes))
 }
 
 /// Windows의 웹뷰는 앱 전용 주소를 `http://<이름>.localhost`로 연다.
@@ -327,4 +354,4 @@ pub(super) fn font_stamps(root: &Path) -> FontStamps {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

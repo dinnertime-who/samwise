@@ -133,6 +133,11 @@ fn italic_tables() -> Tables {
     vec![(*b"OS/2", os2_table(300, 1)), (*b"name", names)]
 }
 
+/// 다른 기능의 테스트가 쓰는 글꼴 파일.
+pub fn sample_font() -> Vec<u8> {
+    sfnt(&italic_tables())
+}
+
 struct Workspace(TempDir);
 
 impl Workspace {
