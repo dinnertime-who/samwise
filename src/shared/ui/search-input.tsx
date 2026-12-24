@@ -24,8 +24,7 @@ export function SearchInput({
         value={query}
         onChange={onChange}
         onKeyDown={(event) => {
-          // 조합 중의 Esc는 글자 조합만 끝낸다.
-          if (event.key !== "Escape" || event.keyCode === 229) return;
+          if (event.key !== "Escape") return;
           event.preventDefault();
           onClose();
         }}

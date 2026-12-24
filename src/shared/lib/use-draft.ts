@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
+import { takenByComposition } from "./composing";
 
 type Options<T> = {
   value: T;
@@ -33,7 +34,7 @@ export function useDraft<T>({ value, format, parse, onCommit }: Options<T>) {
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.nativeEvent.isComposing) return;
+    if (takenByComposition(event)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       commit();

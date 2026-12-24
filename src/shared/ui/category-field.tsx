@@ -27,7 +27,6 @@ function NewCategory({ onDone }: { onDone: (name: string | null) => void }) {
       onChange={setName}
       onBlur={() => finish(name.trim() || null)}
       onKeyDown={(event) => {
-        if (event.keyCode === 229 || event.nativeEvent.isComposing) return;
         if (event.key === "Enter") {
           event.preventDefault();
           finish(name.trim() || null);

@@ -1,4 +1,5 @@
 import { type ComponentProps, useRef, useState } from "react";
+import { takenByComposition } from "../lib/composing";
 import { CONTROL } from "./control";
 
 type LiveTextFieldProps = Omit<
@@ -49,8 +50,7 @@ export function LiveTextField({
       }}
       onBlur={finish}
       onKeyDown={(event) => {
-        // 한글을 조합하는 중의 Enter와 Esc는 조합에만 쓴다.
-        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+        if (takenByComposition(event)) return;
         if (event.key === "Enter") {
           event.preventDefault();
           finish();
