@@ -7,11 +7,13 @@ import { AppShell } from "../widgets/app-shell";
 import { LeaveDialog } from "../widgets/document-status";
 import { WorkspaceScreen } from "./workspace-screen";
 
-// 부품을 한눈에 보는 화면. 개발 서버의 `/?ui`, `/?ui=editor`, `/?ui=scenario` 에서만 열리고
-// 배포 번들에는 들어가지 않는다.
-const UiGallery = import.meta.env.DEV
-  ? lazy(() => import("../pages/ui-gallery"))
-  : null;
+// 부품을 한눈에 보는 화면. 개발 서버와 `tauri build --debug`의 `?ui`, `?ui=editor`,
+// `?ui=scenario`, `?ui=result` 에서만 열리고 배포 번들에는 들어가지 않는다.
+// 조건을 여기에 그대로 적어야 번들러가 걷어낸다.
+const UiGallery =
+  import.meta.env.DEV || import.meta.env.TAURI_ENV_DEBUG === "true"
+    ? lazy(() => import("../pages/ui-gallery"))
+    : null;
 
 function Screen() {
   const view = useWorkspace((state) => state.view);
