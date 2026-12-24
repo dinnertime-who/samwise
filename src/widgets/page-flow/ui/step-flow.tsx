@@ -123,11 +123,8 @@ function Canvas({
     [edges, selection],
   );
 
-  const { request, reveal, focusStep } = useStepReveal(
-    wrapper,
-    shown,
-    setShown,
-  );
+  const { request, reveal, focusStep, focusConnection, connectionArrived } =
+    useStepReveal(wrapper, shown, setShown);
 
   useImperativeHandle(ref, () => ({
     findSpot: (viewport, after) => {
@@ -184,17 +181,21 @@ function Canvas({
       request(id, true);
     },
     open: onOpen,
-    remove: (id) =>
-      onDelete({
-        type: nodes.some((node) => node.id === id) ? "step" : "connection",
-        id,
-      }),
+    remove: (id) => {
+      const line = edges.find((edge) => edge.id === id);
+      onDelete({ type: line ? "connection" : "step", id });
+      // 연결은 출발 단계가, 단계는 그 자리의 다음 단계가 초점을 이어받는다.
+      const at = nodes.findIndex((node) => node.id === id);
+      const next = line ? line.from : (nodes[at + 1] ?? nodes[at - 1])?.id;
+      if (next) focusStep(next);
+    },
     clear: () => onSelect(null),
     focused: (id) => {
       onSelect({ type: "step", id });
       reveal(id);
     },
     select: (id) => onSelect({ type: "connection", id }),
+    arrived: connectionArrived,
   };
   const actions = useMemo<StepActions & EdgeActions>(
     () => ({
@@ -205,6 +206,7 @@ function Canvas({
       clear: () => latest.current?.clear(),
       focused: (id) => latest.current?.focused(id),
       select: (id) => latest.current?.select(id),
+      arrived: (id) => latest.current?.arrived(id),
     }),
     [],
   );
@@ -215,7 +217,8 @@ function Canvas({
   ) => {
     const from = state.fromNode?.id;
     const to = state.toNode?.id ?? stepUnder(event);
-    if (from && to) onConnect(from, to);
+    const made = from && to ? onConnect(from, to) : null;
+    if (made) focusConnection(made);
   };
 
   return (
@@ -237,9 +240,10 @@ function Canvas({
               onSelect({ type: "step", id: node.id });
               focusStep(node.id);
             }}
-            onEdgeClick={(_, edge) =>
-              onSelect({ type: "connection", id: edge.id })
-            }
+            onEdgeClick={(_, edge) => {
+              onSelect({ type: "connection", id: edge.id });
+              focusConnection(edge.id);
+            }}
             onPaneClick={() => onSelect(null)}
             onNodeDragStart={(_, node) =>
               onSelect({ type: "step", id: node.id })

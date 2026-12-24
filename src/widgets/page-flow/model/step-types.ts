@@ -50,7 +50,8 @@ export interface StepFlowProps {
   /** 단계에서 Enter */
   onOpen(stepId: string): void;
   onMove(stepId: string, to: Position): void;
-  onConnect(from: string, to: string): void;
+  /** 만든 연결의 id. 이을 수 없으면 null. */
+  onConnect(from: string, to: string): string | null;
   onDelete(selection: StepSelection): void;
   /** 캔버스 왼쪽 위에 놓는 것 */
   children?: ReactNode;

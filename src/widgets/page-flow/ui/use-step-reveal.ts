@@ -18,7 +18,7 @@ export function rectOf(node: StepRFNode): Rect & { id: string } {
   };
 }
 
-/** 단계가 보이게 옮기고 초점을 둔다. */
+/** 단계가 보이게 옮기고, 단계나 연결에 초점을 둔다. */
 export function useStepReveal(
   wrapper: RefObject<HTMLDivElement | null>,
   shown: StepRFNode[],
@@ -30,6 +30,19 @@ export function useStepReveal(
     wrapper.current
       ?.querySelector<HTMLElement>(`[data-step-id="${CSS.escape(id)}"]`)
       ?.focus({ preventScroll: true });
+
+  const arriving = useRef<string | null>(null);
+  /** 방금 만든 연결은 캔버스에 그려진 다음(`connectionArrived`)에 초점을 받는다. */
+  const focusConnection = (id: string) => {
+    const label = wrapper.current?.querySelector<HTMLElement>(
+      `[data-connection-id="${CSS.escape(id)}"]`,
+    );
+    arriving.current = label ? null : id;
+    label?.focus({ preventScroll: true });
+  };
+  const connectionArrived = (id: string) => {
+    if (arriving.current === id) focusConnection(id);
+  };
 
   const reveal = (id: string) => {
     const node = flow.getNode(id);
@@ -69,5 +82,5 @@ export function useStepReveal(
     setShown((current) => [...current]);
   };
 
-  return { request, reveal, focusStep };
+  return { request, reveal, focusStep, focusConnection, connectionArrived };
 }

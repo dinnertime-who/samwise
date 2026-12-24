@@ -5,7 +5,7 @@ import {
   type EdgeProps,
   getBezierPath,
 } from "@xyflow/react";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { Icon } from "../../../shared/ui";
 
 export type StepEdgeData = {
@@ -23,6 +23,8 @@ export interface EdgeActions {
   select(id: string): void;
   remove(id: string): void;
   clear(): void;
+  /** 연결이 캔버스에 그려졌다. */
+  arrived(id: string): void;
 }
 
 export const EdgeActionsContext = createContext<EdgeActions | null>(null);
@@ -35,6 +37,7 @@ export function StepEdge({
 }: EdgeProps<StepRFEdge>) {
   const [path, x, y] = getBezierPath(ends);
   const actions = useContext(EdgeActionsContext);
+  useEffect(() => actions?.arrived(id), [actions, id]);
   if (!data) return null;
   const { label, warning, selected, name } = data;
   return (
@@ -53,7 +56,11 @@ export function StepEdge({
           aria-label={`${name}: ${label}`}
           aria-pressed={selected}
           data-connection-id={id}
-          onClick={() => actions?.select(id)}
+          onClick={(event) => {
+            // WebKit은 버튼을 마우스로 눌러도 초점을 주지 않는다.
+            event.currentTarget.focus({ preventScroll: true });
+            actions?.select(id);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Delete" || event.key === "Backspace") {
               event.preventDefault();

@@ -87,10 +87,11 @@ export function ScenarioGraph({
     const result = connect(scenario, from, to);
     if (!result.ok) {
       setRefused(rejectionText(result.rejection));
-      return;
+      return null;
     }
     change(result.document);
     select({ type: "connection", id: result.connectionId });
+    return result.connectionId;
   };
 
   const remove = ({ type, id }: StepSelection) => {
