@@ -32,6 +32,7 @@ import {
   type PageFlowRFNode,
   PageNode,
 } from "./page-node";
+import { useDragOffset } from "./use-drag-offset";
 import { rectOf, useReveal } from "./use-reveal";
 import { FIT_VIEW, MAX_ZOOM, MIN_ZOOM, ZoomBar } from "./zoom-bar";
 import "./page-flow.css";
@@ -90,6 +91,7 @@ function Canvas({
   const flow = useReactFlow<PageFlowRFNode>();
   const wrapper = useRef<HTMLDivElement>(null);
   const markZooming = useZoomingMark(wrapper);
+  const dragOffset = useDragOffset();
   const [saved] = useState(() => remembered.get(viewKey));
   /** 옮기기가 끝나면 늘어, 옮기지 못한 페이지가 제자리로 돌아온다. */
   const [revision, setRevision] = useState(0);
@@ -190,25 +192,33 @@ function Canvas({
 
   return (
     <PageActionsContext.Provider value={actions}>
-      <div ref={wrapper} className="h-full w-full">
+      <div
+        ref={wrapper}
+        className="h-full w-full"
+        onMouseDownCapture={dragOffset.press}
+      >
         <ReactFlow<PageFlowRFNode>
           aria-label="페이지 캔버스"
           nodes={shown}
           // 앱에는 밝은 화면만 있다. 두지 않으면 운영체제의 어두운 모드를 따른다.
           forceColorMode="light"
           nodeTypes={nodeTypes}
-          onNodesChange={(changes) =>
-            setShown((current) => changes.applyTo(current))
-          }
+          onNodesChange={(changes) => {
+            const shifted = dragOffset.shiftChanges(changes);
+            setShown((current) => shifted.applyTo(current));
+          }}
           onNodeClick={(_, node) => {
             onSelect(node.id);
             focusPage(node.id);
           }}
           onNodeDoubleClick={(_, node) => onOpen(node.id)}
-          onNodeDragStart={(_, node) => onSelect(node.id)}
+          onNodeDragStart={(event, node) => {
+            dragOffset.start(event, flow.getZoom());
+            onSelect(node.id);
+          }}
           onNodeDragStop={(_, node) => {
             focusPage(node.id);
-            const { x, y } = node.position;
+            const { x, y } = dragOffset.shift(node.position);
             move(node.id, () => ({ x: Math.round(x), y: Math.round(y) }));
           }}
           onViewportChange={(viewport) => {
