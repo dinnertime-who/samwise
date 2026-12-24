@@ -200,6 +200,20 @@ describe("컴포넌트 펼치기", () => {
     expect(parsed).toEqual({ ok: true, document: home });
   });
 
+  test("묶음 안쪽은 너비를 바꿀 수 없다", () => {
+    const placed = ref("card");
+    const home = page("home", { root: container("card"), card: placed });
+    const raw = JSON.parse(serializeDocument(home));
+    raw.spec.elements.card.props.overrides = {
+      title: { width: { mode: "fill" } },
+    };
+
+    expect(parseDocument("page", JSON.stringify(raw))).toMatchObject({
+      ok: false,
+      reason: "invalidDocument",
+    });
+  });
+
   test.each([
     ["visible", { visible: true }],
     ["on", { on: {} }],

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { parseWithMigrations } from "./format/parse.ts";
 import { parseDocument, serializeDocument } from "./index.ts";
+import { container, page, ref, text } from "./test-fixtures.ts";
 
 const role = {
   formatVersion: 1,
@@ -55,5 +56,26 @@ describe("형식 버전", () => {
     expect(serializeDocument(shuffled)).toBe(
       '{\n  "formatVersion": 1,\n  "id": "abc",\n  "name": "관리자",\n  "accountName": "admin"\n}\n',
     );
+  });
+
+  test("요소 키가 속성 이름과 같아도 넣은 순서와 상관없이 같은 글자다", () => {
+    const home = page("home", {
+      root: container("overrides", "elements"),
+      overrides: ref("card"),
+      elements: text("글자"),
+    });
+    home.elementNames = { overrides: "자리", elements: "이름" };
+    const reordered = {
+      ...home,
+      elementNames: { elements: "이름", overrides: "자리" },
+    };
+
+    const written = serializeDocument(home);
+
+    expect(serializeDocument(reordered)).toBe(written);
+    expect(parseDocument("page", written)).toEqual({
+      ok: true,
+      document: home,
+    });
   });
 });
