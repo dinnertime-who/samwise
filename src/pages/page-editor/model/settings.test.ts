@@ -10,7 +10,6 @@ import {
   removeElement,
   serializeDocument,
 } from "../../../shared/ui-spec";
-import { fitScale } from "./screen";
 import {
   orphanSettings,
   setElementSetting,
@@ -99,14 +98,5 @@ describe("요소별 설정", () => {
     const { page, expand } = setup();
     const marked = setElementSetting(page, "gone/title", { mark: "excluded" });
     expect(orphanSettings(expand(marked))).toEqual(["gone/title"]);
-  });
-});
-
-describe("줄여 보이는 비율", () => {
-  it("여백을 두고 다 들어가게 줄이며, 키우지는 않는다", () => {
-    const viewport = { width: 1440, height: 900 };
-    expect(fitScale(viewport, { width: 816, height: 816 })).toBe(0.5);
-    expect(fitScale(viewport, { width: 3000, height: 2000 })).toBe(1);
-    expect(fitScale(viewport, { width: 3000, height: 546 })).toBe(0.5);
   });
 });

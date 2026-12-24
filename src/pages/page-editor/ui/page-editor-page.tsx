@@ -13,6 +13,8 @@ import {
 } from "../../../features/edit-spec";
 import { PageInfo, PageList, shownName } from "../../../features/page-library";
 import type { SpecRef } from "../../../shared/api";
+import { fitScale } from "../../../shared/lib/scale.ts";
+import { useElementSize } from "../../../shared/lib/use-element-size.ts";
 import { IconButton, Select, Truncate } from "../../../shared/ui";
 import {
   DEFAULT_VIEWPORT,
@@ -23,11 +25,13 @@ import {
 } from "../../../shared/ui-spec";
 import { AppShell } from "../../../widgets/app-shell";
 import { findSpot } from "../../../widgets/page-flow";
-import { fitScale, viewportKey, viewportLabel } from "../model/screen";
+import { viewportKey, viewportLabel } from "../model/screen";
 import { orphanSettings, settingNotes } from "../model/settings";
 import { InspectionSection, StaleSettings } from "./inspection-section";
-import { useAreaSize } from "./use-area-size";
 import { useLeaveKey } from "./use-screen-keys";
+
+/** 화면 둘레에 두는 여백. 캔버스의 안쪽 여백과 같고 크기 표시가 들어간다. */
+const MARGIN = 48;
 
 type Shell = Omit<
   ComponentProps<typeof AppShell>,
@@ -88,7 +92,7 @@ export function PageEditorPage({
   const [wanted, setWanted] = useState<string | null>(null);
   const [tree, setTree] = useState<HTMLDivElement | null>(null);
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
-  const area = useAreaSize(canvas);
+  const area = useElementSize(canvas?.closest("main") ?? null);
 
   const viewports = useMemo(
     () => (project ? pageViewports(project, pageId) : [DEFAULT_VIEWPORT]),
@@ -98,7 +102,7 @@ export function PageEditorPage({
     viewports.find((item) => viewportKey(item) === wanted) ??
     viewports[0] ??
     DEFAULT_VIEWPORT;
-  const scale = fitScale(viewport, area);
+  const scale = fitScale(viewport, area, MARGIN);
 
   const host = useMemo(
     () => page && pageHost(page, projectId),

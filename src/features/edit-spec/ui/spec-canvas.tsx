@@ -1,10 +1,6 @@
-import {
-  type CSSProperties,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
+import { scaled } from "../../../shared/lib/scale.ts";
+import { useElementSize } from "../../../shared/lib/use-element-size.ts";
 import {
   SpecFrame,
   type SpecFrameHandle,
@@ -56,42 +52,6 @@ function useWidth(area: HTMLElement | null): number {
   return width;
 }
 
-/** 배율을 주기 전의 크기 */
-function useNaturalSize(element: HTMLElement | null) {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useLayoutEffect(() => {
-    if (!element) return;
-    const measure = () => {
-      const { offsetWidth: width, offsetHeight: height } = element;
-      setSize((last) =>
-        last.width === width && last.height === height
-          ? last
-          : { width, height },
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element]);
-  return size;
-}
-
-/**
- * 그리는 틀의 호스트에는 스타일을 줄 수 없어 감싼 요소에 배율을 준다. 배율은 자리를 바꾸지
- * 않으므로 바깥 상자에 줄인 크기를 준다.
- */
-function scaled(
-  scale: number,
-  size: { width: number; height: number },
-): { box?: CSSProperties; content?: CSSProperties } {
-  if (scale === 1) return {};
-  return {
-    box: { width: size.width * scale, height: size.height * scale },
-    content: { transform: `scale(${scale})`, transformOrigin: "top left" },
-  };
-}
-
 /** 고치는 문서의 실제 모습과 그 위의 선택 표시 */
 export function SpecCanvas({
   editor,
@@ -114,7 +74,7 @@ export function SpecCanvas({
   const [handle, setHandle] = useState<SpecFrameHandle | null>(null);
   const areaWidth = useWidth(area);
   const [content, setContent] = useState<HTMLDivElement | null>(null);
-  const style = scaled(scale, useNaturalSize(content));
+  const style = scaled(scale, useElementSize(content));
   const layout = useLayout(editor, handle, stage);
   const pointer = useCanvasPointer(editor, handle, stage);
   const resize = useResize(editor, area, scale);
