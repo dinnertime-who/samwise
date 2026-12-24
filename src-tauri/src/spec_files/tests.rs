@@ -196,6 +196,12 @@ fn refuses_missing_and_already_existing_files() {
         text("a", "목록")
     );
     assert_eq!(fixture.temporary_files("projects/admin/pages"), 0);
+
+    // git은 마지막 파일을 지우면 폴더도 지운다.
+    fs::remove_dir_all(fixture.path("projects/admin/pages")).unwrap();
+    let gone = fixture.save(&page("a"), &text("a", "x"), Some("hash"));
+    assert!(matches!(gone, Err(AppError::FileMissing(_))));
+    assert!(!fixture.path("projects/admin/pages").exists());
 }
 
 #[test]

@@ -116,6 +116,10 @@ pub fn write_file(
 ) -> Result<u64> {
     let path = root.join(relative);
     check_no_symlink(root, relative)?;
+    // 폴더째 없어진 파일은 임시 파일을 만들 수 없으므로 먼저 알린다.
+    if expected.is_some() && !path.parent().is_some_and(Path::is_dir) {
+        return Err(AppError::FileMissing(path.display().to_string()));
+    }
     let temporary = write_temporary(&path, contents)?;
     check_no_symlink(root, relative)?;
     check_current(&path, expected)?;
