@@ -26,6 +26,7 @@ import {
   nearestInDirection,
   type Rect,
 } from "../model/geometry";
+import { useZoomingMark } from "../model/use-zooming-mark";
 import {
   knownHeight,
   type PageActions,
@@ -34,6 +35,7 @@ import {
   PageNode,
 } from "./page-node";
 import { FIT_VIEW, MAX_ZOOM, MIN_ZOOM, ZoomBar } from "./zoom-bar";
+import "./page-flow.css";
 
 export interface PageFlowNode {
   id: string;
@@ -99,6 +101,7 @@ function Canvas({
 }: PageFlowProps) {
   const flow = useReactFlow<PageFlowRFNode>();
   const wrapper = useRef<HTMLDivElement>(null);
+  const markZooming = useZoomingMark(wrapper);
   const [saved] = useState(() => remembered.get(viewKey));
   /** 옮기기가 끝나면 늘어, 옮기지 못한 페이지가 제자리로 돌아온다. */
   const [revision, setRevision] = useState(0);
@@ -261,7 +264,10 @@ function Canvas({
             const { x, y } = node.position;
             move(node.id, () => ({ x: Math.round(x), y: Math.round(y) }));
           }}
-          onViewportChange={(viewport) => remembered.set(viewKey, viewport)}
+          onViewportChange={(viewport) => {
+            remembered.set(viewKey, viewport);
+            markZooming(viewport.zoom);
+          }}
           defaultViewport={saved}
           fitView={!saved}
           fitViewOptions={FIT_VIEW}
