@@ -1,0 +1,54 @@
+/* 값의 기준은 DESIGN.md 다. 기본 색, 글자 크기, 둥글기, 그림자는 끄고 역할 이름만 쓴다. */
+@theme {
+  --color-*: initial;
+  --color-panel: #ffffff;
+  --color-chrome: #f1f3f6;
+  --color-canvas: #e7ebef;
+  --color-line: #dce1e7;
+  --color-field: #7c8793;
+  --color-ink: #18222d;
+  --color-sub: #5a6775;
+  --color-caption: #4a5663;
+  --color-faded: #6b7785;
+  --color-hit: #dde4ec;
+  --color-pick: #dce8fb;
+  --color-pick-ink: #0f3f94;
+  --color-design: #1b5ccb;
+  --color-actual: #b83a0b;
+  --color-actual-mk: #d9480f;
+  --color-scrim: #18222d;
+
+  --font-*: initial;
+  --font-sans: "SUIT Variable", system-ui, sans-serif;
+
+  --text-*: initial;
+  /* 첫 화면의 앱 이름 */
+  --text-app: 22px;
+  --text-app--line-height: 1.45;
+  /* 패널, 화면, 확인 창의 제목 */
+  --text-title: 14px;
+  --text-title--line-height: 1.45;
+  /* 본문, 목록, 값, 버튼 */
+  --text-body: 13px;
+  --text-body--line-height: 1.45;
+  /* 구역 제목, 분류 이름, 시각 */
+  --text-label: 12px;
+  --text-label--line-height: 1.45;
+  /* 아이콘 메뉴 이름, 측정선 숫자, 소속 태그 */
+  --text-mini: 11px;
+  --text-mini--line-height: 1.45;
+
+  --radius-*: initial;
+  /* 전환 버튼 안쪽 */
+  --radius-inner: 3px;
+  /* 소속 태그 */
+  --radius-tag: 4px;
+  /* 입력칸, 작은 버튼, 목록 줄 */
+  --radius-control: 5px;
+  /* 큰 버튼, 아이콘 메뉴 항목 */
+  --radius-item: 6px;
+  /* 노드, 메뉴, 확인 창, 떠 있는 판 */
+  --radius-box: 7px;
+
+  --shadow-*: initial;
+}
