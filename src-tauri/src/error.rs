@@ -13,6 +13,21 @@ pub enum AppError {
     InspectorStopped,
     #[error("검수기의 메시지를 읽지 못했습니다: {0}")]
     InspectorMessage(#[from] serde_json::Error),
+    #[cfg(any(debug_assertions, test))]
+    #[error("이미 검수 중입니다")]
+    InspectorBusy,
+    #[cfg(any(debug_assertions, test))]
+    #[error("지금은 localhost와 127.0.0.1만 검수할 수 있습니다: {0}")]
+    NotLocalOrigin(String),
+    #[cfg(any(debug_assertions, test))]
+    #[error("테스트 계정의 비밀번호가 없습니다")]
+    PasswordMissing,
+    #[cfg(any(debug_assertions, test))]
+    #[error("이미 Chromium을 받고 있습니다")]
+    BrowserDownloadBusy,
+    #[cfg(any(debug_assertions, test))]
+    #[error("Chromium을 받지 못했습니다: {0}")]
+    BrowserDownload(String),
     #[error("폴더를 찾지 못했습니다: {0}")]
     FolderMissing(String),
     #[error("워크스페이스가 아닙니다: {0}")]
@@ -77,6 +92,16 @@ impl AppError {
             Self::InspectorStart(_) => "inspectorStart",
             Self::InspectorStopped => "inspectorStopped",
             Self::InspectorMessage(_) => "inspectorMessage",
+            #[cfg(any(debug_assertions, test))]
+            Self::InspectorBusy => "inspectorBusy",
+            #[cfg(any(debug_assertions, test))]
+            Self::NotLocalOrigin(_) => "notLocalOrigin",
+            #[cfg(any(debug_assertions, test))]
+            Self::PasswordMissing => "passwordMissing",
+            #[cfg(any(debug_assertions, test))]
+            Self::BrowserDownloadBusy => "browserDownloadBusy",
+            #[cfg(any(debug_assertions, test))]
+            Self::BrowserDownload(_) => "browserDownload",
             Self::FolderMissing(_) => "folderMissing",
             Self::NotWorkspace(_) => "notWorkspace",
             Self::WorkspaceBroken(_) => "workspaceBroken",

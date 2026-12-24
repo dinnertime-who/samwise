@@ -21,7 +21,10 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app_menu::install(app.handle())?;
             #[cfg(debug_assertions)]
-            inspector::dev::run_from_args(app.handle());
+            {
+                inspector::dev::manage(app.handle())?;
+                inspector::dev::run_from_args(app.handle());
+            }
             #[cfg(all(debug_assertions, target_os = "macos"))]
             dev_driver::run_from_args(app.handle());
             Ok(())
@@ -49,6 +52,12 @@ pub fn run() {
             workspace::commands::relocate_recent_workspace,
             workspace::commands::remember_project,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_app, _event| {
+            #[cfg(debug_assertions)]
+            if let tauri::RunEvent::Exit = _event {
+                inspector::dev::shutdown(_app);
+            }
+        });
 }
