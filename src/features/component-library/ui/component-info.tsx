@@ -10,6 +10,7 @@ import {
 import { revealSpec } from "../../../shared/api";
 import {
   Button,
+  CategoryField,
   Field,
   PanelHeader,
   PanelSection,
@@ -20,7 +21,6 @@ import type { LibraryComponent } from "../../../shared/ui-spec";
 import { sortCategories, tagOf } from "../model/list";
 import { libraryStore } from "../model/store";
 import { namesOf } from "../model/text";
-import { CategoryField } from "./category-field";
 import { DeleteDialog } from "./delete-dialog";
 import { MoveSection } from "./move-section";
 import { UsageSection } from "./usage-section";
@@ -121,7 +121,6 @@ export function ComponentInfo({
           component={component}
           session={session}
           contents={contents}
-          names={names}
           onClose={() => setDeleting(false)}
         />
       )}

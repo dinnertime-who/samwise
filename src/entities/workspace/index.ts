@@ -19,8 +19,11 @@ export { rereadWorkspace, watchChanges } from "./model/changes.ts";
 export {
   type ComponentFileRef,
   createComponentFile,
+  createPageFile,
   moveComponents,
+  type PageFileRef,
   trashComponent,
+  trashPage,
 } from "./model/components.ts";
 export {
   type BrokenFile,
@@ -84,6 +87,7 @@ export type {
   WorkspaceStore,
 } from "./model/store.ts";
 
+export { DeleteDocumentDialog } from "./ui/delete-dialog.tsx";
 export { ProjectFields, useProjectFields } from "./ui/project-fields.tsx";
 
 /** 읽기만 한다. 바꾸는 일은 이 조각이 내놓은 함수로 한다. */

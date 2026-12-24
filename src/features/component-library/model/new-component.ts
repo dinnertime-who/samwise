@@ -1,3 +1,4 @@
+import { freeName } from "../../../shared/lib/names.ts";
 import type { IconName } from "../../../shared/ui";
 import {
   type BaseElementType,
@@ -41,14 +42,6 @@ export const NEW_KINDS: {
     icon: "group",
   },
 ];
-
-/** 같은 이름이 있으면 뒤에 2부터 번호를 붙인다. */
-export function freeName(base: string, taken: Iterable<string>): string {
-  const names = new Set(taken);
-  let name = base;
-  for (let next = 2; names.has(name); next += 1) name = `${base} ${next}`;
-  return name;
-}
 
 export function newComponent(
   type: BaseElementType,

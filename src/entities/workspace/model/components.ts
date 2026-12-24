@@ -9,6 +9,7 @@ import {
   checkDeletion,
   checkMoveToProject,
   type Id,
+  type PageDocument,
   planMoveToWorkspace,
   serializeDocument,
   type WorkspaceContents,
@@ -24,6 +25,7 @@ import { applyChanges, applyLoaded, type Session } from "./session.ts";
 import { sessionNow, updateSession, workspaceStore } from "./store.ts";
 
 export type ComponentFileRef = Extract<SpecRef, { kind: "component" }>;
+export type PageFileRef = { kind: "page"; projectId: Id; id: Id };
 
 const CHANGED =
   "그 사이 워크스페이스의 내용이 달라져 멈췄습니다. 다시 확인해 주세요";
@@ -33,35 +35,44 @@ function alert(message: string): void {
 }
 
 /**
- * 지금 연 프로젝트에 새 컴포넌트 파일을 만들고 연다.
+ * 지금 연 프로젝트에 새 파일을 만들고 연다.
  * 만들지 않았거나 열지 못했으면 null이고, 실패한 이유는 알림으로 남긴다.
  */
-export async function createComponentFile(
-  document: ComponentDocument,
-): Promise<ComponentFileRef | null> {
+async function createFile<Kind extends "component" | "page">(
+  kind: Kind,
+  document: ComponentDocument | PageDocument,
+): Promise<{ kind: Kind; projectId: Id; id: Id } | null> {
   const projectId = sessionNow()?.projectId;
   if (!projectId || !(await leaveDocument("document"))) return null;
-  const ref: ComponentFileRef = {
-    kind: "component",
-    projectId,
-    id: document.id,
-  };
+  const ref = { kind, projectId, id: document.id };
   const at = epochNow();
   try {
     const saved = await saveSpec({
-      ref,
+      ref: ref as SpecRef,
       text: serializeDocument(document),
       expectedHash: null,
     });
     if (at !== epochNow()) return null;
     updateSession((session) =>
-      applyLoaded(session, { ref, ...saved, document }),
+      applyLoaded(session, { ref: ref as SpecRef, ...saved, document }),
     );
   } catch (error) {
     alert(errorLine(error));
     return null;
   }
-  return (await openDocument(ref)) ? ref : null;
+  return (await openDocument(ref as SpecRef)) ? ref : null;
+}
+
+export function createComponentFile(
+  document: ComponentDocument,
+): Promise<ComponentFileRef | null> {
+  return createFile("component", document);
+}
+
+export function createPageFile(
+  document: PageDocument,
+): Promise<PageFileRef | null> {
+  return createFile("page", document);
 }
 
 /** 옮긴 파일은 새 ref, 지운 파일은 null. */
@@ -132,7 +143,7 @@ async function withDocumentClosed(
   }
 }
 
-function loadedOf(ref: ComponentFileRef) {
+function loadedOf(ref: ComponentFileRef | PageFileRef) {
   const loaded = sessionNow()?.documents.get(refKey(ref));
   if (!loaded) throw new Refused(CHANGED);
   return loaded;
@@ -196,19 +207,23 @@ export function moveComponents({
   });
 }
 
-/** 쓰는 곳이 없는 컴포넌트를 휴지통으로 옮긴다. 거짓이면 지우지 않았다. */
-export function trashComponent(ref: ComponentFileRef): Promise<boolean> {
+/** 쓰는 곳이 없는 파일을 휴지통으로 옮긴다. 거짓이면 지우지 않았다. */
+function trash(ref: ComponentFileRef | PageFileRef): Promise<boolean> {
   return withDocumentClosed(async (replaced) => {
     const { contents } = current();
-    const check = checkDeletion(contents, {
-      kind: "component",
-      projectId: ref.projectId,
-      id: ref.id,
-    });
+    const check = checkDeletion(contents, ref);
     if (!check.ok) throw new Refused(CHANGED);
     const { hash } = loadedOf(ref);
     await trashSpec({ ref, expectedHash: hash });
     updateSession((current) => applyChanges(current, [], [ref]));
     replaced.set(refKey(ref), null);
   });
+}
+
+export function trashComponent(ref: ComponentFileRef): Promise<boolean> {
+  return trash(ref);
+}
+
+export function trashPage(ref: PageFileRef): Promise<boolean> {
+  return trash(ref);
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { moveComponents } from "../../../entities/workspace";
+import { objectParticle } from "../../../shared/lib/names.ts";
 import { Button, Dialog, Icon, SectionTitle } from "../../../shared/ui";
 import {
   checkMoveToProject,
@@ -9,12 +10,7 @@ import {
   type WorkspaceContents,
 } from "../../../shared/ui-spec";
 import { iconOf } from "../model/list";
-import {
-  blockerText,
-  type Names,
-  objectParticle,
-  planFailureText,
-} from "../model/text";
+import { blockerText, type Names, planFailureText } from "../model/text";
 
 type Props = {
   component: LibraryComponent;

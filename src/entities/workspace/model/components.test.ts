@@ -11,11 +11,13 @@ import {
   createComponentRef,
   createPage,
   createProject,
+  createScenario,
+  createStep,
   createWorkspace,
   serializeDocument,
 } from "../../../shared/ui-spec/index.ts";
 import { refKey } from "../lib/ref-key.ts";
-import { moveComponents, trashComponent } from "./components.ts";
+import { moveComponents, trashComponent, trashPage } from "./components.ts";
 import { editDocument } from "./edit.ts";
 import { editor } from "./editor.ts";
 import { closeDocument, openDocument } from "./leave.ts";
@@ -178,5 +180,28 @@ describe("옮기기와 지우기", () => {
     expect(ok).toBe(true);
     expect(openRef()).toBeNull();
     expect(documentAt(own(card.id))).toBeUndefined();
+  });
+});
+
+describe("페이지 지우기", () => {
+  test("그 사이 시나리오가 지나게 됐으면 지우지 않는다", async () => {
+    const page = createPage({ name: "로그인" });
+    const ref = {
+      kind: "page" as const,
+      projectId: project.id,
+      id: page.id,
+    };
+    write(ref, page);
+    const scenario = createScenario({ name: "관리자 로그인" });
+    scenario.steps.push(createStep(page.id));
+    write(
+      { kind: "scenario", projectId: project.id, id: scenario.id },
+      scenario,
+    );
+
+    const ok = await trashPage(ref);
+
+    expect(ok).toBe(false);
+    expect(done).toEqual([]);
   });
 });

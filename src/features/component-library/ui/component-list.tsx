@@ -3,16 +3,14 @@ import { useStore } from "zustand";
 import { useWorkspace, workspaceContents } from "../../../entities/workspace";
 import type { ComponentListState } from "../../../shared/api";
 import {
+  BlockedList,
   Button,
   EmptyState,
-  Icon,
   IconButton,
   PanelHeader,
+  SearchInput,
   Select,
-  Tag,
-  TextInput,
   Tree,
-  Truncate,
 } from "../../../shared/ui";
 import type { Id } from "../../../shared/ui-spec";
 import { listItems } from "../model/items";
@@ -32,59 +30,18 @@ const SORTS: { value: ComponentListState["sort"]; label: string }[] = [
   { value: "modified", label: "최근 수정순" },
 ];
 
-function SearchInput({
-  query,
-  onChange,
-  onClose,
-}: {
-  query: string;
-  onChange: (query: string) => void;
-  onClose: () => void;
-}) {
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => input.current?.focus(), []);
-  return (
-    <div className="px-4 pb-1.5">
-      <TextInput
-        ref={input}
-        aria-label="컴포넌트 찾기"
-        placeholder="이름으로 찾기"
-        value={query}
-        onChange={onChange}
-        onKeyDown={(event) => {
-          // 조합 중의 Esc는 글자 조합만 끝낸다.
-          if (event.key !== "Escape" || event.keyCode === 229) return;
-          event.preventDefault();
-          onClose();
-        }}
-      />
-    </div>
-  );
-}
-
 /** 열 수 없는 컴포넌트와 그 이유 */
 function Blocked({ items }: { items: ListItem[] }) {
-  if (items.length === 0) return null;
   return (
-    <>
-      <h3 className="px-4 pt-3 pb-1 text-label text-sub">열 수 없음</h3>
-      <ul aria-label="열 수 없는 컴포넌트">
-        {items.map((item) => (
-          <li key={item.key} className="mx-2 flex gap-2 px-2 py-1">
-            <Icon name="close" className="mt-0.5 text-actual" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <Truncate text={item.name} className="flex-1" />
-                <Tag>{tagOf(item.owner)}</Tag>
-              </div>
-              <p className="break-keep text-label text-sub [overflow-wrap:anywhere]">
-                {item.blocked}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
+    <BlockedList
+      label="열 수 없는 컴포넌트"
+      items={items.map((item) => ({
+        key: item.key,
+        name: item.name,
+        tag: tagOf(item.owner),
+        reason: item.blocked,
+      }))}
+    />
   );
 }
 
@@ -136,7 +93,12 @@ export function ComponentList({
         }
       />
       {query !== null && (
-        <SearchInput query={query} onChange={setQuery} onClose={closeSearch} />
+        <SearchInput
+          label="컴포넌트 찾기"
+          query={query}
+          onChange={setQuery}
+          onClose={closeSearch}
+        />
       )}
       {items.length === 0 ? (
         <EmptyState

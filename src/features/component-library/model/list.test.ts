@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { freeName } from "../../../shared/lib/names.ts";
 import { arrange, type ListItem } from "./list.ts";
-import { freeName } from "./new-component.ts";
 
 function item(
   name: string,

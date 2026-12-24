@@ -1,5 +1,10 @@
 import type { ComponentFileRef } from "../../../entities/workspace";
 import type { ComponentListState } from "../../../shared/api";
+import {
+  compareNames,
+  matchesQuery,
+  sortCategories as sortNames,
+} from "../../../shared/lib/names.ts";
 import type { IconName } from "../../../shared/ui";
 import type { ComponentDocument, Owner } from "../../../shared/ui-spec";
 
@@ -48,23 +53,12 @@ export const tagOf = (owner: Owner) =>
 /** 새 컴포넌트의 기본 분류. 분류순에서 이 차례로 먼저 온다. */
 export const DEFAULT_CATEGORIES = ["글자", "버튼", "입력", "묶음"];
 
-const compare = (a: string, b: string) =>
-  a.localeCompare(b, "ko", { numeric: true });
-
-function rank(category: string): number {
-  if (category === "") return DEFAULT_CATEGORIES.length + 1;
-  const at = DEFAULT_CATEGORIES.indexOf(category);
-  return at < 0 ? DEFAULT_CATEGORIES.length : at;
-}
-
-/** 분류 이름의 차례. 분류가 빈 것은 맨 끝이다. */
+/** 분류 이름의 차례. 컴포넌트의 기본 분류가 먼저 온다. */
 export function sortCategories(categories: Iterable<string>): string[] {
-  return [...new Set(categories)].sort(
-    (a, b) => rank(a) - rank(b) || compare(a, b),
-  );
+  return sortNames(categories, DEFAULT_CATEGORIES);
 }
 
-const byName = (a: ListItem, b: ListItem) => compare(a.name, b.name);
+const byName = (a: ListItem, b: ListItem) => compareNames(a.name, b.name);
 
 function group(items: ListItem[], sort: ComponentListState["sort"]) {
   if (items.length === 0) return [];
@@ -90,11 +84,8 @@ export function arrange(
   items: ListItem[],
   { scope, sort, query }: ComponentListState & { query: string },
 ): Listed {
-  const wanted = query.trim().normalize().toLowerCase();
   const found = items.filter(
-    (item) =>
-      inScope(item.owner, scope) &&
-      item.name.normalize().toLowerCase().includes(wanted),
+    (item) => inScope(item.owner, scope) && matchesQuery(item.name, query),
   );
   return {
     groups: group(

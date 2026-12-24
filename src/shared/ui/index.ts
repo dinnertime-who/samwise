@@ -1,4 +1,6 @@
+export { BlockedList } from "./blocked-list";
 export { Button, IconButton } from "./button";
+export { CategoryField } from "./category-field";
 export { Checkbox } from "./checkbox";
 export { ColorField, type ColorValue } from "./color-field";
 export { Dialog } from "./dialog";
@@ -8,6 +10,7 @@ export { LiveTextField } from "./live-text-field";
 export { MenuButton, type MenuItem, type MenuSection } from "./menu";
 export { Notice } from "./notice";
 export { NumberField } from "./number-field";
+export { SearchInput } from "./search-input";
 export { Field, PanelHeader, PanelSection, SectionTitle } from "./section";
 export { type Segment, Segmented } from "./segmented";
 export { type Option, Select } from "./select";

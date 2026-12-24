@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Select, TextInput } from "../../../shared/ui";
+import { Select } from "./select";
+import { TextInput } from "./text-input";
 
 /** 분류 이름과 겹치지 않는 값. 분류에는 줄바꿈을 적을 수 없다. */
 const ADD = "\n";

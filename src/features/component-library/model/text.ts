@@ -6,13 +6,6 @@ import type {
   WorkspaceContents,
 } from "../../../shared/ui-spec";
 
-/** 받침에 맞는 '을', '를'. 한글로 끝나지 않으면 둘 다 적는다. */
-export function objectParticle(word: string): string {
-  const code = (word.codePointAt(word.length - 1) ?? 0) - 0xac00;
-  if (code < 0 || code > 11171) return "을(를)";
-  return code % 28 === 0 ? "를" : "을";
-}
-
 export interface Names {
   project(id: Id): string;
   component(id: Id, owner?: Owner): string;
