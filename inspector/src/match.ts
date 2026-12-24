@@ -28,13 +28,27 @@ async function visible(locator: Locator): Promise<ElementHandle<Element>[]> {
   return handles as ElementHandle<Element>[];
 }
 
-async function outsideButtons(handles: ElementHandle<Element>[]) {
+const LINKS = "a[href], [role=link]";
+
+/** `selector`가 가리키는 요소 안에 있지 않은 것 */
+async function outside(handles: ElementHandle<Element>[], selector: string) {
   const inside = await Promise.all(
     handles.map((handle) =>
-      handle.evaluate((el, buttons) => !!el.closest(buttons), BUTTONS),
+      handle.evaluate((el, within) => !!el.closest(within), selector),
     ),
   );
   return handles.filter((_, index) => !inside[index]);
+}
+
+/**
+ * 버튼 안의 글자는 텍스트가 아니다. 여럿일 때 링크 밖의 것이 하나면 그것이 텍스트다.
+ * 링크 안에만 있으면 링크 안의 것을 쓴다.
+ */
+async function textCandidates(handles: ElementHandle<Element>[]) {
+  const texts = await outside(handles, BUTTONS);
+  if (texts.length < 2) return texts;
+  const plain = await outside(texts, LINKS);
+  return plain.length === 1 ? plain : texts;
 }
 
 type Search = () => Promise<ElementHandle<Element>[]>;
@@ -55,7 +69,7 @@ function kindAndText(page: Page, element: DesignElement): Search | null {
     return () => visible(buttons.or(page.getByRole("link", named)));
   }
   const text = page.getByText(element.text, exact);
-  return async () => outsideButtons(await visible(text));
+  return async () => textCandidates(await visible(text));
 }
 
 interface Candidates {
