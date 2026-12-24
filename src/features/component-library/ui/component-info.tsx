@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import {
   editDocument,
@@ -26,7 +26,14 @@ import { MoveSection } from "./move-section";
 import { UsageSection } from "./usage-section";
 
 /** 연 컴포넌트의 이름, 분류, 소속과 쓰는 곳. */
-export function ComponentInfo({ component }: { component: LibraryComponent }) {
+export function ComponentInfo({
+  component,
+  children,
+}: {
+  component: LibraryComponent;
+  /** 쓰는 곳과 파일 다루기 사이에 넣는 구역 */
+  children?: ReactNode;
+}) {
   const view = useWorkspace((state) => state.view);
   const contents = useWorkspace(workspaceContents);
   const naming = useStore(libraryStore, (state) => state.naming);
@@ -88,6 +95,7 @@ export function ComponentInfo({ component }: { component: LibraryComponent }) {
         )}
       </PanelSection>
       <UsageSection component={component} contents={contents} names={names} />
+      {children}
       <PanelSection>
         <div className="flex gap-4">
           <Button

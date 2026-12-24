@@ -68,9 +68,7 @@ describe("선택, 들어가기, 한 단계 위", () => {
   test("묶음 안쪽을 누르면 묶음 전체, 들어갈 때마다 한 겹", () => {
     expect(clickPath(expansion, null, "c/line/label")).toBe("c");
     expect(enterPath(expansion, "c", "c/line/label")).toBe("c/line");
-    expect(enterPath(expansion, "c/line", "c/line/label")).toBe(
-      "c/line/label",
-    );
+    expect(enterPath(expansion, "c/line", "c/line/label")).toBe("c/line/label");
     expect(enterPath(expansion, "c/line/label", "c/line/label")).toBeNull();
   });
 

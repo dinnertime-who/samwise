@@ -52,8 +52,7 @@ export function movableKey(
 }
 
 export type NewElement =
-  | { type: BaseElement["type"] }
-  | { type: "Component"; componentId: Id };
+  { type: BaseElement["type"] } | { type: "Component"; componentId: Id };
 
 /** 선택한 요소 바로 뒤에, 자식을 받는 요소면 그 안의 맨 끝에 더한다. */
 export function addElement<D extends Editable>(

@@ -1,5 +1,5 @@
-import type { Color, ElementOfType } from "../../../shared/ui-spec/index.ts";
 import type { ColorValue } from "../../../shared/ui/index.ts";
+import type { Color, ElementOfType } from "../../../shared/ui-spec/index.ts";
 
 type Padding = ElementOfType<"Text">["props"]["padding"];
 
