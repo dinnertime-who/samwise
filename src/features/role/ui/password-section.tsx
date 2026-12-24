@@ -109,7 +109,8 @@ export function PasswordSection({
     roleId,
   );
   const { section, focusHere } = useSectionFocus();
-  const [changing, setChanging] = useState(false);
+  // 비밀번호 때문에 연 창이면 바로 칠 수 있게 한다.
+  const [changing, setChanging] = useState(takeFocus);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: 창을 열 때 한 번만 묻는다
   useEffect(() => {

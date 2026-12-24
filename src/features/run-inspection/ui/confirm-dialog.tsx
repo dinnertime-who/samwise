@@ -57,33 +57,35 @@ function Changes({
       {groups.length === 0 && (
         <p>아래의 전체 행동과 기대 결과를 확인해 주세요.</p>
       )}
-      <ul className="rounded-box border border-field px-2.5 py-1">
-        {groups.map((group) => (
-          <li key={group.key} className="py-0.5">
-            <p className="font-semibold">{group.title}</p>
-            <ul className="pl-3.5">
-              {group.lines.map((line, index) => (
-                <li
-                  // biome-ignore lint/suspicious/noArrayIndexKey: 같은 글이 여럿일 수 있다
-                  key={index}
-                  className="whitespace-pre-wrap break-all"
-                >
-                  <span className="font-semibold">{line.kind}</span>{" "}
-                  {line.subject && (
-                    <span className="text-sub">{line.subject} </span>
-                  )}
-                  {line.text}
-                  {line.detail && (
-                    <span className="block text-label text-sub">
-                      {line.detail}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      {groups.length > 0 && (
+        <ul className="rounded-box border border-field px-2.5 py-1">
+          {groups.map((group) => (
+            <li key={group.key} className="py-0.5">
+              <p className="font-semibold">{group.title}</p>
+              <ul className="pl-3.5">
+                {group.lines.map((line, index) => (
+                  <li
+                    // biome-ignore lint/suspicious/noArrayIndexKey: 같은 글이 여럿일 수 있다
+                    key={index}
+                    className="whitespace-pre-wrap break-all"
+                  >
+                    <span className="font-semibold">{line.kind}</span>{" "}
+                    {line.subject && (
+                      <span className="text-sub">{line.subject} </span>
+                    )}
+                    {line.text}
+                    {line.detail && (
+                      <span className="block text-label text-sub">
+                        {line.detail}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

@@ -49,6 +49,8 @@ export function Dialog({
         event.preventDefault();
         onClose();
       }}
+      // 창 뒤의 캔버스가 Space를 옮기기 키로 받으면 창 안에서 굴릴 수 없다.
+      onKeyDown={(event) => event.key === " " && event.stopPropagation()}
       // 브라우저가 스스로 닫은 경우에도 상태를 맞춘다.
       onClose={() => open && !ref.current?.open && onClose()}
       style={{ width }}
