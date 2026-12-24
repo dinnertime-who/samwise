@@ -48,12 +48,21 @@ input::placeholder {
   opacity: 1;
 }
 
-/* 자식도 여백도 없는 컨테이너는 크기가 0이라 고르거나 안에 놓을 수 없다. */
+/*
+ * 자식이 없는 컨테이너는 크기가 0일 수 있어 고르거나 안에 놓을 수 없다. 고정한 크기는 그대로
+ * 둔다. 아이콘 자리처럼 작은 컨테이너를 비워 두고 쓰기 때문이다.
+ */
 .sw-show-empty .sw-container:empty {
-  min-width: 48px;
-  min-height: 48px;
   outline: 1px dashed #7c8793;
   outline-offset: -1px;
+}
+
+.sw-show-empty .sw-container:empty:not([data-fixed~="width"]) {
+  min-width: 48px;
+}
+
+.sw-show-empty .sw-container:empty:not([data-fixed~="height"]) {
+  min-height: 48px;
 }
 
 .sw-notice {

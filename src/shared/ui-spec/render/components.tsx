@@ -30,8 +30,16 @@ const unfocusable = {
 
 function Container(renderProps: ComponentRenderProps): ReactNode {
   const { props, style } = read("Container", renderProps);
+  const fixed = (["width", "height"] as const).filter(
+    (side) => props[side].mode === "fixed",
+  );
   return (
-    <div className="sw-container" data-path={props.path} style={style}>
+    <div
+      className="sw-container"
+      data-path={props.path}
+      data-fixed={fixed.join(" ")}
+      style={style}
+    >
       {renderProps.children}
       {props.notice !== null && (
         <div className="sw-notice" data-path={props.path}>
