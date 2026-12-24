@@ -17,6 +17,9 @@ importers:
       '@json-render/zustand':
         specifier: ^0.24.0
         version: 0.24.0(zod@4.6.7)(zustand@5.1.1(@types/react@19.3.4)(react@19.3.1))
+      '@noble/hashes':
+        specifier: ^2.5.1
+        version: 2.5.1
       '@tauri-apps/api':
         specifier: ^2
         version: 2.13.0
@@ -174,6 +177,10 @@ packages:
     resolution: {integrity: sha512-cXVVD4CtoF/n8FEeYQemEEvap4fFIb327/D5woIQBrW0cPN5wfzGqqebsgwrTTk0j7HnetUGYglI4E/TlyCvsA==}
     peerDependencies:
       zustand: '>=5.0.0'
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
+    engines: {node: '>= 20.19.0'}
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -1112,6 +1119,8 @@ snapshots:
       zustand: 5.1.1(@types/react@19.3.4)(react@19.3.1)
     transitivePeerDependencies:
       - zod
+
+  '@noble/hashes@2.5.1': {}
 
   '@oxc-project/types@0.163.0': {}
 
