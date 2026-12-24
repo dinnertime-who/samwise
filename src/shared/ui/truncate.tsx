@@ -1,6 +1,12 @@
 import { useEffect, useRef } from "react";
 import { useTooltip } from "./tooltip";
 
+/**
+ * 앞을 줄일 때는 `rtl` 칸에 넣고 글의 양 끝에 둬 차례를 지킨다. `<bdi>`로 감싸면 WebKit이
+ * 말줄임표를 자르거나 그리지 않는다.
+ */
+const LTR = "\u200e";
+
 type TruncateProps = {
   text: string;
   /** 요소 경로처럼 뒤쪽이 중요하면 앞을 줄인다. */
@@ -44,9 +50,9 @@ export function Truncate({
       <span
         ref={ref}
         dir={keep === "end" ? "rtl" : undefined}
-        className={`min-w-0 truncate ${className}`}
+        className={`min-w-0 truncate ${keep === "end" ? "text-left" : ""} ${className}`}
       >
-        <bdi dir="ltr">{text}</bdi>
+        {keep === "end" ? `${LTR}${text}${LTR}` : <bdi dir="ltr">{text}</bdi>}
       </span>
       {tooltip}
     </>
