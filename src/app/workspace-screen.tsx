@@ -7,6 +7,7 @@ import { Button, EmptyState } from "../shared/ui";
 import type { Id } from "../shared/ui-spec";
 import { AppShell, type Section } from "../widgets/app-shell";
 import { DocumentNotices, SaveStatusView } from "../widgets/document-status";
+import { Checklist, HelpMenu } from "../widgets/onboarding";
 import { TitleMenus } from "../widgets/title-menus";
 
 function NoProject({ session }: { session: Session }) {
@@ -44,7 +45,13 @@ export function WorkspaceScreen({ session }: { session: Session }) {
   /** 메뉴마다의 화면이 `AppShell`에 그대로 넘긴다. */
   const shell = {
     titleCenter: <TitleMenus />,
-    titleRight: <SaveStatusView />,
+    titleRight: (
+      <>
+        <SaveStatusView />
+        <HelpMenu />
+      </>
+    ),
+    below: <Checklist onGo={setSection} />,
     notice: <DocumentNotices />,
     section,
     onSectionChange: setSection,

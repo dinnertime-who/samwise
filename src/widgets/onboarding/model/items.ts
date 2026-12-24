@@ -1,0 +1,64 @@
+import type { Session } from "../../../entities/workspace";
+import type { OnboardingState } from "../../../shared/api";
+import type { Section } from "../../app-shell";
+
+export interface ChecklistItem {
+  /** 앱 데이터에 남는 값이라 바꾸지 않는다. */
+  id: string;
+  label: string;
+  note?: string;
+  /** 누르면 갈 화면과 그 안에서 초점을 둘 곳 */
+  section: Section;
+  focus: string;
+  /** 저장된 명세에서 해냈는지 읽는다. */
+  isDone(session: Session): boolean;
+}
+
+function hasComponent(
+  session: Session,
+  where: (projectId: string | null) => boolean,
+): boolean {
+  return [...session.documents.values()].some(
+    ({ ref }) => ref.kind === "component" && where(ref.projectId),
+  );
+}
+
+export const ITEMS: ChecklistItem[] = [
+  {
+    id: "component",
+    label: "컴포넌트 만들기",
+    section: "components",
+    focus: '[aria-label="새 컴포넌트"]',
+    isDone: (session) => hasComponent(session, () => true),
+  },
+  {
+    id: "share",
+    label: "워크스페이스로 옮기기",
+    note: "모든 프로젝트가 함께 씁니다",
+    section: "components",
+    focus: '[data-tour="list"] [role="treeitem"][tabindex="0"]',
+    isDone: (session) =>
+      hasComponent(session, (projectId) => projectId === null),
+  },
+];
+
+/** 한 번 해낸 것은 만든 것을 지워도 남는다. */
+export function newlyDone(
+  items: ChecklistItem[],
+  done: string[],
+  session: Session,
+): string[] {
+  return items
+    .filter((item) => !done.includes(item.id) && item.isDone(session))
+    .map((item) => item.id);
+}
+
+/** 여정을 마친 뒤, 닫지 않았고 남은 항목이 있을 때 보인다. */
+export function checklistShown(
+  items: ChecklistItem[],
+  { tour, checklist, done }: OnboardingState,
+  reopened: boolean,
+): boolean {
+  if (tour === "new" || checklist === "hidden") return false;
+  return reopened || items.some((item) => !done.includes(item.id));
+}
