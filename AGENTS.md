@@ -17,7 +17,7 @@
 
 - 구현 기준은 [설계 문서](docs/designs/samwise-ui-ux-spec.md)다. 기능을 만들기 전에 관련된 절을 읽는다. 화면 구성은 [시안](docs/designs/mockups/)을 따른다.
 - 앱 화면의 색, 글자, 간격, 움직임은 [디자인 기준](DESIGN.md)을 따른다. 값을 바꾸면 코드와 `DESIGN.md`를 함께 고친다.
-- 전체 단계는 설계 문서의 "Next Steps", 할 일은 "구현 작업"(T1~T17), 함께 만들 테스트는 "자동 테스트"에 있다.
+- 전체 단계는 설계 문서의 "Next Steps", 할 일은 "구현 작업"(T1~T20), 함께 만들 테스트는 "자동 테스트"에 있다.
 - 작업을 끝내고 확인까지 마치면 "구현 작업"의 해당 체크박스를 표시한다.
 
 ## 명령
@@ -34,8 +34,8 @@
 
 ## Rust 구조
 
-- `src-tauri/src/`는 기능별 모듈로 나눈다: `spec_files`(파일 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
-- 모듈은 `spec_files.rs`와 `spec_files/` 폴더로 구성하고 `mod.rs`는 쓰지 않는다. `spec_files.rs`에는 밖에 공개할 것만 적고, 다른 기능은 공개된 것만 쓴다. 기능끼리 서로 순환해서 참조하지 않는다.
+- `src-tauri/src/`는 기능별 모듈로 나눈다: `workspace`(폴더 열기, 프로젝트, 지우기), `spec_files`(파일 읽기와 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료, 결과). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
+- 모듈은 `spec_files.rs`와 `spec_files/` 폴더로 구성하고 `mod.rs`는 쓰지 않는다. `spec_files.rs`에는 밖에 공개할 것만 적고, 다른 기능은 공개된 것만 쓴다. 기능끼리 서로 순환해서 참조하지 않는다. `workspace`가 나머지를 부르고, `inspector`가 `spec_files`, `secrets`, `run_approval`을 부른다.
 - `#[tauri::command]` 함수는 각 기능의 `commands.rs`에 두고 얇게 유지한다. 로직은 Tauri 없이 테스트할 수 있는 일반 함수로 둔다.
 - 명령 이름은 모듈로 구분되지 않으므로 앱 전체에서 겹치지 않게 짓는다. 예: `load`가 아니라 `load_spec`.
 - `lib.rs`는 앱 조립과 명령 등록만 맡는다.
