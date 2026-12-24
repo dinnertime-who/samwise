@@ -18,6 +18,7 @@ import { AppShell, type Section } from "../widgets/app-shell";
 import { DocumentNotices, SaveStatusView } from "../widgets/document-status";
 import { Checklist, HelpMenu } from "../widgets/onboarding";
 import { TitleMenus } from "../widgets/title-menus";
+import { useFixNavigation } from "./inspection-host";
 
 /** 지금 보는 화면. `open`이 null이면 페이지 메인이다. */
 type Screen =
@@ -138,6 +139,7 @@ function useScreen(session: Session) {
 export function WorkspaceScreen({ session }: { session: Session }) {
   const { screen, returned, show, openPage, openScenario, openSource } =
     useScreen(session);
+  useFixNavigation({ openScenario, openPage });
   const goSection = (section: Section) =>
     show(section === "pages" ? PAGE_MAIN : { section });
   /** 메뉴마다의 화면이 `AppShell`에 그대로 넘긴다. */

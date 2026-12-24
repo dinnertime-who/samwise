@@ -122,7 +122,7 @@ function Picked({
           {more > 0 && <li className="text-caption">외 {more}개</li>}
         </ul>
       )}
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {actions}
         <Button variant="text" className="ml-auto" onClick={onDelete}>
           지우기

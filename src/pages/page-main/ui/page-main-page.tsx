@@ -20,6 +20,10 @@ import {
   PageList,
   shownName,
 } from "../../../features/page-library";
+import {
+  InspectionButton,
+  InspectionStatus,
+} from "../../../features/run-inspection";
 import { pageOrder, ScenarioList } from "../../../features/scenario-library";
 import { Button, EmptyState } from "../../../shared/ui";
 import {
@@ -156,14 +160,22 @@ export function PageMainPage({
             onOpenScenario(id);
           }}
           actions={(id) => (
-            <Button
-              onClick={() => {
-                pick(id);
-                onPlayScenario(id);
-              }}
-            >
-              재생
-            </Button>
+            <>
+              <Button
+                onClick={() => {
+                  pick(id);
+                  onPlayScenario(id);
+                }}
+              >
+                재생
+              </Button>
+              <InspectionButton projectId={projectId} scenarioId={id} />
+              <InspectionStatus
+                projectId={projectId}
+                scenarioId={id}
+                className="order-last basis-full"
+              />
+            </>
           )}
         />
       }

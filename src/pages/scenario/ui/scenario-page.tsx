@@ -1,4 +1,10 @@
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ScenarioPanel,
   setRole,
@@ -7,6 +13,11 @@ import {
 import { unresolvedText } from "../../../features/edit-spec";
 import { ScenarioPlayer } from "../../../features/play-scenario";
 import { RoleDialog } from "../../../features/role";
+import {
+  InspectionButton,
+  InspectionStatus,
+  useFixSpot,
+} from "../../../features/run-inspection";
 import { shortAddress } from "../../../shared/lib/address-text.ts";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
 import { type Id, resolveInspectionUrl } from "../../../shared/ui-spec";
@@ -32,12 +43,16 @@ const VIEWS: { value: ScenarioView; label: string }[] = [
 /** 선택을 바꾼 뒤 패널의 첫 조작 요소로 초점을 옮겨 달라는 요청 */
 function usePanelFocus() {
   const panel = useRef<HTMLDivElement>(null);
-  const [request, setRequest] = useState(0);
+  const [request, setRequest] = useState<{ target: string } | null>(null);
   useEffect(() => {
     if (!request) return;
-    panel.current?.querySelector<HTMLElement>("input, button, select")?.focus();
+    panel.current?.querySelector<HTMLElement>(request.target)?.focus();
   }, [request]);
-  return { panel, focusPanel: () => setRequest((count) => count + 1) };
+  const focusPanel = useCallback(
+    (target = "input, button, select") => setRequest({ target }),
+    [],
+  );
+  return { panel, focusPanel };
 }
 
 export function ScenarioPage({
@@ -64,6 +79,15 @@ export function ScenarioPage({
   const [roleDialog, setRoleDialog] = useState<{ roleId: Id | null } | null>(
     null,
   );
+  useFixSpot(scenarioId, source !== null, (spot) => {
+    onViewChange("edit");
+    setSelection(spot === "address" ? null : spot);
+    focusPanel(
+      spot === "address"
+        ? '[aria-label="검수 주소"] [tabindex="0"]'
+        : undefined,
+    );
+  });
   if (!source) return <AppShell {...shell}>{null}</AppShell>;
   const { project, scenario } = source;
   const address = resolveInspectionUrl(project, scenario);
@@ -101,6 +125,12 @@ export function ScenarioPage({
               <span className="text-sub">검수 주소 없음</span>
             )}
           </p>
+          <InspectionStatus
+            projectId={projectId}
+            scenarioId={scenarioId}
+            className="max-w-48"
+          />
+          <InspectionButton projectId={projectId} scenarioId={scenarioId} />
         </>
       }
       panel={

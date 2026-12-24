@@ -5,6 +5,8 @@ import { StartPage } from "../pages/start";
 import { Dialog } from "../shared/ui";
 import { AppShell } from "../widgets/app-shell";
 import { LeaveDialog } from "../widgets/document-status";
+import { CloseInspectionDialog } from "./close-inspection";
+import { InspectionHost } from "./inspection-host";
 import { WorkspaceScreen } from "./workspace-screen";
 
 // 부품을 한눈에 보는 화면. 개발 서버와 `tauri build --debug`의 `?ui`, `?ui=editor`,
@@ -61,6 +63,8 @@ function App() {
       <Screen />
       <SwitchFailureDialog />
       <LeaveDialog />
+      <InspectionHost />
+      <CloseInspectionDialog />
     </>
   );
 }

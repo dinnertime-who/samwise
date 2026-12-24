@@ -1,10 +1,16 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { openLastWorkspace, watchChanges } from "../entities/workspace";
+import {
+  errorLine,
+  openLastWorkspace,
+  showAlert,
+  watchChanges,
+} from "../entities/workspace";
 import { DEBUG } from "../shared/lib/debug";
 import { loadHomeFolder } from "../shared/lib/display-path";
 import App from "./app";
 import { guardClose } from "./close-guard";
+import { bindInspection } from "./inspection-host";
 import { bindUndoKeys } from "./undo-keys";
 import "./styles/index.css";
 
@@ -13,6 +19,7 @@ async function start() {
   if ("__TAURI_INTERNALS__" in window) {
     watchChanges();
     guardClose();
+    bindInspection().catch((error) => showAlert(errorLine(error)));
     bindUndoKeys();
     if (DEBUG) (await import("./debug-hooks")).exposeDebugHooks();
     await loadHomeFolder().catch(() => {});
