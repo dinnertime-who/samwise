@@ -151,6 +151,16 @@ export function launchApp({ home } = {}) {
       if (release) await mouse("up", to);
       await pause();
     },
+    /** 두 손가락으로 민다. 값은 px이고, 내용이 따라가는 방향이 양수다. */
+    scroll: async ({ x, y }, { dx = 0, dy = 0 }) => {
+      await send({ type: "scroll", x, y, dx, dy });
+      await pause();
+    },
+    /** 두 손가락을 벌리거나(양수) 오므린다(음수). 0.1이면 10%다. */
+    pinch: async ({ x, y }, amounts) => {
+      await send({ type: "pinch", x, y, amounts });
+      await pause();
+    },
     snapshot: (path) => send({ type: "snapshot", path }),
     resize: (width, height) => send({ type: "resize", width, height }),
     closeWindow: () => send({ type: "closeWindow" }),

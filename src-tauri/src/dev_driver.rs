@@ -13,9 +13,9 @@ use objc2::runtime::AnyObject;
 use objc2::{AnyThread, MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
     NSApplication, NSBitmapImageFileType, NSBitmapImageRep, NSEvent, NSEventModifierFlags,
-    NSEventType, NSImage,
+    NSEventType, NSImage, NSScreen,
 };
-use objc2_core_graphics::{CGEvent, CGEventFlags};
+use objc2_core_graphics::{CGEvent, CGEventField, CGEventFlags, CGScrollEventUnit};
 use objc2_foundation::{NSDictionary, NSError, NSPoint, NSString};
 use objc2_web_kit::{WKContentWorld, WKWebView};
 use serde::Deserialize;
@@ -60,6 +60,10 @@ enum Command {
         /// 두 번 클릭의 두 번째 누르기와 떼기는 2다.
         click_count: isize,
     },
+    /// 트랙패드의 두 손가락 밀기 한 번. 값은 px이고, 내용이 따라가는 방향이 양수다.
+    Scroll { x: f64, y: f64, dx: i32, dy: i32 },
+    /// 트랙패드의 두 손가락 벌리기(양수)나 오므리기(음수). `amounts`를 이어서 보낸다.
+    Pinch { x: f64, y: f64, amounts: Vec<f64> },
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -141,6 +145,12 @@ fn execute(app: &AppHandle, line: &str) -> Reply {
                 click_count,
             } => {
                 let _ = sender.send(mouse(webview, action, NSPoint::new(x, y), click_count));
+            }
+            Command::Scroll { x, y, dx, dy } => {
+                let _ = sender.send(scroll(webview, NSPoint::new(x, y), dx, dy));
+            }
+            Command::Pinch { x, y, amounts } => {
+                let _ = sender.send(pinch(webview, NSPoint::new(x, y), &amounts));
             }
         }
     });
@@ -275,6 +285,51 @@ fn mouse(webview: &WKWebView, action: MouseAction, at: NSPoint, click_count: isi
     );
     let event = event.ok_or("마우스 입력을 만들지 못했습니다")?;
     window.sendEvent(&event);
+    Ok(Value::Null)
+}
+
+/// 창이 없는 이벤트의 위치는 화면 좌표로 읽힌다. 웹뷰가 창 좌표로 읽어 `at`이 되게 놓는다.
+fn native_event(webview: &WKWebView, event: &CGEvent, at: NSPoint) -> Option<Retained<NSEvent>> {
+    let mut location = webview.convertPoint_toView(at, None);
+    let screen = NSScreen::screens(webview.mtm()).firstObject()?;
+    location.y = screen.frame().size.height - location.y;
+    CGEvent::set_location(Some(event), location);
+    NSEvent::eventWithCGEvent(event)
+}
+
+fn scroll(webview: &WKWebView, at: NSPoint, dx: i32, dy: i32) -> Reply {
+    let event = CGEvent::new_scroll_wheel_event2(None, CGScrollEventUnit::Pixel, 2, dy, dx, 0)
+        .and_then(|event| native_event(webview, &event, at))
+        .ok_or("스크롤 입력을 만들지 못했습니다")?;
+    webview.scrollWheel(&event);
+    Ok(Value::Null)
+}
+
+fn pinch(webview: &WKWebView, at: NSPoint, amounts: &[f64]) -> Reply {
+    // 공개된 만드는 방법이 없어, 트랙패드가 보내는 이벤트의 값을 직접 채운다.
+    const TYPE: CGEventField = CGEventField(55);
+    const KIND: CGEventField = CGEventField(110);
+    const AMOUNT: CGEventField = CGEventField(113);
+    const PHASE: CGEventField = CGEventField(132);
+    const GESTURE: i64 = 29;
+    const ZOOM: i64 = 8;
+    const BEGAN: i64 = 1;
+    const CHANGED: i64 = 2;
+    const ENDED: i64 = 4;
+    let steps = amounts.iter().map(|&amount| (CHANGED, amount));
+    for (phase, amount) in [(BEGAN, 0.0)]
+        .into_iter()
+        .chain(steps)
+        .chain([(ENDED, 0.0)])
+    {
+        let event = CGEvent::new(None).ok_or("벌리기 입력을 만들지 못했습니다")?;
+        CGEvent::set_integer_value_field(Some(&event), TYPE, GESTURE);
+        CGEvent::set_integer_value_field(Some(&event), KIND, ZOOM);
+        CGEvent::set_integer_value_field(Some(&event), PHASE, phase);
+        CGEvent::set_double_value_field(Some(&event), AMOUNT, amount);
+        let event = native_event(webview, &event, at).ok_or("벌리기 입력을 만들지 못했습니다")?;
+        webview.magnifyWithEvent(&event);
+    }
     Ok(Value::Null)
 }
 
