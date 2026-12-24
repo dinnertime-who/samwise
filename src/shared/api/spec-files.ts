@@ -24,6 +24,24 @@ export function moveComponent(request: {
   return invoke("move_component", request);
 }
 
+/** 이 기기에서 함께 지울 것. 지우기 전에 알린다. */
+export interface DeletionPreview {
+  /** 등록한 비밀번호의 수 */
+  passwords: number;
+  /** 보안 저장소를 열 수 없어 비밀번호가 있는지 모른다 */
+  passwordsUnknown: boolean;
+  /** 확인 기록이 있는 시나리오의 수 */
+  approvals: number;
+  /** 보관한 검수 결과의 수 */
+  results: number;
+}
+
+/** 프로젝트는 `{ kind: "project", projectId }`로 묻는다. */
+export function deletionPreview(ref: SpecRef): Promise<DeletionPreview> {
+  return invoke("deletion_preview", { ref });
+}
+
+/** 시나리오와 권한은 이 기기의 것도 함께 지운다. 검수 중이면 `deleteWhileInspecting`이다. */
 export function trashSpec(request: {
   ref: SpecRef;
   expectedHash: string;

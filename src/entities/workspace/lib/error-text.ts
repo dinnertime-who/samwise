@@ -33,6 +33,46 @@ const ERROR_TEXT: Record<AppErrorCode, { message: string; next: string }> = {
     message: "검수기의 메시지를 읽지 못했습니다",
     next: "다시 시도해 주세요",
   },
+  inspectorBusy: {
+    message: "이미 검수 중입니다",
+    next: "끝나거나 취소한 뒤 다시 시도해 주세요",
+  },
+  browserDownloadBusy: {
+    message: "이미 Chromium을 받고 있습니다",
+    next: "",
+  },
+  browserDownload: {
+    message: "Chromium을 받지 못했습니다",
+    next: "네트워크를 확인하고 다시 받아 주세요",
+  },
+  passwordMissing: {
+    message: "테스트 계정의 비밀번호가 없습니다",
+    next: "비밀번호를 등록해 주세요",
+  },
+  passwordOriginMismatch: {
+    message: "비밀번호를 등록한 출처가 검수 주소와 다릅니다",
+    next: "비밀번호를 다시 등록해 주세요",
+  },
+  invalidAddress: {
+    message: "http나 https 주소가 아닙니다",
+    next: "검수 주소를 확인해 주세요",
+  },
+  secretStoreLocked: {
+    message: "보안 저장소가 잠겨 있습니다",
+    next: "'키체인 접근'에서 로그인 키체인의 잠금을 푼 뒤 다시 시도해 주세요",
+  },
+  secretStoreDenied: {
+    message: "보안 저장소 접근이 거절되었습니다",
+    next: "다시 시도해 접근을 허용해 주세요",
+  },
+  secretStore: {
+    message: "보안 저장소를 열 수 없습니다",
+    next: "다시 시도해 주세요",
+  },
+  deleteWhileInspecting: {
+    message: "검수 중에는 지울 수 없습니다",
+    next: "끝나거나 취소한 뒤 지워 주세요",
+  },
   folderMissing: {
     message: "폴더를 찾을 수 없습니다",
     next: "폴더를 옮겼으면 '폴더 찾기'로 다시 이어 주세요",

@@ -1,4 +1,11 @@
 export type {
+  ApprovalChanges,
+  ItemChanges,
+  StepChange,
+  ValueChange,
+} from "./approval-diff.ts";
+export { approvalChanges } from "./approval-diff.ts";
+export type {
   DesignFill,
   DesignPageApi,
   DesignRequest,
