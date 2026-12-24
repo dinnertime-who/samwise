@@ -17,6 +17,14 @@ export { recentName } from "./lib/recent-name.ts";
 export { type RefKey, refKey } from "./lib/ref-key.ts";
 export { rereadWorkspace, watchChanges } from "./model/changes.ts";
 export {
+  type ComponentFileRef,
+  createComponentFile,
+  moveComponents,
+  trashComponent,
+} from "./model/components.ts";
+export {
+  type BrokenFile,
+  brokenFiles,
   type DuplicateComponent,
   duplicateComponents,
 } from "./model/contents.ts";

@@ -8,6 +8,7 @@ import type {
   UnreadableFile,
   WorkspaceContents,
 } from "../../../shared/ui-spec/index.ts";
+import { problemText } from "../lib/error-text.ts";
 import { refKey } from "../lib/ref-key.ts";
 import type { EditorState, Loaded } from "./editing/index.ts";
 import {
@@ -150,4 +151,18 @@ export function duplicateComponents(session: Session): DuplicateComponent[] {
     }
   }
   return found;
+}
+
+/** 읽지 못한 파일의 종류, 소속과 보여줄 이유. */
+export interface BrokenFile {
+  file: UnreadableFile;
+  where: string;
+  why: string;
+}
+
+export function brokenFiles(session: Session): BrokenFile[] {
+  return session.problems.flatMap((problem) => {
+    const file = unreadableOf(session, problem);
+    return file ? [{ file, ...problemText(problem) }] : [];
+  });
 }

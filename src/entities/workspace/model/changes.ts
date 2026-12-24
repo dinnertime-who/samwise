@@ -43,7 +43,8 @@ async function leaveLostProject(projectId: string): Promise<boolean> {
   return !hasUnsaved() || (await settleDocument("lost")) === "discarded";
 }
 
-async function reload(): Promise<void> {
+/** 워크스페이스를 처음부터 다시 읽는다. 읽지 못하면 이유를 알리고 session을 그대로 둔다. */
+export async function reload(): Promise<void> {
   const before = sessionNow();
   if (!before) return;
   const at = epochNow();
@@ -97,15 +98,21 @@ async function handle(change: WorkspaceChanged): Promise<void> {
   updateSession((current) => applyChanges(current, files, change.removed));
 }
 
-let queue: Promise<void> = Promise.resolve();
+let queue: Promise<unknown> = Promise.resolve();
 
-/** 알림은 온 순서대로 하나씩 처리한다. */
+/** 밖의 변경 처리와 옮기기, 지우기를 온 순서대로 하나씩 한다. */
+export function serially<T>(task: () => Promise<T>): Promise<T> {
+  const result = queue.then(task);
+  queue = result.catch(() => {});
+  return result;
+}
+
 function receive(change: WorkspaceChanged): void {
   editor.notifyOutside(change);
   const at = epochNow();
-  queue = queue
-    .then(() => (at === epochNow() ? handle(change) : undefined))
-    .catch((error) => workspaceStore.setState({ alert: errorLine(error) }));
+  serially(async () => {
+    if (at === epochNow()) await handle(change);
+  }).catch((error) => workspaceStore.setState({ alert: errorLine(error) }));
 }
 
 /**
