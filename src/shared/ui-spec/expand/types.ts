@@ -31,6 +31,7 @@ export interface ElementLocation {
 export interface PlacementStep extends ElementLocation {
   path: ElementPath;
   componentId: Id;
+  componentName: string;
 }
 
 export interface ElementOrigin {

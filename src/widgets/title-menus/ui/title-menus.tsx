@@ -54,12 +54,7 @@ export function TitleMenus() {
         )}
         {dialog?.type === "newProject" && <NewProjectDialog onClose={close} />}
         {dialog?.type === "settings" && current && (
-          <ProjectSettingsDialog
-            project={current}
-            last={session.projects.length <= 1}
-            blocked={lock?.deleting}
-            onClose={close}
-          />
+          <ProjectSettingsDialog project={current} onClose={close} />
         )}
         {dialog?.type === "newId" && (
           <NewIdDialog folder={dialog.folder} onClose={close} />

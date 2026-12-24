@@ -59,7 +59,7 @@ export function ConnectionPanel({
               action={action}
               index={index}
               count={line.actions.length}
-              target={nameOf(action.target)}
+              targetName={nameOf(action.target)}
               hasRole={hasRole}
               password={inputTypeOf(context, action.target) === "password"}
               onChange={(next) => set(replaceAt(line.actions, index, next))}

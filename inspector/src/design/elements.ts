@@ -1,4 +1,7 @@
-import type { DesignElement } from "../../../src/shared/inspection/index.ts";
+import {
+  type DesignElement,
+  givenName,
+} from "../../../src/shared/inspection/index.ts";
 import {
   allowedMarks,
   type BaseElement,
@@ -22,15 +25,16 @@ function typed(element: BaseElement) {
 
 /** 펼친 페이지의 요소를 부모가 먼저 오게 늘어놓는다. */
 export function designElements(
-  { spec, origins }: Expansion,
+  expansion: Expansion,
   settings: Record<ElementPath, ElementSetting>,
 ): DesignElement[] {
+  const { spec } = expansion;
   const found: DesignElement[] = [];
   const visit = (path: ElementPath) => {
     const element = spec.elements[path];
     if (!element) return;
     const { mark, selector } = settings[path] ?? {};
-    const name = origins[path]?.name;
+    const name = givenName(expansion, path);
     const allowed = mark && allowedMarks(element.type).includes(mark);
     found.push({
       path,

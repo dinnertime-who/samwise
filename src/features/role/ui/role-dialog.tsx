@@ -9,13 +9,11 @@ import {
   useWorkspace,
   workspaceContents,
 } from "../../../entities/workspace";
-import { compareNames } from "../../../shared/lib/names.ts";
 import {
   Button,
   Dialog,
   Field,
   Icon,
-  Select,
   TextField,
   TextInput,
 } from "../../../shared/ui";
@@ -25,41 +23,8 @@ import {
   type ProjectContents,
   type RoleDocument,
 } from "../../../shared/ui-spec";
+import { LoginField } from "./login-field.tsx";
 import { PasswordSection } from "./password-section.tsx";
-
-const NO_LOGIN = "none";
-
-function loginOptions(project: ProjectContents, current: Id | undefined) {
-  const scenarios = [...project.scenarios]
-    .sort((a, b) => compareNames(a.name, b.name))
-    .map((item) => ({ value: item.id, label: item.name || "이름 없음" }));
-  const missing =
-    current && !scenarios.some((item) => item.value === current)
-      ? [{ value: current, label: "없는 시나리오" }]
-      : [];
-  return [{ value: NO_LOGIN, label: "없음" }, ...missing, ...scenarios];
-}
-
-function LoginField({
-  project,
-  value,
-  onChange,
-}: {
-  project: ProjectContents;
-  value: Id | undefined;
-  onChange: (id: Id | null) => void;
-}) {
-  return (
-    <Field label="로그인">
-      <Select
-        label="로그인 시나리오"
-        value={value ?? NO_LOGIN}
-        options={loginOptions(project, value)}
-        onChange={(next) => onChange(next === NO_LOGIN ? null : next)}
-      />
-    </Field>
-  );
-}
 
 interface NewRole {
   name: string;

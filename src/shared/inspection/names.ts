@@ -1,5 +1,20 @@
-import type { ElementPath } from "../ui-spec/index.ts";
+import type { ElementPath, Expansion } from "../ui-spec/index.ts";
 import type { DesignElement } from "./types.ts";
+
+/**
+ * 요소에 붙은 이름. 이름을 붙이지 않은 컨테이너가 놓은 컴포넌트의 맨 바깥이면 그 컴포넌트의
+ * 이름이다. 컨테이너에는 대신 부를 글자가 없다.
+ */
+export function givenName(
+  { spec, origins }: Expansion,
+  path: ElementPath,
+): string | undefined {
+  const origin = origins[path];
+  if (origin?.name || spec.elements[path]?.type !== "Container") {
+    return origin?.name;
+  }
+  return origin?.placements.find((step) => step.path === path)?.componentName;
+}
 
 /** 이름을 짓는 데 보는 값. `DesignElement`도 이것이다. */
 export type NamedSource = { path: ElementPath; name?: string } & (

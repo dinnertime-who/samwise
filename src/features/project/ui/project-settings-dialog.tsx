@@ -35,20 +35,21 @@ function addressNote(using: number, own: number): string {
 
 export function ProjectSettingsDialog({
   project,
-  last,
-  blocked,
+  focus = "name",
   onClose,
 }: {
   project: Project;
-  /** 남은 프로젝트가 이것뿐이다. */
-  last: boolean;
-  /** 있으면 지금은 지울 수 없는 이유다. */
-  blocked?: string;
+  focus?: "name" | "address";
   onClose: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const contents = useWorkspace(workspaceContents);
+  const last = useWorkspace(
+    ({ view }) => view.phase === "open" && view.session.projects.length <= 1,
+  );
+  /** 있으면 지금은 지울 수 없는 이유다. */
+  const blocked = useWorkspace((state) => state.lock?.deleting);
   const preview = useDeletionPreview(
     confirming && !blocked ? { kind: "project", projectId: project.id } : null,
   );
@@ -98,7 +99,7 @@ export function ProjectSettingsDialog({
         <Field label="이름">
           <TextField
             label="프로젝트 이름"
-            data-autofocus
+            data-autofocus={focus === "name" || undefined}
             value={project.name}
             onCommit={rename}
           />
@@ -108,6 +109,7 @@ export function ProjectSettingsDialog({
           <div className="min-w-0 flex-1">
             <AddressField
               label="검수 주소"
+              data-autofocus={focus === "address" || undefined}
               value={saved?.inspectionUrl ?? ""}
               onCommit={changeUrl}
             >

@@ -12,6 +12,7 @@ export function AddressField({
   value,
   onCommit,
   children,
+  "data-autofocus": autofocus,
 }: {
   label: string;
   value: string;
@@ -19,6 +20,8 @@ export function AddressField({
   onCommit: (url: string | undefined) => void;
   /** 칸 아래의 설명 */
   children?: ReactNode;
+  /** 창을 열 때 초점을 둔다. */
+  "data-autofocus"?: boolean;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +43,7 @@ export function AddressField({
     <div>
       <input
         type="text"
+        data-autofocus={autofocus}
         aria-label={label}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}

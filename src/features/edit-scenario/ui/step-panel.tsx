@@ -7,7 +7,6 @@ import {
   PanelHeader,
   PanelSection,
   TextField,
-  Truncate,
 } from "../../../shared/ui";
 import type { Expectation, Id, Step } from "../../../shared/ui-spec";
 import { stepIssues } from "../model/graph";
@@ -20,6 +19,7 @@ import {
 import { pageContext } from "../model/targets";
 import { NextStep } from "./next-step";
 import { ProblemList, type Reach } from "./problem-list";
+import { TargetButton } from "./target-button";
 import { TargetPicker } from "./target-picker";
 import type { Scenario } from "./use-scenario";
 
@@ -27,13 +27,15 @@ const TYPE = { visible: "요소 보임", text: "글자 보임", path: "주소" }
 
 function ExpectationRow({
   item,
-  target,
+  index,
+  targetName,
   onChange,
   onPick,
   onRemove,
 }: {
   item: Expectation;
-  target: string;
+  index: number;
+  targetName: string;
   onChange: (next: Expectation) => void;
   onPick: () => void;
   onRemove: () => void;
@@ -47,13 +49,12 @@ function ExpectationRow({
       {item.type === "path" ? (
         <p className="break-all text-caption">{item.path}</p>
       ) : (
-        <Button variant="text" icon="target" onClick={onPick}>
-          {item.target === null ? (
-            "대상 고르기"
-          ) : (
-            <Truncate text={target} keep="end" />
-          )}
-        </Button>
+        <TargetButton
+          of={`${index + 1}번 기대 결과`}
+          target={item.target}
+          name={targetName}
+          onClick={onPick}
+        />
       )}
       {item.type === "text" && (
         <TextField
@@ -117,7 +118,8 @@ export function StepPanel({
               // biome-ignore lint/suspicious/noArrayIndexKey: 기대 결과에는 id가 없다
               key={index}
               item={item}
-              target={item.type === "path" ? "" : nameOf(item.target)}
+              index={index}
+              targetName={item.type === "path" ? "" : nameOf(item.target)}
               onChange={(next) => update(index, next)}
               onPick={() => setPicking(index)}
               onRemove={() =>

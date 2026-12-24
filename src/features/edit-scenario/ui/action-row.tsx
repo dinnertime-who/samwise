@@ -5,6 +5,7 @@ import {
   Truncate,
 } from "../../../shared/ui";
 import type { Action, FillValue } from "../../../shared/ui-spec";
+import { TargetButton } from "./target-button";
 
 const VALUE_LABEL: Record<FillValue["type"], string> = {
   text: "고정 글자",
@@ -31,7 +32,9 @@ function ValueFields({
       label: VALUE_LABEL[type],
       checked: value?.type === type,
       disabledReason:
-        type !== "text" && !hasRole ? "권한을 먼저 골라 주세요" : undefined,
+        type !== "text" && !hasRole
+          ? "시나리오 설정에서 권한을 먼저 골라 주세요"
+          : undefined,
       onSelect: () => {
         if (value?.type === type) return;
         const next = type === "text" ? { type, text: "" } : { type };
@@ -72,7 +75,7 @@ export function ActionRow({
   action,
   index,
   count,
-  target,
+  targetName,
   hasRole,
   password,
   onChange,
@@ -83,7 +86,7 @@ export function ActionRow({
   action: Action;
   index: number;
   count: number;
-  target: string;
+  targetName: string;
   hasRole: boolean;
   password: boolean;
   onChange: (action: Action) => void;
@@ -98,19 +101,15 @@ export function ActionRow({
         {number}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start gap-1">
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">
-              {action.type === "click" ? "누르기" : "글자 입력"}
-            </p>
-            <p className="break-words text-caption">{target}</p>
-          </div>
-          <IconButton
-            icon="target"
-            label={`${number}번 행동의 대상 고르기`}
-            onClick={onPick}
-          />
-        </div>
+        <p className="font-semibold">
+          {action.type === "click" ? "누르기" : "글자 입력"}
+        </p>
+        <TargetButton
+          of={`${number}번 행동`}
+          target={action.target}
+          name={targetName}
+          onClick={onPick}
+        />
         {action.type === "fill" && (
           <ValueFields
             action={action}

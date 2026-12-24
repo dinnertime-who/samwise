@@ -158,6 +158,7 @@ function enter(
         elementKey: key,
         path,
         componentId: document.id,
+        componentName: document.name,
       },
     ],
     stack: new Set(frame.stack).add(componentKey(owner, document.id)),

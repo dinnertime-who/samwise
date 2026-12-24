@@ -11,7 +11,7 @@ export type {
   DesignRequest,
   DesignSpec,
 } from "./design-page.ts";
-export { elementNameParts, type NamedSource } from "./names.ts";
+export { elementNameParts, givenName, type NamedSource } from "./names.ts";
 export type * from "./plan.ts";
 export type * from "./result.ts";
 export { RESULT_FORMAT_VERSION } from "./result.ts";

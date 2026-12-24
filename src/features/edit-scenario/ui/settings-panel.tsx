@@ -7,6 +7,7 @@ import {
 import { shortAddress } from "../../../shared/lib/address-text.ts";
 import {
   AddressField,
+  Button,
   Checkbox,
   Field,
   MenuButton,
@@ -145,7 +146,13 @@ function RoleField({
   );
 }
 
-function AddressSection({ source }: { source: Scenario }) {
+function AddressSection({
+  source,
+  onOpenProject,
+}: {
+  source: Scenario;
+  onOpenProject: () => void;
+}) {
   const { project, scenario, change } = source;
   const own = scenario.inspectionUrl;
   /** '직접 정하기'를 골랐지만 아직 주소를 적지 않았다. */
@@ -180,9 +187,12 @@ function AddressSection({ source }: { source: Scenario }) {
       <p className="mt-1 break-all text-label text-sub">
         {projectUrl
           ? `프로젝트 주소는 ${shortAddress(projectUrl)}입니다.`
-          : "프로젝트 주소가 없습니다. 프로젝트 설정에서 정합니다."}
+          : "프로젝트 주소가 없습니다."}
         {custom && own === undefined && " 비워 두면 프로젝트 주소를 씁니다."}
       </p>
+      <Button variant="text" onClick={onOpenProject}>
+        {projectUrl ? "프로젝트 주소 고치기" : "프로젝트 주소 정하기"}
+      </Button>
     </PanelSection>
   );
 }
@@ -191,8 +201,13 @@ function AddressSection({ source }: { source: Scenario }) {
 export function SettingsPanel({
   source,
   onEditRole,
+  onOpenProject,
   ...reach
-}: Reach & { source: Scenario; onEditRole: EditRole }) {
+}: Reach & {
+  source: Scenario;
+  onEditRole: EditRole;
+  onOpenProject: () => void;
+}) {
   const { project, scenario, problems, change } = source;
   const role = project.roles.find((item) => item.id === scenario.roleId);
   return (
@@ -232,7 +247,7 @@ export function SettingsPanel({
           />
         </div>
       </PanelSection>
-      <AddressSection source={source} />
+      <AddressSection source={source} onOpenProject={onOpenProject} />
       <ProblemList source={source} problems={problems} reach={reach} />
     </>
   );

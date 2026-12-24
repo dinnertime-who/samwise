@@ -12,6 +12,7 @@ export function ScenarioPanel({
   onSelect,
   onOpenPage,
   onEditRole,
+  onOpenProject,
 }: {
   source: Scenario;
   selection: StepSelection | null;
@@ -19,6 +20,8 @@ export function ScenarioPanel({
   onOpenPage: (pageId: string) => void;
   /** 권한 창을 연다. null이면 새 권한이다. */
   onEditRole: (roleId: string | null) => void;
+  /** 프로젝트 주소를 정하는 창을 연다. */
+  onOpenProject: () => void;
 }) {
   const { scenario } = source;
   const reach: Reach = { onSelect, onOpenPage };
@@ -56,6 +59,7 @@ export function ScenarioPanel({
       key={scenario.id}
       source={source}
       onEditRole={onEditRole}
+      onOpenProject={onOpenProject}
       {...reach}
     />
   );

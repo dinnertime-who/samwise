@@ -1,6 +1,7 @@
 /** 단계의 페이지에서 가리키는 요소 */
 import {
   elementNameParts,
+  givenName,
   type NamedSource,
 } from "../../../shared/inspection/index.ts";
 import {
@@ -38,17 +39,18 @@ export function pageContext(
 }
 
 export function nameIn(context: SpecContext | null): NameOf {
+  const sources = context && namedSources(context);
   return (path) => {
     if (path === null) return "대상 없음";
-    if (!context?.expansion.spec.elements[path]) return "없는 요소";
+    if (!sources || !context.expansion.spec.elements[path]) return "없는 요소";
     // 확인 창과 검수 결과가 부르는 이름과 같다.
-    return elementNameParts(namedSources(context), path).join(" / ");
+    return elementNameParts(sources, path).join(" / ");
   };
 }
 
 function namedSources({ expansion }: SpecContext): NamedSource[] {
   return Object.entries(expansion.spec.elements).map(([path, element]) => {
-    const base = { path, name: expansion.origins[path]?.name };
+    const base = { path, name: givenName(expansion, path) };
     if (element.type === "Container") return { ...base, type: element.type };
     if (element.type === "Input") {
       return { ...base, type: element.type, label: element.props.label };
@@ -57,9 +59,22 @@ function namedSources({ expansion }: SpecContext): NamedSource[] {
   });
 }
 
+export interface TargetRow extends ElementRow {
+  /** 고른 뒤에 부르는 이름. `label`은 그 이름의 마지막 자리다. */
+  name: string;
+}
+
 /** 고를 수 있는 요소의 목록 */
-export function targetRows(context: SpecContext): ElementRow[] {
-  return elementRows(context);
+export function targetRows(context: SpecContext): TargetRow[] {
+  const sources = namedSources(context);
+  return elementRows(context).map((row) => {
+    const parts = elementNameParts(sources, row.path);
+    return {
+      ...row,
+      label: parts[parts.length - 1] ?? row.label,
+      name: parts.join(" / "),
+    };
+  });
 }
 
 export function inputTypeOf(

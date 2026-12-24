@@ -1,4 +1,4 @@
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Icon, Truncate } from "../../../shared/ui";
 import type { ElementPath } from "../../../shared/ui-spec";
 import {
@@ -6,7 +6,7 @@ import {
   type SpecFrameHandle,
 } from "../../../shared/ui-spec/render";
 import { type SpecContext, unresolvedText } from "../../edit-spec";
-import { nameIn, targetRows } from "../model/targets";
+import { targetRows } from "../model/targets";
 
 /** 고를 수 있는 것. "input"은 글자를 넣을 입력창만이다. */
 export type TargetKind = "any" | "input";
@@ -73,7 +73,7 @@ export function TargetPicker({
   const [areaWidth, setAreaWidth] = useState(0);
   const [hover, setHover] = useState<ElementPath | null>(null);
   const [refused, setRefused] = useState(false);
-  const rows = targetRows(context);
+  const rows = useMemo(() => targetRows(context), [context]);
   const scale = areaWidth ? Math.min(1, (areaWidth - 32) / width) : 0.5;
   const [pageHeight, setPageHeight] = useState(height);
   const marked = useBox(handle, stage, hover ?? current, scale);
@@ -165,6 +165,7 @@ export function TargetPicker({
               }}
             >
               <div
+                className="bg-panel"
                 style={{
                   width,
                   transform: `scale(${scale})`,
@@ -202,7 +203,7 @@ export function TargetPicker({
                 data-target-path={row.path}
                 aria-current={row.path === current ? true : undefined}
                 aria-disabled={allowed(row.path) ? undefined : true}
-                aria-label={nameIn(context)(row.path)}
+                aria-label={row.name}
                 onClick={() => pick(row.path)}
                 onFocus={() => setHover(row.path)}
                 onMouseEnter={() => setHover(row.path)}

@@ -19,6 +19,10 @@ export function actionSummary(actions: Action[], nameOf: NameOf): string {
 
 export function expectationLine(item: Expectation, nameOf: NameOf): string {
   if (item.type === "path") return expectationText(item);
+  // 무엇이 빠졌는지는 노드의 경고가 알린다.
+  if (item.target === null) {
+    return item.type === "visible" ? "요소 보임" : "글자 보임";
+  }
   const target = { name: nameOf(item.target) };
   return expectationText({ ...item, target });
 }

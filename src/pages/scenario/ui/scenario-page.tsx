@@ -1,10 +1,12 @@
 import {
   type ComponentProps,
+  type KeyboardEvent,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
+import { findOpenable, useWorkspace } from "../../../entities/workspace";
 import {
   ScenarioPanel,
   setRole,
@@ -12,6 +14,7 @@ import {
 } from "../../../features/edit-scenario";
 import { unresolvedText } from "../../../features/edit-spec";
 import { ScenarioPlayer } from "../../../features/play-scenario";
+import { ProjectSettingsDialog } from "../../../features/project";
 import { RoleDialog } from "../../../features/role";
 import { useFixSpot } from "../../../features/run-inspection";
 import { IconButton, Segmented, Truncate } from "../../../shared/ui";
@@ -53,6 +56,41 @@ function usePanelFocus() {
   return { panel, focusPanel };
 }
 
+/** 패널에서 Esc를 누르면 선택한 단계나 연결로 초점을 돌린다. */
+function leavePanel(event: KeyboardEvent, selection: StepSelection | null) {
+  // 안쪽의 입력칸이나 메뉴, 창이 쓴 Esc는 넘긴다.
+  const taken =
+    event.defaultPrevented ||
+    (event.target as Element).closest("dialog, [popover]");
+  if (event.key !== "Escape" || taken || !selection) return;
+  const holder = selection.type === "step" ? "step" : "connection";
+  const id = CSS.escape(selection.id);
+  document.querySelector<HTMLElement>(`[data-${holder}-id="${id}"]`)?.focus({
+    preventScroll: true,
+  });
+}
+
+/** 프로젝트 주소를 정하는 창 */
+function ProjectAddressDialog({
+  projectId,
+  onClose,
+}: {
+  projectId: Id;
+  onClose: () => void;
+}) {
+  const project = useWorkspace(({ view }) =>
+    view.phase === "open" ? findOpenable(view.session, projectId) : null,
+  );
+  if (!project) return null;
+  return (
+    <ProjectSettingsDialog
+      project={project}
+      focus="address"
+      onClose={onClose}
+    />
+  );
+}
+
 export function ScenarioPage({
   shell,
   projectId,
@@ -77,6 +115,7 @@ export function ScenarioPage({
   const [roleDialog, setRoleDialog] = useState<{ roleId: Id | null } | null>(
     null,
   );
+  const [addressDialog, setAddressDialog] = useState(false);
   useFixSpot(scenarioId, source !== null, (spot) => {
     onViewChange("edit");
     setSelection(spot === "address" ? null : spot);
@@ -136,7 +175,11 @@ export function ScenarioPage({
         view === "results"
           ? results.panel
           : view === "edit" && (
-              <div ref={panel}>
+              // biome-ignore lint/a11y/noStaticElementInteractions: 안의 조작 요소에서 올라온 Esc만 받는다
+              <div
+                ref={panel}
+                onKeyDown={(event) => leavePanel(event, selection)}
+              >
                 <ScenarioPanel
                   source={source}
                   selection={selection}
@@ -146,6 +189,7 @@ export function ScenarioPage({
                   }}
                   onOpenPage={onOpenPage}
                   onEditRole={(roleId) => setRoleDialog({ roleId })}
+                  onOpenProject={() => setAddressDialog(true)}
                 />
               </div>
             )
@@ -189,6 +233,12 @@ export function ScenarioPage({
             setSelection({ type: "step", id });
             focusPanel();
           }}
+        />
+      )}
+      {view === "edit" && addressDialog && (
+        <ProjectAddressDialog
+          projectId={projectId}
+          onClose={() => setAddressDialog(false)}
         />
       )}
       {view === "edit" && roleDialog && (
