@@ -5,7 +5,7 @@
   "identifier": "dev.dinnertime.samwise",
   "build": {
     "beforeDevCommand": "pnpm build:inspector && pnpm dev",
-    "devUrl": "http://localhost:1420",
+    "devUrl": "http://localhost:1520",
     "beforeBuildCommand": "pnpm build && pnpm build:inspector",
     "frontendDist": "../dist"
   },

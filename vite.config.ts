@@ -12,7 +12,7 @@ export default defineConfig({
   clearScreen: false,
   server: {
     // src-tauri/tauri.conf.json 의 devUrl 과 같은 포트여야 한다.
-    port: 1420,
+    port: 1520,
     strictPort: true,
     watch: { ignored: ["**/src-tauri/**"] },
   },
