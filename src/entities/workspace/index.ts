@@ -68,6 +68,7 @@ export {
 export {
   createNewWorkspace,
   forgetRecent,
+  leaveToStart,
   openLastWorkspace,
   openWorkspaceAt,
   refreshRecent,

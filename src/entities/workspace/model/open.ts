@@ -82,6 +82,11 @@ export async function showStart(
   });
 }
 
+/** 연 문서를 저장하고 첫 화면으로 간다. 저장하지 못하면 사용자에게 묻는다. */
+export async function leaveToStart(): Promise<void> {
+  if (await leaveDocument()) await showStart();
+}
+
 /** 지금 연 워크스페이스의 새 모습을 담는다. `wanted`를 열 수 없으면 다른 것을 연다. */
 export function show(opened: OpenedWorkspace, wanted: Id | null): void {
   const built = buildSession(opened);

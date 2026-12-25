@@ -10,6 +10,7 @@ import {
   Crosshair,
   File,
   Folder,
+  House,
   ListFilter,
   type LucideIcon,
   Minus,
@@ -48,6 +49,7 @@ const ICONS = {
   sort: ArrowDownUp,
   warning: TriangleAlert,
   folder: Folder,
+  home: House,
   target: Crosshair,
 } satisfies Record<string, LucideIcon>;
 

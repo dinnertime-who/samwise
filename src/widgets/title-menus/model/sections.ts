@@ -1,5 +1,6 @@
 import {
   errorLine,
+  leaveToStart,
   openWorkspaceAt,
   type ProjectItem,
   problemText,
@@ -77,6 +78,13 @@ export function workspaceSections(
           icon: "folder",
           disabledReason: blocked ?? undefined,
           onSelect: openFolder,
+        },
+        {
+          id: "start",
+          label: "첫 화면으로",
+          icon: "home",
+          disabledReason: blocked ?? undefined,
+          onSelect: leaveToStart,
         },
       ],
     },
