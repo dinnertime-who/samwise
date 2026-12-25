@@ -4,7 +4,7 @@ import {
 } from "../../../shared/inspection/index.ts";
 
 const NEWER =
-  "더 새 버전의 samwise가 만든 결과라 열 수 없습니다. samwise를 새 버전으로 바꿔 주세요.";
+  "더 새 버전의 Samwise가 만든 결과라 열 수 없습니다. Samwise를 새 버전으로 바꿔 주세요.";
 export const BROKEN = "결과 파일이 깨져 읽을 수 없습니다. 다시 검수해 주세요.";
 
 /** Rust는 결과 파일의 내용을 그대로 준다. 화면이 읽을 수 있는 것만 통과시킨다. */

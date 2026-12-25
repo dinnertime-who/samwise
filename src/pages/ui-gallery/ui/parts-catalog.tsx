@@ -40,7 +40,7 @@ export function PartsCatalog() {
 
   return (
     <main className="h-full overflow-y-auto">
-      <p className="px-6 pt-4 font-bold text-2xl">samwise</p>
+      <p className="px-6 pt-4 font-bold text-2xl">Samwise</p>
       <p className="px-6 pb-2">
         <a className="text-design underline" href="?ui=editor">
           컴포넌트 편집 배치 예 열기
