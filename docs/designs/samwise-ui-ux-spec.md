@@ -105,6 +105,7 @@ Wireframe: docs/designs/samwise-wireframe.png (처음 구성. 시안이나 아�
 
 - 앱을 켜면 마지막에 연 워크스페이스와 프로젝트를 바로 연다. 첫 화면은 처음 쓸 때와 마지막 폴더를 찾지 못할 때만 나온다.
 - '새 워크스페이스 만들기', '폴더 열기'와 최근 워크스페이스 목록이 있다. 처음 쓸 때는 목록이 없다.
+- 항상 좌우 2단이다. 왼쪽에는 앱 이름과 소개만 둔다. 만들기와 열기 버튼, 폴더를 열지 못한 이유, 최근 목록은 모두 오른쪽 워크스페이스 영역에 둔다. 목록이 없으면 그 자리에 '아직 연 워크스페이스가 없습니다'를 보여준다.
 - 새 워크스페이스를 만들 때 이름, 위치, 첫 프로젝트 이름을 함께 받는다. 고른 위치에 워크스페이스 이름으로 폴더를 만든다.
 - 찾지 못한 폴더에는 '폴더 찾기'와 '목록에서 빼기'가 나온다. 목록에서 빼도 폴더는 지우지 않는다.
 
@@ -1142,7 +1143,7 @@ REALITY: pr-count pass main에서 바로 작업하므로 PR 없음 docs/designs/
 | 워크스페이스 메뉴     | `docs/designs/mockups/workspace-switch.png`    | 창 제목줄에서 여는 메뉴                                            | 찾지 못한 폴더 포함                                                 |
 | 프로젝트 메뉴         | `docs/designs/mockups/project-switch.png`      | 창 제목줄에서 여는 메뉴                                            |                                                                     |
 | 프로젝트 설정         | `docs/designs/mockups/project-settings.png`    | 이름, 검수 주소, 폴더, 지우기                                      | 주소를 쓰는 시나리오 수를 함께 적음                                 |
-| 첫 화면               | `docs/designs/mockups/start.png`               | 버튼 두 개와 최근 목록                                             | 마지막 폴더를 찾지 못한 상태                                        |
+| 첫 화면               | `docs/designs/mockups/start.png`               | 왼쪽에 소개, 오른쪽에 버튼 두 개와 최근 목록                       | 마지막 폴더를 찾지 못한 상태                                        |
 | 페이지 메인           | `docs/designs/mockups/page-main.png`           | 자유롭게 놓은 페이지, 지나는 페이지에 순서 번호                    | '검수 후 바뀜'과 '검수 전' 상태 포함                                |
 | 시나리오 편집         | `docs/designs/mockups/scenario-edit.png`       | 페이지 미리보기가 든 노드, 선택한 연결의 행동은 오른쪽             | '다음 페이지'로 마우스 없이도 연결                                  |
 | 시나리오 설정         | `docs/designs/mockups/scenario-address.png`    | 아무것도 선택하지 않았을 때의 패널                                 | 이 시나리오에만 주소를 정한 상태                                    |
