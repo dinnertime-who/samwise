@@ -78,8 +78,12 @@ Pragmatic Rust Guidelines를 참고하되 아래는 이 프로젝트 규칙이 �
 
 ## 설계 원칙
 
+- 컴포넌트 편집은 pencil.dev의 쓰는 방법을 기준으로 삼는다. 검수하기 어렵다는 이유로 편집을 제한하지 않는다. 검수할 수 없는 것은 검수에서 뺀다. 남은 단계는 설계 문서의 T22~T26이다.
 - 컴포넌트 편집 화면은 실제 DOM으로 렌더링한다. SVG는 인라인 SVG로 다룬다. 선택·리사이즈·가이드는 그 위의 오버레이로 그린다.
-- SVG 편집 범위는 가져오기, 크기, 색, 선 두께 변경, 아이콘 교체다. 패스 점 편집과 도형 합치기/빼기는 범위 밖이다.
+- 캔버스의 제스처는 `src/features/edit-spec/ui/canvas/gestures/`에 하나씩 두고, 자리를 계산하는 일은 `model/`의 순수 함수로 둔다. 화면과 설계의 좌표는 `canvas/space.ts`로만 바꾼다. 끌기 한 번은 되돌리기 한 단계다.
+- 단축키는 `event.key`가 아니라 `event.code`로 본다. 한글 입력기가 켜져 있으면 `key`가 한글이다.
+- `SpecFrame`을 감싼 요소의 React 이벤트 함수는 `once()`로 감싼다. 그림자 영역 안의 이벤트가 바깥에 두 번 온다.
+- `src/shared/ui-spec`의 형식을 바꾸면 `CURRENT_FORMAT_VERSION`과 `src-tauri/src/spec_files.rs`의 `FORMAT_VERSION`을 함께 올리고 `format/migrations/`에 바꾸는 함수를 둔다.
 - 문서 모델과 undo 기록은 React에 의존하지 않는 순수 TypeScript로 둔다.
 - UI 스펙은 json-render 형식이며 코드는 `src/shared/ui-spec/`에 둔다. 모든 요소에 `children` 배열이 있어야 하고(없으면 `[]`) `catalog.validate()`를 통과한다.
 - 드래그처럼 연속으로 발생하는 입력마다 Rust를 호출하지 않는다. Rust는 파일 저장, 워크플로 실행, 무거운 연산에 쓴다.

@@ -15,8 +15,6 @@ import {
 import { PageInfo, PageList, shownName } from "../../../features/page-library";
 import { useFixElement } from "../../../features/run-inspection";
 import type { SpecRef } from "../../../shared/api";
-import { fitScale } from "../../../shared/lib/scale.ts";
-import { useElementSize } from "../../../shared/lib/use-element-size.ts";
 import { IconButton, Select, Truncate } from "../../../shared/ui";
 import {
   DEFAULT_VIEWPORT,
@@ -31,9 +29,6 @@ import { viewportKey, viewportLabel } from "../model/screen";
 import { orphanSettings, settingNotes } from "../model/settings";
 import { InspectionSection, StaleSettings } from "./inspection-section";
 import { useLeaveKey } from "./use-screen-keys";
-
-/** 화면 둘레에 두는 여백. 캔버스의 안쪽 여백과 같고 크기 표시가 들어간다. */
-const MARGIN = 48;
 
 type Shell = Omit<
   ComponentProps<typeof AppShell>,
@@ -126,7 +121,6 @@ export function PageEditorPage({
   const [wanted, setWanted] = useState<string | null>(null);
   const [tree, setTree] = useState<HTMLDivElement | null>(null);
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
-  const area = useElementSize(canvas?.closest("main") ?? null);
 
   const viewports = useMemo(
     () => (project ? pageViewports(project, pageId) : [DEFAULT_VIEWPORT]),
@@ -136,7 +130,6 @@ export function PageEditorPage({
     viewports.find((item) => viewportKey(item) === wanted) ??
     viewports[0] ??
     DEFAULT_VIEWPORT;
-  const scale = fitScale(viewport, area, MARGIN);
 
   const host = useMemo(
     () => page && pageHost(page, projectId),
@@ -147,7 +140,7 @@ export function PageEditorPage({
       ? { document: page, host, library: contents }
       : null,
   );
-  useLeaveKey(Boolean(editor?.selected), onBack);
+  useLeaveKey(Boolean(editor?.selection.length), onBack);
   useEntryFocus(Boolean(editor), tree, canvas);
   useSelectorFocus(pageId, editor);
 
@@ -185,12 +178,6 @@ export function PageEditorPage({
               onChange={setWanted}
             />
           </div>
-          <p
-            data-scale
-            className="w-18 shrink-0 text-right text-muted-foreground"
-          >
-            비율 {Math.round(scale * 100)}%
-          </p>
         </>
       }
       list={
@@ -223,7 +210,7 @@ export function PageEditorPage({
       panel={
         editor &&
         page &&
-        (editor.target ? (
+        (editor.target || editor.selection.length > 1 ? (
           <ElementPanel editor={editor} onOpenSource={onOpenSource}>
             <InspectionSection editor={editor} page={page} />
           </ElementPanel>
@@ -239,13 +226,12 @@ export function PageEditorPage({
       }
     >
       <div ref={setCanvas} className="h-full">
-        {editor && scale > 0 && (
+        {editor && (
           <SpecCanvas
             key={editor.document.id}
             editor={editor}
             width={viewport.width}
             minHeight={viewport.height}
-            scale={scale}
             paper
           />
         )}

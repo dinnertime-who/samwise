@@ -48,13 +48,15 @@ export function nameIn(context: SpecContext | null): NameOf {
   };
 }
 
+/** 도형과 아이콘은 검수기가 찾지 않으므로 대상이 아니다. */
 function namedSources({ expansion }: SpecContext): NamedSource[] {
-  return Object.entries(expansion.spec.elements).map(([path, element]) => {
+  return Object.entries(expansion.spec.elements).flatMap(([path, element]) => {
     const base = { path, name: givenName(expansion, path) };
     if (element.type === "Container") return { ...base, type: element.type };
     if (element.type === "Input") {
       return { ...base, type: element.type, label: element.props.label };
     }
+    if (element.type !== "Text" && element.type !== "Button") return [];
     return { ...base, type: element.type, text: element.props.text };
   });
 }
@@ -67,7 +69,9 @@ export interface TargetRow extends ElementRow {
 /** 고를 수 있는 요소의 목록 */
 export function targetRows(context: SpecContext): TargetRow[] {
   const sources = namedSources(context);
-  return elementRows(context).map((row) => {
+  const known = new Set(sources.map(({ path }) => path));
+  const rows = elementRows(context).filter(({ path }) => known.has(path));
+  return rows.map((row) => {
     const parts = elementNameParts(sources, row.path);
     return {
       ...row,

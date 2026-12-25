@@ -40,7 +40,7 @@ export function Checklist({ onGo }: { onGo: (section: Section) => void }) {
   return (
     <section
       aria-label="처음 해 보기"
-      className="absolute right-4 bottom-4 z-5 w-66 select-none break-keep rounded-xl border border-border bg-background p-1.5 shadow-lg"
+      className="absolute right-4 bottom-20 z-5 w-66 select-none break-keep rounded-xl border border-border bg-background p-1.5 shadow-lg"
     >
       <div className="flex items-center justify-between pb-0.5 pl-2.5">
         <h2 className="font-semibold">처음 해 보기</h2>

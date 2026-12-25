@@ -17,7 +17,7 @@ const KIND: Record<DesignElement["type"], string> = {
   Button: "버튼",
   Input: "입력창",
   Text: "텍스트",
-  Container: "컨테이너",
+  Container: "프레임",
 };
 
 function missingOne(element: DesignElement): string {
@@ -25,7 +25,7 @@ function missingOne(element: DesignElement): string {
   if (element.type === "Input") {
     return `라벨이 '${element.label}'인 입력창이 없습니다.`;
   }
-  if (element.type === "Container") return "컨테이너를 찾지 못했습니다.";
+  if (element.type === "Container") return "프레임을 찾지 못했습니다.";
   const particle = element.type === "Button" ? "이" : "가";
   return `글자가 '${element.text}'인 ${KIND[element.type]}${particle} 없습니다.`;
 }

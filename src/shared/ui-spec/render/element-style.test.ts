@@ -99,3 +99,27 @@ test("글꼴 이름은 따옴표로 감싸고 일반 글꼴 이름은 그대로 
     '"Noto Sans KR", sans-serif',
   );
 });
+
+describe("놓인 자리", () => {
+  test("자유 배치 부모에서는 x, y에 그린다", () => {
+    const element = box(fixed, fixed);
+    Object.assign(element.props, { x: 12, y: 34, rotation: 30, opacity: 0.5 });
+
+    expect(elementStyle(element, "none")).toMatchObject({
+      position: "absolute",
+      left: "12px",
+      top: "34px",
+      rotate: "30deg",
+      opacity: 0.5,
+    });
+  });
+
+  test("쌓는 부모에서는 차례에서 뺀 요소만 x, y를 쓴다", () => {
+    const element = box(fixed, fixed);
+    Object.assign(element.props, { x: 12, y: 34 });
+    expect(elementStyle(element, "vertical")).not.toHaveProperty("left");
+
+    element.props.absolute = true;
+    expect(elementStyle(element, "vertical")).toMatchObject({ left: "12px" });
+  });
+});

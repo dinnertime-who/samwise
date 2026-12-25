@@ -28,4 +28,4 @@ pub use trash::{Trash, move_to_trash};
 pub use watch::{FolderWatcher, watch_folder};
 
 /// 이 앱이 읽고 쓰는 가장 높은 형식 버전.
-pub const FORMAT_VERSION: u64 = 1;
+pub const FORMAT_VERSION: u64 = 2;

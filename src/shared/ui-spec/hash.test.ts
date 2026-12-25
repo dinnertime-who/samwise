@@ -38,7 +38,7 @@ function fixture(): WorkspaceContents {
   contents.projects[0].scenarios = [scenario];
   contents.projects[0].roles = [
     {
-      formatVersion: 1,
+      formatVersion: 2,
       id: "admin",
       name: "관리자",
       accountName: "a@b.c",

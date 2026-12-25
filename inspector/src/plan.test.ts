@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   type AnyDocument,
+  createComponentRef,
   parseDocument,
   serializeDocument,
 } from "../../src/shared/ui-spec/index.ts";
@@ -39,18 +40,14 @@ function withCard() {
     edit: (d) => {
       const { spec } = d["pages/login"];
       title = structuredClone(spec.elements.title);
-      spec.elements.card = {
-        type: "Component",
-        props: { componentId: "card", width: null, overrides: {} },
-        children: [],
-      };
+      spec.elements.card = createComponentRef("card");
       spec.elements[spec.root].children.push("card");
     },
   });
   request.files.push({
     ref: { kind: "component", projectId: "demo", id: "card" },
     text: serializeDocument({
-      formatVersion: 1,
+      formatVersion: 2,
       id: "card",
       name: "카드",
       category: "",

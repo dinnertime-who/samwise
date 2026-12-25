@@ -5,7 +5,7 @@ import {
   Select,
   TextField,
 } from "../../../../shared/ui";
-import type { BaseElement } from "../../../../shared/ui-spec";
+import type { ElementOfType, PaintedElement } from "../../../../shared/ui-spec";
 import {
   formatPadding,
   fromColorValue,
@@ -13,8 +13,9 @@ import {
   toColorValue,
 } from "../../model/values.ts";
 
-type BoxProps = BaseElement["props"];
-type Shadow = NonNullable<BoxProps["shadow"]>;
+type PaintProps = PaintedElement["props"];
+type Shadow = NonNullable<PaintProps["shadow"]>;
+type Padding = ElementOfType<"Container">["props"]["padding"];
 export type SetProps = (props: Record<string, unknown>) => void;
 
 const STYLES = [
@@ -32,7 +33,7 @@ const SHADOW_PARTS: { key: keyof typeof NEW_SHADOW; label: string }[] = [
 ];
 
 /** 색을 지우면 '없음'이고, 색을 적으면 두께와 모양이 아래에 나온다. */
-function BorderField({ props, set }: { props: BoxProps; set: SetProps }) {
+function BorderField({ props, set }: { props: PaintProps; set: SetProps }) {
   const { border } = props;
   return (
     <>
@@ -99,17 +100,17 @@ function ShadowParts({ shadow, set }: { shadow: Shadow; set: SetProps }) {
 }
 
 export function PaddingField({
-  props,
+  padding,
   set,
 }: {
-  props: BoxProps;
+  padding: Padding;
   set: SetProps;
 }) {
   return (
     <Field label="안쪽 여백">
       <TextField
         label="안쪽 여백"
-        value={formatPadding(props.padding)}
+        value={formatPadding(padding)}
         onCommit={(text) => {
           const next = parsePadding(text);
           if (next) set({ padding: next });
@@ -120,8 +121,14 @@ export function PaddingField({
 }
 
 /** 배경, 테두리, 둥글기, 그림자 */
-export function LookFields({ props, set }: { props: BoxProps; set: SetProps }) {
-  const { background, radius, shadow } = props;
+export function LookFields({
+  props,
+  set,
+}: {
+  props: PaintProps;
+  set: SetProps;
+}) {
+  const { background, shadow } = props;
   return (
     <>
       <Field label="배경">
@@ -134,14 +141,16 @@ export function LookFields({ props, set }: { props: BoxProps; set: SetProps }) {
         />
       </Field>
       <BorderField props={props} set={set} />
-      <Field label="둥글기">
-        <NumberField
-          label="둥글기"
-          value={radius}
-          min={0}
-          onCommit={(value) => set({ radius: value })}
-        />
-      </Field>
+      {"radius" in props && (
+        <Field label="둥글기">
+          <NumberField
+            label="둥글기"
+            value={props.radius}
+            min={0}
+            onCommit={(radius) => set({ radius })}
+          />
+        </Field>
+      )}
       <Field label="그림자">
         <ColorField
           label="그림자"

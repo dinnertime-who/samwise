@@ -19,6 +19,7 @@ export function SizeField({
   measured,
   onChange,
   changed,
+  modes = ["hug", "fill", "fixed"],
 }: {
   label: string;
   value: Size;
@@ -26,14 +27,32 @@ export function SizeField({
   measured: () => number | undefined;
   onChange: (value: Size) => void;
   changed?: boolean;
+  /** 고를 수 있는 것. 내용이 없는 도형은 '내용'을, 자유 배치에서는 '채우기'를 뺀다. */
+  modes?: readonly Size["mode"][];
 }) {
+  // 지금 값은 고를 수 없는 자리에서도 보여준다.
+  const options = MODES.filter(
+    ({ value: mode }) => modes.includes(mode) || mode === value.mode,
+  );
+  if (options.length === 1 && value.mode === "fixed") {
+    return (
+      <Field label={label} changed={changed}>
+        <NumberField
+          label={label}
+          value={value.value}
+          min={0}
+          onCommit={(next) => onChange({ mode: "fixed", value: next })}
+        />
+      </Field>
+    );
+  }
   return (
     <>
       <Field label={label} changed={changed}>
         <Segmented
           label={label}
           value={value.mode}
-          options={MODES}
+          options={options}
           onChange={(mode) =>
             onChange(
               mode === "fixed"

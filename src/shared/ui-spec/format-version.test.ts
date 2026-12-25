@@ -4,7 +4,7 @@ import { parseDocument, serializeDocument } from "./index.ts";
 import { container, page, ref, text } from "./test-fixtures.ts";
 
 const role = {
-  formatVersion: 1,
+  formatVersion: 2,
   id: "abc",
   name: "관리자",
   accountName: "admin",
@@ -12,9 +12,9 @@ const role = {
 
 describe("형식 버전", () => {
   test("낮은 버전의 파일을 새 형식으로 읽는다", () => {
-    const old = { formatVersion: 0, id: "abc", title: "관리자" };
+    const old = { formatVersion: 1, id: "abc", title: "관리자" };
     const table = {
-      0: ({ title, ...rest }: Record<string, unknown>) => ({
+      1: ({ title, ...rest }: Record<string, unknown>) => ({
         ...rest,
         name: title,
         accountName: "admin",
@@ -27,7 +27,7 @@ describe("형식 버전", () => {
   });
 
   test("앱보다 높은 버전은 newerFormat으로 구분한다", () => {
-    const newer = JSON.stringify({ ...role, formatVersion: 2 });
+    const newer = JSON.stringify({ ...role, formatVersion: 3 });
 
     expect(parseDocument("role", newer)).toMatchObject({
       ok: false,
@@ -50,11 +50,11 @@ describe("형식 버전", () => {
       accountName: "admin",
       name: "관리자",
       id: "abc",
-      formatVersion: 1,
+      formatVersion: 2,
     } as const;
 
     expect(serializeDocument(shuffled)).toBe(
-      '{\n  "formatVersion": 1,\n  "id": "abc",\n  "name": "관리자",\n  "accountName": "admin"\n}\n',
+      '{\n  "formatVersion": 2,\n  "id": "abc",\n  "name": "관리자",\n  "accountName": "admin"\n}\n',
     );
   });
 

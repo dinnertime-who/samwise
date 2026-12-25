@@ -27,6 +27,7 @@
     "@xyflow/react": "^13.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "lucide": "^1.96.0",
     "lucide-react": "^1.96.0",
     "playwright-core": "1.66.1",
     "radix-ui": "^1.9.1",

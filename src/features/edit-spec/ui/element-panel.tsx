@@ -4,6 +4,7 @@ import { Button, LiveTextField, PanelSection } from "../../../shared/ui";
 import { defaultName, elementLabel, unresolvedText } from "../lib/labels.ts";
 import type { Target } from "../model/types.ts";
 import { ElementValues } from "./panel/element-values.tsx";
+import { ManySection } from "./panel/many-section.tsx";
 import { PlacedSections } from "./panel/placed-sections.tsx";
 import { StaleSection } from "./panel/stale-section.tsx";
 import type { SpecEditor } from "./use-spec-editor.ts";
@@ -67,6 +68,7 @@ export function ElementPanel({
   children?: ReactNode;
 }) {
   const { target, expansion } = editor;
+  if (editor.selection.length > 1) return <ManySection editor={editor} />;
   if (!target) return null;
   const problems = expansion.unresolved.filter(
     ({ path }) => path === target.path,

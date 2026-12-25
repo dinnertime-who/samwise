@@ -1,147 +1,256 @@
-import { useEffect, useRef, useState } from "react";
-import { scaled } from "../../../shared/lib/scale.ts";
-import { useElementSize } from "../../../shared/lib/use-element-size.ts";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ElementPath } from "../../../shared/ui-spec";
 import {
   SpecFrame,
   type SpecFrameHandle,
 } from "../../../shared/ui-spec/render";
 import { unresolvedText } from "../lib/labels.ts";
-import { handleSpecKey } from "../lib/spec-keys.ts";
+import type { CanvasShortcut } from "../lib/shortcuts.ts";
+import { boundsOf } from "../model/box.ts";
+import { drawing, SELECT, type Tool } from "../model/tool.ts";
 import { BlockedDialog } from "./blocked-dialog.tsx";
+import { Distances } from "./canvas/distances.tsx";
+import type { GestureContext, Preview } from "./canvas/gestures/context.ts";
 import { Overlay } from "./canvas/overlay.tsx";
+import { createSpace } from "./canvas/space.ts";
+import { editableText, TextEditor } from "./canvas/text-editor.tsx";
+import { Toolbar } from "./canvas/toolbar.tsx";
+import { type Camera, useCamera } from "./canvas/use-camera.ts";
+import { useCanvasKeys } from "./canvas/use-canvas-keys.ts";
 import { useCanvasPointer } from "./canvas/use-canvas-pointer.ts";
-import { useLayout } from "./canvas/use-layout.ts";
-import { useResize } from "./canvas/use-resize.ts";
+import { useMarks } from "./canvas/use-marks.ts";
 import type { SpecEditor } from "./use-spec-editor.ts";
 
-/** 작업 영역의 폭을 채울 때 좌우에 남기는 여백 */
-const MARGIN = 48;
+/** 맨 바깥의 너비가 '채우기'인 컴포넌트를 그리는 폭 */
+const AREA_WIDTH = 640;
 
-/** 작업 영역 안에서 눌렀지만 이 캔버스의 것인 키 */
-function useKeys(editor: SpecEditor, area: HTMLElement | null) {
-  const latest = useRef(editor);
-  latest.current = editor;
+/** 선택한 것이 없거나 하나도 그리지 않았을 때 배율을 맞출 상자 */
+type Content = { width: number; height: number };
+
+const TOOLS: Partial<Record<CanvasShortcut, Tool>> = {
+  select: SELECT,
+  hand: { kind: "hand" },
+  frame: drawing({ type: "Container" }),
+  rectangle: drawing({ type: "Rectangle" }),
+  ellipse: drawing({ type: "Ellipse" }),
+  line: drawing({ type: "Line" }),
+  text: drawing({ type: "Text" }),
+  button: drawing({ type: "Button" }),
+  input: drawing({ type: "Input" }),
+};
+
+const contentOf = (handle: SpecFrameHandle): Content => ({
+  width: handle.host.offsetWidth,
+  height: handle.host.offsetHeight,
+});
+
+/** 처음 그렸을 때와 화면 크기를 바꿨을 때 전체가 보이게 맞춘다. */
+function useInitialFit(
+  camera: Camera,
+  handle: SpecFrameHandle | null,
+  { area, sizeKey }: { area: HTMLElement | null; sizeKey: string },
+): boolean {
+  const [fitted, setFitted] = useState<string | null>(null);
   useEffect(() => {
-    const main = area?.closest("main");
-    if (!main) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.target as Element).closest("input, [role=combobox]")) return;
-      const current = latest.current;
-      const handled = handleSpecKey(event, {
-        enter: () => current.enter(),
-        up: current.up,
-        remove: current.remove,
-        move: current.move,
-      });
-      if (handled) event.preventDefault();
+    if (!(handle && area) || fitted === sizeKey) return;
+    const fitNow = () => {
+      const content = contentOf(handle);
+      if (area.clientWidth === 0 || content.width === 0) return;
+      camera.fit({ x: 0, y: 0, ...content });
+      setFitted(sizeKey);
     };
-    main.addEventListener("keydown", onKeyDown);
-    return () => main.removeEventListener("keydown", onKeyDown);
-  }, [area]);
-}
-
-function useWidth(area: HTMLElement | null): number {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const main = area?.closest("main");
-    if (!main) return;
-    const observer = new ResizeObserver(() => setWidth(main.clientWidth));
-    observer.observe(main);
+    fitNow();
+    const observer = new ResizeObserver(fitNow);
+    observer.observe(handle.host);
+    observer.observe(area);
     return () => observer.disconnect();
-  }, [area]);
-  return width;
+  }, [camera, handle, area, sizeKey, fitted]);
+  return fitted !== null;
 }
 
-/** 고치는 문서의 실제 모습과 그 위의 선택 표시 */
+/** 고치는 문서를 그리는 끝없는 작업 영역. 그리기, 고르기, 옮기기, 확대를 여기서 한다. */
 export function SpecCanvas({
   editor,
   width,
   minHeight,
-  scale = 1,
   paper = false,
 }: {
   editor: SpecEditor;
-  /** "area"면 작업 영역에서 좌우 여백을 뺀 폭, "content"면 내용만큼 */
+  /** "area"면 정해 둔 폭, "content"면 내용만큼 */
   width: number | "content" | "area";
   minHeight: number;
-  /** 화면에 보이는 비율. 선택 표시와 손잡이는 비율과 상관없이 같은 크기다. */
-  scale?: number;
   /** 그린 것이 화면 하나라 흰 바탕을 둔다. */
   paper?: boolean;
 }) {
   const [area, setArea] = useState<HTMLDivElement | null>(null);
-  const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [handle, setHandle] = useState<SpecFrameHandle | null>(null);
-  const areaWidth = useWidth(area);
-  const [content, setContent] = useState<HTMLDivElement | null>(null);
-  const style = scaled(scale, useElementSize(content));
-  const layout = useLayout(editor, handle, stage);
-  const pointer = useCanvasPointer(editor, handle, stage);
-  const resize = useResize(editor, area, scale);
-  useKeys(editor, area);
-  editor.sizes.current = (path) => {
-    const rect = handle?.find(path)?.getBoundingClientRect();
-    return rect
-      ? { width: rect.width / scale, height: rect.height / scale }
+  const [tool, setTool] = useState<Tool>(SELECT);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [typing, setTyping] = useState<{
+    path: ElementPath;
+    fresh: boolean;
+  } | null>(null);
+  const camera = useCamera(area);
+  const latest = useRef(editor);
+  latest.current = editor;
+
+  const space = () =>
+    handle && area
+      ? createSpace(latest.current, handle, {
+          area,
+          zoom: camera.current().zoom,
+        })
       : null;
+  editor.boxes.current = (path) => space()?.boxOf(path) ?? null;
+
+  const context: GestureContext = {
+    editor: () => latest.current,
+    space,
+    camera,
+    tool,
+    setTool,
+    show: setPreview,
+    // 방금 그린 요소는 다음에 그릴 때 생기므로, 글자를 고칠 수 있는지는 그때 본다.
+    editText: (path, fresh) => setTyping({ path, fresh }),
   };
 
-  const selected = editor.selected
-    ? editor.expansion.spec.elements[editor.selected]
-    : undefined;
-  // 안쪽 요소의 너비는 원본에서 정한다.
-  const resizable =
-    selected?.props.width.mode === "fixed" && editor.target?.type !== "inner";
+  const fitAll = () => {
+    if (handle) camera.fit({ x: 0, y: 0, ...contentOf(handle) });
+  };
+  const fitSelection = () => {
+    const now = space();
+    const root = editor.expansion.spec.root;
+    const boxes = editor.selection.flatMap((path) => {
+      const center = now?.clientCenter(path);
+      const size = now?.boxOf(path);
+      const at = center && now?.pointIn(root, center);
+      return at && size
+        ? [{ ...size, x: at.x - size.width / 2, y: at.y - size.height / 2 }]
+        : [];
+    });
+    if (boxes.length > 0) camera.fit(boundsOf(boxes), 4);
+  };
+  const views: Partial<Record<CanvasShortcut, () => void>> = {
+    zoomIn: camera.zoomIn,
+    zoomOut: camera.zoomOut,
+    zoomFull: () => camera.zoomTo(1),
+    zoomFit: fitAll,
+    zoomSelection: fitSelection,
+  };
+
+  const held = useCanvasKeys(area, {
+    editor,
+    onCanvas: (shortcut) => {
+      const next = TOOLS[shortcut];
+      if (next) setTool(next);
+      views[shortcut]?.();
+    },
+    onEnter: () => {
+      const { selected } = editor;
+      const element = selected && editor.expansion.spec.elements[selected];
+      if (!element || !editableText(element)) return false;
+      setTyping({ path: selected, fresh: false });
+      return true;
+    },
+    onEscape: () => {
+      if (tool.kind === "select") return false;
+      setTool(SELECT);
+      return true;
+    },
+  });
+  const pointer = useCanvasPointer(context, { panning: held.space });
+  const marks = useMarks(
+    { selection: editor.selection, hover: pointer.hover },
+    handle,
+    space,
+  );
+  const fitted = useInitialFit(camera, handle, {
+    area,
+    sizeKey: `${width}:${minHeight}`,
+  });
+
+  // 배율과 표시만 바뀔 때는 문서를 다시 그리지 않는다.
+  const { expansion } = editor;
+  const drawn = useMemo(
+    () => (
+      <SpecFrame
+        ref={setHandle}
+        expansion={expansion}
+        width={width === "area" ? AREA_WIDTH : width}
+        minHeight={minHeight}
+        interactive={false}
+        showEmpty
+        unresolvedLabel={unresolvedText}
+      />
+    ),
+    [expansion, width, minHeight],
+  );
+
+  /** 그리기만 하고 아무것도 적지 않은 텍스트는 남기지 않는다. */
+  const finishTyping = (text: string) => {
+    const now = latest.current;
+    now.endTyping();
+    setTyping(null);
+    if (typing?.fresh && text.trim() === "") now.at(typing.path).remove();
+  };
+
+  const { view } = camera;
+  let cursor = "cursor-default";
+  if (tool.kind === "draw") cursor = "cursor-crosshair";
+  if (tool.kind === "hand" || held.space) cursor = "cursor-grab";
+  const now = held.alt && editor.selected ? space() : null;
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: 키는 작업 영역이 받는다
     <div
       ref={setArea}
+      data-canvas
       tabIndex={-1}
-      className="flex min-h-full w-fit min-w-full select-none p-12 outline-none"
-      onPointerDown={pointer.onPointerDown}
-      onDoubleClick={pointer.onDoubleClick}
+      className={`relative h-full w-full select-none overflow-hidden outline-none ${cursor}`}
+      {...pointer.handlers}
     >
-      <div ref={setStage} className="relative m-auto" style={style.box}>
-        <div
-          ref={setContent}
-          data-scaled
-          className={`w-max ${paper ? "bg-background" : ""}`}
-          style={style.content}
-        >
-          <SpecFrame
-            ref={setHandle}
-            expansion={editor.expansion}
-            width={
-              width === "area" ? Math.max(0, areaWidth - MARGIN * 2) : width
-            }
-            minHeight={minHeight}
-            interactive={false}
-            showEmpty
-            unresolvedLabel={unresolvedText}
-          />
-        </div>
-        <div className="pointer-events-none absolute inset-0">
-          {layout && (
-            <Overlay
-              layout={layout}
-              scale={scale}
-              onGrab={
-                resizable
-                  ? (side, event) => resize(layout, side, event)
-                  : undefined
-              }
-            />
-          )}
-          {pointer.dropLine && (
-            <div
-              data-drop
-              className="absolute bg-design"
-              style={pointer.dropLine}
-            />
-          )}
-        </div>
+      <div
+        className={`absolute top-0 left-0 w-max origin-top-left ${paper ? "bg-background" : ""}`}
+        style={{
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
+          visibility: fitted ? undefined : "hidden",
+        }}
+      >
+        {drawn}
       </div>
+      <div className="pointer-events-none absolute inset-0">
+        {fitted && !typing && (
+          <Overlay
+            editor={editor}
+            context={context}
+            marks={marks}
+            preview={preview}
+            zoom={view.zoom}
+            grabbable={tool.kind === "select" && !held.space}
+          />
+        )}
+        {now && editor.selected && (
+          <Distances editor={editor} space={now} path={editor.selected} />
+        )}
+        {typing &&
+          handle &&
+          editableText(expansion.spec.elements[typing.path]) && (
+            <TextEditor
+              key={typing.path}
+              editor={editor}
+              handle={handle}
+              space={space}
+              path={typing.path}
+              onDone={finishTyping}
+            />
+          )}
+      </div>
+      <Toolbar
+        editor={editor}
+        tool={tool}
+        onTool={setTool}
+        camera={camera}
+        onFit={fitAll}
+      />
       <BlockedDialog editor={editor} />
     </div>
   );

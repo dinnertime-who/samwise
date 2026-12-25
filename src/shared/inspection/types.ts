@@ -2,11 +2,7 @@
  * 검수기가 만들고 화면이 읽는 값. 검수기의 메시지와 결과 파일에 그대로 담기므로 JSON으로
  * 옮길 수 있는 값만 쓴다.
  */
-import type {
-  BaseElementType,
-  ElementMark,
-  ElementPath,
-} from "../ui-spec/index.ts";
+import type { ElementMark, ElementPath } from "../ui-spec/index.ts";
 
 /** 검수할 페이지의 펼친 요소 하나. 문서 순서(부모가 먼저)로 늘어놓는다. */
 export type DesignElement = {
@@ -18,12 +14,13 @@ export type DesignElement = {
   selector?: string;
   children: ElementPath[];
 } & (
-  | { type: "Container"; direction: "vertical" | "horizontal" }
+  | { type: "Container"; direction: "none" | "vertical" | "horizontal" }
   | { type: "Text" | "Button"; text: string }
   | { type: "Input"; label: string; inputType: "text" | "email" | "password" }
 );
 
-export type DesignElementType = BaseElementType;
+/** 검수가 다루는 종류. 사각형, 원, 선, 아이콘은 비교하지 않는다. */
+export type DesignElementType = DesignElement["type"];
 
 /** 실제 페이지에서 요소를 찾은 방법 */
 export type FoundBy = "selector" | "samwiseId" | "kindAndText";

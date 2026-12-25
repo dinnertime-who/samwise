@@ -24,8 +24,8 @@ import {
   moveByKey,
   setOverride,
 } from "./operations.ts";
+import { pickPath } from "./selection.ts";
 import {
-  clickPath,
   enteredPaths,
   enterPath,
   parentPath,
@@ -66,16 +66,16 @@ const { expansion } = context;
 
 describe("선택, 들어가기, 한 단계 위", () => {
   test("묶음 안쪽을 누르면 묶음 전체, 들어갈 때마다 한 겹", () => {
-    expect(clickPath(expansion, null, "c/line/label")).toBe("c");
+    expect(pickPath(expansion, null, "c/line/label")).toBe("c");
     expect(enterPath(expansion, "c", "c/line/label")).toBe("c/line");
     expect(enterPath(expansion, "c/line", "c/line/label")).toBe("c/line/label");
     expect(enterPath(expansion, "c/line/label", "c/line/label")).toBeNull();
   });
 
   test("들어가 있으면 같은 묶음의 다른 요소를 바로 누른다", () => {
-    expect(clickPath(expansion, "c/line", "c/go")).toBe("c/go");
-    expect(clickPath(expansion, "c/line", "c/line/label")).toBe("c/line");
-    expect(clickPath(expansion, "c/go", "title")).toBe("title");
+    expect(pickPath(expansion, "c/line", "c/go")).toBe("c/go");
+    expect(pickPath(expansion, "c/line", "c/line/label")).toBe("c/line");
+    expect(pickPath(expansion, "c/go", "title")).toBe("title");
   });
 
   test("Enter로 들어가면 첫 안쪽 요소다. 요소 하나짜리에는 들어갈 곳이 없다", () => {
@@ -84,8 +84,7 @@ describe("선택, 들어가기, 한 단계 위", () => {
     expect(enterPath(expansion, "title")).toBeNull();
   });
 
-  test("놓은 컴포넌트에 넣은 자식은 문서의 요소라 바로 고른다", () => {
-    expect(clickPath(expansion, null, "inserted")).toBe("inserted");
+  test("놓은 컴포넌트에 넣은 자식은 문서의 요소다", () => {
     expect(targetAt(context, "inserted")).toMatchObject({ type: "own" });
     expect(parentPath(expansion, "inserted")).toBe("f");
   });

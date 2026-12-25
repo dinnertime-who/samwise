@@ -2,25 +2,9 @@ import type {
   ComponentRegistry,
   ComponentRenderProps,
 } from "@json-render/react";
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import type { BaseElement } from "../index.ts";
-import { elementStyle } from "./element-style.ts";
-import type { PlacedProps } from "./render-spec.ts";
-
-type Placed<T extends BaseElement["type"]> = Extract<
-  BaseElement,
-  { type: T }
->["props"] &
-  PlacedProps;
-
-function read<T extends BaseElement["type"]>(
-  type: T,
-  { element }: ComponentRenderProps,
-): { props: Placed<T>; style: CSSProperties } {
-  const props = element.props as unknown as Placed<T>;
-  const source = { type, props, children: [] } as unknown as BaseElement;
-  return { props, style: elementStyle(source, props.parentDirection) };
-}
+import type { MouseEvent, ReactNode } from "react";
+import { read } from "./read-element.ts";
+import { shapes } from "./shapes.tsx";
 
 /** 편집 중에는 눌러도 초점을 받지 않고 Tab 순서에도 들지 않는다. */
 const unfocusable = {
@@ -91,4 +75,10 @@ function Input(renderProps: ComponentRenderProps): ReactNode {
   );
 }
 
-export const registry: ComponentRegistry = { Container, Text, Button, Input };
+export const registry: ComponentRegistry = {
+  Container,
+  Text,
+  Button,
+  Input,
+  ...shapes,
+};

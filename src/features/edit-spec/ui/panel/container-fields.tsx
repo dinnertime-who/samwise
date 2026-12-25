@@ -1,8 +1,16 @@
-import { Field, NumberField, Segmented, Select } from "../../../../shared/ui";
+import {
+  Checkbox,
+  Field,
+  NumberField,
+  Segmented,
+  Select,
+} from "../../../../shared/ui";
 import type { ElementOfType } from "../../../../shared/ui-spec";
-import type { SetProps } from "./box-fields.tsx";
+import type { Direction } from "../../model/stack.ts";
+import { PaddingField, type SetProps } from "./box-fields.tsx";
 
 const DIRECTIONS = [
+  { value: "none", label: "자유" },
   { value: "vertical", label: "세로" },
   { value: "horizontal", label: "가로" },
 ] as const;
@@ -18,27 +26,15 @@ const JUSTIFIES = [
   { value: "space-between", label: "양끝" },
 ] as const;
 
-/** 쌓는 방향, 간격, 정렬 */
-export function ContainerFields({
-  props,
-  set,
-}: {
-  props: ElementOfType<"Container">["props"];
-  set: SetProps;
-}) {
+type ContainerProps = ElementOfType<"Container">["props"];
+
+/** 간격, 안쪽 여백, 정렬. 자식을 쌓을 때만 있다. */
+function StackFields({ props, set }: { props: ContainerProps; set: SetProps }) {
   const vertical = props.direction === "vertical";
   const along = vertical ? "세로 정렬" : "가로 정렬";
   const across = vertical ? "가로 정렬" : "세로 정렬";
   return (
     <>
-      <Field label="쌓는 방향">
-        <Segmented
-          label="쌓는 방향"
-          value={props.direction}
-          options={DIRECTIONS}
-          onChange={(direction) => set({ direction })}
-        />
-      </Field>
       <Field label="간격">
         <NumberField
           label="간격"
@@ -47,6 +43,7 @@ export function ContainerFields({
           onCommit={(gap) => set({ gap })}
         />
       </Field>
+      <PaddingField padding={props.padding} set={set} />
       <Field label={across}>
         <Segmented
           label={across}
@@ -63,6 +60,36 @@ export function ContainerFields({
           onChange={(justify) => set({ justify })}
         />
       </Field>
+    </>
+  );
+}
+
+/** 자식을 자유롭게 놓을지, 세로나 가로로 쌓을지 */
+export function ContainerFields({
+  props,
+  set,
+  onDirection,
+}: {
+  props: ContainerProps;
+  set: SetProps;
+  onDirection: (direction: Direction) => void;
+}) {
+  return (
+    <>
+      <Field label="배치">
+        <Segmented
+          label="배치"
+          value={props.direction}
+          options={DIRECTIONS}
+          onChange={onDirection}
+        />
+      </Field>
+      {props.direction !== "none" && <StackFields props={props} set={set} />}
+      <Checkbox
+        label="밖으로 나간 것 자르기"
+        checked={props.clip}
+        onChange={(clip) => set({ clip })}
+      />
     </>
   );
 }

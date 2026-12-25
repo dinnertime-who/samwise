@@ -40,7 +40,7 @@ function Panel({
 }) {
   const { spec } = editor.document;
   const single = Object.keys(spec.elements).length === 1;
-  if (!single && editor.target) {
+  if (editor.selection.length > 1 || (!single && editor.target)) {
     return <ElementPanel editor={editor} onOpenSource={openSource} />;
   }
   return (

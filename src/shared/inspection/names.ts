@@ -24,7 +24,7 @@ export type NamedSource = { path: ElementPath; name?: string } & (
 );
 
 const TYPE_NAME: Record<DesignElement["type"], string> = {
-  Container: "컨테이너",
+  Container: "프레임",
   Text: "텍스트",
   Button: "버튼",
   Input: "입력창",

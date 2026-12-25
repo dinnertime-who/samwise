@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { PanelSection } from "../../../../shared/ui";
-import type { BaseElement, Color, Size } from "../../../../shared/ui-spec";
+import {
+  type BaseElement,
+  type Color,
+  isPainted,
+  isTextual,
+  type Size,
+} from "../../../../shared/ui-spec";
 import { describePadding } from "../../model/values.ts";
 import { ALIGN_OPTIONS } from "./text-fields.tsx";
 
@@ -26,14 +32,20 @@ function Swatch({ color }: { color: Color | null }) {
 
 type Row = [string, ReactNode];
 
-function textRows(element: BaseElement): Row[] {
+const DIRECTION = { none: "자유", vertical: "세로", horizontal: "가로" };
+
+function contentRows(element: BaseElement): Row[] {
   if (element.type === "Container") {
     const { direction, gap } = element.props;
     return [
-      ["쌓는 방향", direction === "vertical" ? "세로" : "가로"],
-      ["간격", gap],
+      ["배치", DIRECTION[direction]],
+      ...(direction === "none" ? [] : [["간격", gap] as Row]),
     ];
   }
+  if (element.type === "Line" || element.type === "Icon") {
+    return [["색", <Swatch key="color" color={element.props.color} />]];
+  }
+  if (!isTextual(element)) return [];
   const { fontFamily, fontSize, fontWeight, color, textAlign } = element.props;
   return [
     ["글꼴", fontFamily],
@@ -43,28 +55,43 @@ function textRows(element: BaseElement): Row[] {
   ];
 }
 
-/** 여기서 바꿀 수 없어 원본이 정한 대로 그리는 값 */
-export function OriginValues({
-  element,
-  width,
-}: {
-  element: BaseElement;
-  /** 너비를 여기서 바꿀 수 없을 때만 함께 적는다. */
-  width: boolean;
-}) {
-  const { height, padding, background, border, radius, shadow } = element.props;
-  const rows: Row[] = [
-    ...(width ? [["너비", size(element.props.width)] as Row] : []),
-    ["높이", size(height)],
-    ["안쪽 여백", describePadding(padding)],
+function paintRows(element: BaseElement): Row[] {
+  if (!isPainted(element)) return [];
+  const { props } = element;
+  const { background, border, shadow } = props;
+  return [
+    ...("padding" in props
+      ? [["안쪽 여백", describePadding(props.padding)] as Row]
+      : []),
     ["배경", <Swatch key="background" color={background} />],
     [
       "테두리",
       border ? `${border.width}, ${border.color.toUpperCase()}` : "없음",
     ],
-    ["둥글기", radius],
+    ...("radius" in props ? [["둥글기", props.radius] as Row] : []),
     ["그림자", shadow ? `${shadow.x}, ${shadow.y}, ${shadow.blur}` : "없음"],
-    ...textRows(element),
+  ];
+}
+
+/** 여기서 바꿀 수 없어 원본이 정한 대로 그리는 값 */
+export function OriginValues({
+  element,
+  size: withSize,
+}: {
+  element: BaseElement;
+  /** 크기를 여기서 바꿀 수 없을 때만 함께 적는다. */
+  size: boolean;
+}) {
+  const { width, height } = element.props;
+  const rows: Row[] = [
+    ...(withSize
+      ? ([
+          ["너비", size(width)],
+          ["높이", size(height)],
+        ] satisfies Row[])
+      : []),
+    ...paintRows(element),
+    ...contentRows(element),
   ];
   return (
     <PanelSection title="원본에서 정한 값">

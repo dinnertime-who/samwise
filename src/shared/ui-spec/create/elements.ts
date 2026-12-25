@@ -7,15 +7,35 @@ import type { Id } from "../format/primitives.ts";
 
 const noPadding = () => ({ top: 0, right: 0, bottom: 0, left: 0 });
 
-function boxDefaults() {
+const position = () => ({ x: 0, y: 0, absolute: false });
+
+function baseDefaults() {
   return {
     width: { mode: "hug" as const },
     height: { mode: "hug" as const },
+    ...position(),
+    rotation: 0,
+    opacity: 1,
+  };
+}
+
+const noPaint = () => ({ background: null, border: null, shadow: null });
+
+function boxDefaults() {
+  return {
+    ...baseDefaults(),
     padding: noPadding(),
-    background: null,
-    border: null,
+    ...noPaint(),
     radius: 0,
-    shadow: null,
+  };
+}
+
+/** 내용이 없어 크기를 스스로 정하지 못하는 도형 */
+function shapeDefaults(width: number, height: number) {
+  return {
+    ...baseDefaults(),
+    width: { mode: "fixed" as const, value: width },
+    height: { mode: "fixed" as const, value: height },
   };
 }
 
@@ -45,6 +65,7 @@ const factories: {
       gap: 8,
       align: "start",
       justify: "start",
+      clip: false,
     },
     children: [],
   }),
@@ -83,6 +104,47 @@ const factories: {
     },
     children: [],
   }),
+  Rectangle: () => ({
+    type: "Rectangle",
+    props: {
+      ...shapeDefaults(100, 100),
+      ...noPaint(),
+      background: "#d9d9de",
+      radius: 0,
+    },
+    children: [],
+  }),
+  Ellipse: () => ({
+    type: "Ellipse",
+    props: {
+      ...shapeDefaults(100, 100),
+      ...noPaint(),
+      background: "#d9d9de",
+    },
+    children: [],
+  }),
+  Line: () => ({
+    type: "Line",
+    props: {
+      ...shapeDefaults(100, 0),
+      color: "#111111",
+      thickness: 1,
+      style: "solid",
+      flip: false,
+    },
+    children: [],
+  }),
+  Icon: () => ({
+    type: "Icon",
+    props: {
+      ...shapeDefaults(24, 24),
+      name: "circle",
+      nodes: [["circle", { cx: "12", cy: "12", r: "10" }]],
+      color: "#111111",
+      strokeWidth: 2,
+    },
+    children: [],
+  }),
 };
 
 export function createElement<T extends BaseElementType>(
@@ -91,10 +153,28 @@ export function createElement<T extends BaseElementType>(
   return factories[type]();
 }
 
+/** 새 컴포넌트를 그리기 시작하는 흰 프레임. 안의 것은 자유롭게 놓는다. */
+export function createArtboard(): ElementOfType<"Container"> {
+  const element = createElement("Container");
+  Object.assign(element.props, {
+    direction: "none",
+    background: "#ffffff",
+    width: { mode: "fixed", value: 360 },
+    height: { mode: "fixed", value: 240 },
+  });
+  return element;
+}
+
 export function createComponentRef(componentId: Id): ComponentRefElement {
   return {
     type: "Component",
-    props: { componentId, width: null, overrides: {} },
+    props: {
+      componentId,
+      width: null,
+      height: null,
+      ...position(),
+      overrides: {},
+    },
     children: [],
   };
 }

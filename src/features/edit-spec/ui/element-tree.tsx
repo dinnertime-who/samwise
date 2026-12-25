@@ -8,8 +8,10 @@ import {
 import type { ElementPath } from "../../../shared/ui-spec";
 import { elementIcon, elementLabel } from "../lib/labels.ts";
 import { handleSpecKey } from "../lib/spec-keys.ts";
+import { toggled } from "../model/selection.ts";
 import { enteredPaths, targetAt, visibleChildren } from "../model/target.ts";
 import { AddElementMenu } from "./add-element-menu.tsx";
+import { commandsFor } from "./commands.ts";
 import type { SpecEditor } from "./use-spec-editor.ts";
 import { useTreeDrag } from "./use-tree-drag.ts";
 
@@ -64,6 +66,7 @@ export function ElementTree({
   /** 키로 바꾼 뒤에는 선택한 줄로 초점을 옮긴다. 옮기거나 지운 줄은 초점을 잃는다. */
   const follow = useRef(false);
   const drag = useTreeDrag(editor, list);
+  const commands = commandsFor(editor);
   const entered = enteredPaths(expansion, selected);
   const root = buildNode(editor, entered, document.spec.root, notesOf);
 
@@ -85,7 +88,12 @@ export function ElementTree({
           label={`${editor.document.name}의 요소`}
           groups={[{ id: "elements", items: [root] }]}
           selectedId={selected ?? undefined}
-          onOpen={editor.select}
+          selectedIds={editor.selection}
+          onOpen={(path, extend) =>
+            extend
+              ? editor.selectMany(toggled(editor.selection, path))
+              : editor.select(path)
+          }
           onItemKeyDown={(event, path) => {
             const at = editor.at(path);
             const handled = handleSpecKey(event, {
@@ -94,7 +102,9 @@ export function ElementTree({
                 else at.enter();
               },
               up: editor.up,
-              remove: at.remove,
+              remove: editor.selection.includes(path)
+                ? commands.remove
+                : at.remove,
               move: at.move,
             });
             follow.current = handled;

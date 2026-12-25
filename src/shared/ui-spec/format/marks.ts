@@ -6,9 +6,13 @@ const ALLOWED_MARKS: Record<BaseElementType, readonly ElementMark[]> = {
   Text: ["dynamicText", "excluded"],
   Button: ["dynamicText", "excluded"],
   Input: ["dynamicText", "excluded"],
+  Rectangle: [],
+  Ellipse: [],
+  Line: [],
+  Icon: [],
 };
 
-/** 요소 종류마다 고를 수 있는 표시. 표시가 없으면 그대로 비교한다. */
+/** 요소 종류마다 고를 수 있는 표시. 도형은 비교하지 않으므로 없다. */
 export function allowedMarks(type: BaseElementType): readonly ElementMark[] {
   return ALLOWED_MARKS[type];
 }

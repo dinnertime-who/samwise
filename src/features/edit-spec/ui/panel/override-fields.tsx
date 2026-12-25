@@ -22,7 +22,12 @@ export function useOriginal(
   const expansion = useMemo(() => {
     const element = document.spec.elements[key];
     if (element?.type !== "Component") return null;
-    const props = { ...element.props, width: null, overrides: {} };
+    const props = {
+      ...element.props,
+      width: null,
+      height: null,
+      overrides: {},
+    };
     const elements = {
       ...document.spec.elements,
       [key]: { ...element, props },
@@ -131,27 +136,32 @@ export function OverrideRows({
   ));
 }
 
-export function WidthOverride({
+const DIMENSION = { width: "너비", height: "높이" } as const;
+
+/** 놓은 자리에서 정하는 너비나 높이 */
+export function SizeOverride({
   editor,
   path,
+  dimension,
   original,
 }: {
   editor: SpecEditor;
   path: ElementPath;
+  dimension: "width" | "height";
   original: Size | undefined;
 }) {
   const { target } = editor;
   const element = editor.expansion.spec.elements[path];
   if (!(element && target?.type === "placement")) return null;
-  const changed = target.element.props.width !== null;
+  const changed = target.element.props[dimension] !== null;
   return (
     <>
       <SizeField
-        label="너비"
-        value={element.props.width}
+        label={DIMENSION[dimension]}
+        value={element.props[dimension]}
         changed={changed}
-        measured={() => editor.sizes.current(path)?.width}
-        onChange={(width) => editor.setWidth(width)}
+        measured={() => editor.boxes.current(path)?.[dimension]}
+        onChange={(size) => editor.setPlacedSize({ [dimension]: size })}
       />
       {changed && original && (
         <Original
@@ -160,7 +170,7 @@ export function WidthOverride({
               ? `${original.value}`
               : { fill: "'채우기'", hug: "'내용'" }[original.mode]
           }
-          onReset={() => editor.setWidth(null)}
+          onReset={() => editor.setPlacedSize({ [dimension]: null })}
         />
       )}
     </>

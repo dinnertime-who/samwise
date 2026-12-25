@@ -9,7 +9,7 @@ import {
   viewportSchema,
 } from "./primitives.ts";
 
-export const CURRENT_FORMAT_VERSION = 1;
+export const CURRENT_FORMAT_VERSION = 2;
 
 const header = {
   formatVersion: z.literal(CURRENT_FORMAT_VERSION),

@@ -25,6 +25,27 @@
   box-sizing: border-box;
 }
 
+/* 차례에서 빠진 자식의 기준이 되고, 겹칠 때 문서 순서대로 쌓이게 한다. */
+[data-path] {
+  position: relative;
+}
+
+.sw-line {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  /* 크기가 0인 svg는 그려지지 않는다. */
+  width: max(100%, 1px);
+  height: max(100%, 1px);
+}
+
+.sw-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* 엔진마다 다른 기본 모양을 지운다. 값은 요소마다 적는다. */
 button,
 input {

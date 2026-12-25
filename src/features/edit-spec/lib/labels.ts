@@ -8,17 +8,25 @@ import { childPaths, componentOf, targetAt } from "../model/target.ts";
 import type { SpecContext, Target } from "../model/types.ts";
 
 export const TYPE_LABEL: Record<BaseElement["type"], string> = {
-  Container: "컨테이너",
+  Container: "프레임",
   Text: "텍스트",
   Button: "버튼",
   Input: "입력창",
+  Rectangle: "사각형",
+  Ellipse: "원",
+  Line: "선",
+  Icon: "아이콘",
 };
 
 export const TYPE_ICON: Record<BaseElement["type"], IconName> = {
-  Container: "box",
+  Container: "frame",
   Text: "text",
   Button: "button",
   Input: "input",
+  Rectangle: "box",
+  Ellipse: "circle",
+  Line: "line",
+  Icon: "icon",
 };
 
 /** 요소 이름을 붙이지 않았을 때의 이름. 놓은 컴포넌트는 컴포넌트 이름이다. */
@@ -43,7 +51,14 @@ export function defaultName(
     if (component) return component.document.name;
   }
   const element = context.expansion.spec.elements[path];
-  return element ? TYPE_LABEL[element.type] : "";
+  if (!element) return "";
+  // 글자가 있으면 종류보다 글자가 알아보기 쉽다.
+  if (element.type === "Text" && element.props.text.trim()) {
+    return element.props.text.trim().split("\n")[0];
+  }
+  return element.type === "Icon"
+    ? element.props.name
+    : TYPE_LABEL[element.type];
 }
 
 export function elementLabel(
@@ -85,7 +100,7 @@ const REASONS: Record<Unresolved["reason"], string> = {
   cycle: "자기 자신을 담고 있어 더 그리지 않았습니다.",
   tooLarge: "요소가 너무 많아 더 그리지 않았습니다.",
   strayChildren:
-    "이 컴포넌트는 자식을 받지 않습니다. 원본을 컨테이너 하나로 두거나 파일에서 자식을 빼 주세요.",
+    "이 컴포넌트는 자식을 받지 않습니다. 원본을 프레임 하나로 두거나 파일에서 자식을 빼 주세요.",
 };
 
 /** 그리지 못한 자리에 적는 이유 */

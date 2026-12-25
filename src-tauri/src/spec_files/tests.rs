@@ -361,13 +361,13 @@ fn does_not_open_files_with_wrong_ids() {
 #[test]
 fn does_not_open_or_write_a_newer_format() {
     let fixture = Fixture::new();
-    let newer = "{\"formatVersion\": 2, \"id\": \"a\"}";
+    let newer = "{\"formatVersion\": 3, \"id\": \"a\"}";
     fixture.write("projects/admin/pages/a.json", newer);
     let hash = hash_of(newer.as_bytes());
 
     let scan = fixture.open();
     let over = fixture.save(&page("a"), &text("a", "x"), Some(&hash));
-    let newer_text = fixture.save(&page("b"), "{\"formatVersion\":2,\"id\":\"b\"}", None);
+    let newer_text = fixture.save(&page("b"), "{\"formatVersion\":3,\"id\":\"b\"}", None);
 
     assert_eq!(
         reasons(&scan),
@@ -377,7 +377,7 @@ fn does_not_open_or_write_a_newer_format() {
     assert!(matches!(newer_text, Err(AppError::NewerFormat(_))));
     assert_eq!(fixture.read("projects/admin/pages/a.json"), newer);
 
-    fixture.write("workspace.samwise", "{\"formatVersion\":2,\"id\":\"w1\"}");
+    fixture.write("workspace.samwise", "{\"formatVersion\":3,\"id\":\"w1\"}");
     let workspace = fixture.store.open(fixture.folder.path());
     assert!(matches!(workspace, Err(AppError::NewerFormat(_))));
 }

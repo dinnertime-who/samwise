@@ -7,7 +7,11 @@ import {
   PanelSection,
   Segmented,
 } from "../../../shared/ui";
-import type { ElementPath, PageDocument } from "../../../shared/ui-spec";
+import {
+  allowedMarks,
+  type ElementPath,
+  type PageDocument,
+} from "../../../shared/ui-spec";
 import {
   checkedText,
   choicesFor,
@@ -66,6 +70,8 @@ export function InspectionSection({
   const path = editor.selected;
   const type = path ? editor.expansion.spec.elements[path]?.type : undefined;
   if (!(path && type)) return null;
+  // 도형과 아이콘은 비교하지 않는다.
+  if (allowedMarks(type).length === 0) return null;
   const setting = page.elementSettings[path];
   const skipped = skippedBy(page, editor.expansion, path);
   const choices = choicesFor(type);

@@ -10,6 +10,7 @@ import {
   type Expansion,
 } from "../../../src/shared/ui-spec/index.ts";
 
+/** 비교하는 요소의 값. 도형과 아이콘은 비교하지 않아 null이다. */
 function typed(element: BaseElement) {
   switch (element.type) {
     case "Container":
@@ -18,8 +19,11 @@ function typed(element: BaseElement) {
       const { label, inputType } = element.props;
       return { type: element.type, label, inputType };
     }
-    default:
+    case "Text":
+    case "Button":
       return { type: element.type, text: element.props.text };
+    default:
+      return null;
   }
 }
 
@@ -30,19 +34,24 @@ export function designElements(
 ): DesignElement[] {
   const { spec } = expansion;
   const found: DesignElement[] = [];
+  const isCompared = (path: ElementPath) => {
+    const element = spec.elements[path];
+    return element !== undefined && typed(element) !== null;
+  };
   const visit = (path: ElementPath) => {
     const element = spec.elements[path];
-    if (!element) return;
+    const values = element && typed(element);
+    if (!values) return;
     const { mark, selector } = settings[path] ?? {};
     const name = givenName(expansion, path);
     const allowed = mark && allowedMarks(element.type).includes(mark);
     found.push({
       path,
-      ...typed(element),
+      ...values,
       mark: allowed ? mark : null,
       ...(selector && { selector }),
       ...(name !== undefined && { name }),
-      children: element.children,
+      children: element.children.filter(isCompared),
     });
     element.children.forEach(visit);
   };

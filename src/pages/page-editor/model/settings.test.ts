@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createComponent,
+  createComponentRef,
   createElement,
   createPage,
   expandSpec,
@@ -30,11 +31,7 @@ function setup() {
   });
   if (!added.ok) throw new Error("insert");
   const placed = insertElement(createPage({ name: "로그인" }), {
-    element: {
-      type: "Component",
-      props: { componentId: card.id, width: null, overrides: {} },
-      children: [],
-    },
+    element: createComponentRef(card.id),
     key: "card",
   });
   if (!placed.ok) throw new Error("insert");

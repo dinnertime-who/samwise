@@ -11,7 +11,8 @@ async function create(type: BaseElementType, names: string[]) {
   if (libraryStore.getState().list.scope === "workspace") {
     changeListState({ scope: "all" });
   }
-  libraryStore.setState({ naming: ref.id });
+  // 빈 프레임은 만들자마자 그리기 시작하므로, 도구의 단축키를 이름 칸이 받지 않게 한다.
+  if (type !== "Container") libraryStore.setState({ naming: ref.id });
 }
 
 export function NewComponentMenu({

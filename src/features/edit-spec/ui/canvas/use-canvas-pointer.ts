@@ -1,54 +1,107 @@
 import type { MouseEvent, PointerEvent } from "react";
 import { useState } from "react";
-import type { SpecFrameHandle } from "../../../../shared/ui-spec/render";
-import type { Rect } from "../../model/measure.ts";
-import { movableKey } from "../../model/operations.ts";
-import { clickPath, targetAt } from "../../model/target.ts";
-import { followPointer } from "../follow-pointer.ts";
+import type { ElementPath } from "../../../../shared/ui-spec";
+import { once } from "../../../../shared/ui-spec/render";
+import { deeperPath, pickPath, toggled } from "../../model/selection.ts";
 import type { SpecEditor } from "../use-spec-editor.ts";
-import { type CanvasDrop, canvasDrop } from "./drop-target.ts";
+import type { Down, GestureContext } from "./gestures/context.ts";
+import { startDraw } from "./gestures/draw.ts";
+import { startMarquee } from "./gestures/marquee.ts";
+import { startMove } from "./gestures/move.ts";
+import { startPan } from "./gestures/pan.ts";
 
-/**
- * 캔버스의 누르기, 두 번 누르기, 끌어 옮기기. 한 번 누르면 들어가지 않은 가장 바깥을,
- * 두 번 누르면 한 겹 안을 고른다. 빈 곳을 누르면 선택을 푼다.
- */
-export function useCanvasPointer(
+type Pressed = { shiftKey: boolean; metaKey: boolean };
+
+function hitAt(
+  context: GestureContext,
+  event: { clientX: number; clientY: number },
+): ElementPath | null {
+  return context.space()?.handle.pathAt(event.clientX, event.clientY) ?? null;
+}
+
+/** ⌘는 가장 안쪽을 바로 고른다. */
+function picked(
   editor: SpecEditor,
-  handle: SpecFrameHandle | null,
-  stage: Element | null,
+  hit: ElementPath,
+  { metaKey }: Pressed,
+): ElementPath {
+  const [selected = null] = editor.selection;
+  return metaKey ? hit : pickPath(editor.expansion, selected, hit);
+}
+
+/** 누른 요소를 골랐을 때의 선택. ⇧는 더하거나 뺀다. */
+function nextSelection(
+  selection: readonly ElementPath[],
+  path: ElementPath,
+  { shiftKey }: Pressed,
+): readonly ElementPath[] {
+  if (!shiftKey) return selection.includes(path) ? selection : [path];
+  return toggled(selection, path);
+}
+
+/** 누른 요소를 고르고 끌면 옮긴다. 빈 곳과 맨 바깥에서 끌면 상자로 고른다. */
+function startSelect(context: GestureContext, down: Down): void {
+  const editor = context.editor();
+  const hit = hitAt(context, down);
+  const path = hit && picked(editor, hit, down);
+  if (path === null || path === editor.expansion.spec.root) {
+    if (!down.shiftKey) editor.select(path);
+    startMarquee(context, down);
+    return;
+  }
+  const selection = nextSelection(editor.selection, path, down);
+  editor.selectMany(selection);
+  if (selection.includes(path)) {
+    startMove(context, { down, selection, picked: path });
+  }
+}
+
+/** 캔버스의 누르기, 두 번 누르기, 끌기. 무엇을 할지는 도구와 누른 곳이 정한다. */
+export function useCanvasPointer(
+  context: GestureContext,
+  { panning }: { panning: boolean },
 ) {
-  const [dropLine, setDropLine] = useState<Rect | null>(null);
+  const [hover, setHover] = useState<ElementPath | null>(null);
 
   const onPointerDown = (down: PointerEvent<HTMLElement>) => {
-    if (down.button !== 0 || !(handle && stage)) return;
+    const { tool } = context;
+    const hand = panning || tool.kind === "hand" || down.button === 1;
+    if (down.button !== 0 && !hand) return;
     // 초점을 먼저 옮겨, 패널에서 치던 값이 앞의 선택에 들어가게 한다. 작업 영역에 바로 주면
     // 누를 때마다 키보드 초점 표시가 그려진다.
     down.currentTarget.focus({ preventScroll: true });
     down.preventDefault();
-    const hit = handle.pathAt(down.clientX, down.clientY);
-    const path = hit && clickPath(editor.expansion, editor.selected, hit);
-    editor.select(path);
-    const key = movableKey(editor, targetAt(editor, path));
-    if (!key) return;
-    let found: CanvasDrop | null = null;
-    followPointer(down, {
-      move: (event) => {
-        const origin = stage.getBoundingClientRect();
-        const pointing = { editor, handle, origin, moving: key, point: event };
-        found = canvasDrop(pointing);
-        setDropLine(found?.line ?? null);
-      },
-      end: (moved) => {
-        setDropLine(null);
-        if (moved && found) editor.drop(key, found.destination);
-      },
-    });
+    setHover(null);
+    if (hand) startPan(context.camera, down);
+    else if (tool.kind === "draw") startDraw(context, tool.drawable, down);
+    else startSelect(context, down);
   };
 
   const onDoubleClick = (event: MouseEvent) => {
-    const hit = handle?.pathAt(event.clientX, event.clientY);
-    if (hit) editor.enter(hit);
+    if (context.tool.kind !== "select") return;
+    const editor = context.editor();
+    const hit = hitAt(context, event);
+    if (!hit) return;
+    const [selected = null] = editor.selection;
+    const deeper = deeperPath(editor.expansion, selected, hit);
+    if (deeper) editor.select(deeper);
+    else if (selected) context.editText(selected, false);
   };
 
-  return { onPointerDown, onDoubleClick, dropLine };
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.buttons !== 0) return;
+    const hit =
+      context.tool.kind === "select" && !panning ? hitAt(context, event) : null;
+    setHover(hit && picked(context.editor(), hit, event));
+  };
+
+  return {
+    hover,
+    handlers: {
+      onPointerDown: once(onPointerDown),
+      onDoubleClick: once(onDoubleClick),
+      onPointerMove: once(onPointerMove),
+      onPointerLeave: () => setHover(null),
+    },
+  };
 }

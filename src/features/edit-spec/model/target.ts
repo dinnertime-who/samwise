@@ -57,19 +57,6 @@ export function enteredPaths(
   );
 }
 
-/** 들어가지 않은 가장 바깥 자리. 모두 들어갔으면 `hit`. */
-export function clickPath(
-  expansion: Expansion,
-  selected: ElementPath | null,
-  hit: ElementPath,
-): ElementPath {
-  const entered = enteredPaths(expansion, selected);
-  const closed = originOf(expansion, hit)?.placements.find(
-    ({ path }) => !entered.has(path),
-  );
-  return closed?.path ?? hit;
-}
-
 /**
  * 선택한 놓은 컴포넌트에서 `hit` 쪽으로 한 겹 안. `hit`이 없으면 첫 안쪽 요소다.
  * 들어갈 곳이 없으면 null.

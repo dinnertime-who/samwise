@@ -3,6 +3,7 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { expandSpec } from "./expand/expand.ts";
 import { pageHost } from "./expand/hosts.ts";
 import type { PageDocument, ScenarioDocument } from "./format/documents.ts";
+import { isTextual } from "./format/elements.ts";
 import { resolveInspectionUrl } from "./format/inspection-url.ts";
 import type { Id } from "./format/primitives.ts";
 import {
@@ -57,7 +58,7 @@ function projectPage(projection: Projection, page: PageDocument) {
     pageHost(page, project.id),
   );
   for (const element of Object.values(spec.elements)) {
-    if (element.type !== "Container") fonts.add(element.props.fontFamily);
+    if (isTextual(element)) fonts.add(element.props.fontFamily);
   }
   const settings = Object.entries(page.elementSettings).filter(
     ([path, setting]) =>

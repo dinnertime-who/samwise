@@ -1,6 +1,7 @@
 import type { AppError, SpecRef } from "../../../../shared/api/index.ts";
 import {
   type ComponentDocument,
+  CURRENT_FORMAT_VERSION,
   createComponent,
   serializeDocument,
 } from "../../../../shared/ui-spec/index.ts";
@@ -45,7 +46,7 @@ function header(text: string): { formatVersion: number } | null {
 }
 
 function isNewer(text: string): boolean {
-  return (header(text)?.formatVersion ?? 0) > 1;
+  return (header(text)?.formatVersion ?? 0) > CURRENT_FORMAT_VERSION;
 }
 
 /** Rust처럼 해시를 확인하고 쓰는 디스크. */

@@ -1,139 +1,178 @@
-import type { PointerEvent } from "react";
-import {
-  type MeasureLine,
-  measureLines,
-  type Rect,
-} from "../../model/measure.ts";
-import type { Layout } from "./geometry.ts";
+import type { PointerEvent, ReactNode } from "react";
+import { boundsOf } from "../../model/box.ts";
+import type { Grip } from "../../model/resize.ts";
+import type { SpecEditor } from "../use-spec-editor.ts";
+import { FrameBox } from "./frame-box.tsx";
+import type { GestureContext, Preview } from "./gestures/context.ts";
+import { startLineEnd, startResize } from "./gestures/resize.ts";
+import { startRotate } from "./gestures/rotate.ts";
+import { LineHandles, ResizeHandles } from "./handles.tsx";
+import type { Frame } from "./space.ts";
+import type { Marks } from "./use-marks.ts";
 
-/** 선택 테두리가 요소에서 바깥으로 나가는 폭 */
-const RING = 3;
-/** 크기 표시를 그린 화면 아래에서 띄우는 간격 */
-const BADGE_GAP = 20;
-const TICK = 9;
-
-export type Side = "left" | "right";
+const BADGE_GAP = 8;
 
 const shown = (value: number) => Math.round(value * 10) / 10;
 
-/** 선의 자리는 화면의 px, 숫자는 설계의 px다. */
-function Line({ axis, x, y, length, value }: MeasureLine & { value: number }) {
-  const vertical = axis === "y";
-  const along = vertical
-    ? { left: x, top: y, width: 1, height: length }
-    : { left: x, top: y, width: length, height: 1 };
-  const tick = (offset: number) =>
-    vertical
-      ? { left: x - (TICK - 1) / 2, top: y + offset, width: TICK, height: 1 }
-      : { left: x + offset, top: y - (TICK - 1) / 2, width: 1, height: TICK };
-  const label = vertical
-    ? { left: x + 8, top: y + length / 2, transform: "translateY(-50%)" }
-    : { left: x + length / 2, top: y + 8, transform: "translateX(-50%)" };
+/** 고른 요소 아래의 '가로 × 세로' */
+function SizeBadge({ frames, zoom }: { frames: Frame[]; zoom: number }) {
+  const bounds = boundsOf(
+    frames.map(({ center, width, height }) => ({
+      x: center.x - width / 2,
+      y: center.y - height / 2,
+      width,
+      height,
+    })),
+  );
+  return (
+    <span
+      data-size
+      className="absolute -translate-x-1/2 whitespace-nowrap rounded-sm bg-design px-1.5 py-0.5 text-2xs text-primary-foreground"
+      style={{
+        left: bounds.x + bounds.width / 2,
+        top: bounds.y + bounds.height + BADGE_GAP,
+      }}
+    >
+      {shown(bounds.width / zoom)} × {shown(bounds.height / zoom)}
+    </span>
+  );
+}
+
+/** 하나만 골랐고 크기를 바꿀 수 있는 요소의 손잡이 */
+function Handles({
+  editor,
+  context,
+  frame,
+}: {
+  editor: SpecEditor;
+  context: GestureContext;
+  frame: Frame;
+}): ReactNode {
+  const { target, document, host } = editor;
+  if (!target || target.type === "inner") return null;
+  const { key } = target;
+  const isRoot = key === document.spec.root;
+  // 페이지의 맨 바깥은 화면이라 크기를 화면 크기가 정한다.
+  if (isRoot && !host.componentId) return null;
+  const grab = (event: PointerEvent, start: () => void) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    event.preventDefault();
+    start();
+  };
+  const element = document.spec.elements[key];
+  if (element?.type === "Line" && !isRoot) {
+    return (
+      <LineHandles
+        frame={frame}
+        flip={element.props.flip}
+        onGrab={(end, event) =>
+          grab(event, () => startLineEnd(context, { key, end }, event))
+        }
+      />
+    );
+  }
+  const resize = (grip: Grip, event: PointerEvent) =>
+    grab(event, () => startResize(context, { key, grip }, event));
+  const rotates = target.type === "own" && !isRoot;
+  return (
+    <ResizeHandles
+      frame={frame}
+      onResize={resize}
+      onRotate={
+        rotates
+          ? (event) => grab(event, () => startRotate(context, key, event))
+          : undefined
+      }
+    />
+  );
+}
+
+/** 끄는 동안의 표시 */
+function PreviewMarks({ preview }: { preview: Preview }) {
+  const { ghosts = [], guides = [], target, line, marquee } = preview;
   return (
     <>
-      <div className="absolute bg-design" style={along} />
-      <div className="absolute bg-design" style={tick(0)} />
-      <div className="absolute bg-design" style={tick(length - 1)} />
-      <span
-        className="absolute rounded-sm bg-background px-0.5 font-semibold text-design text-2xs"
-        style={label}
-      >
-        {shown(value)}
-      </span>
+      {target && (
+        <FrameBox
+          data-drop-target
+          frame={target}
+          outset={1}
+          className="border-2 border-design"
+        />
+      )}
+      {ghosts.map((frame) => (
+        <FrameBox
+          key={`${frame.center.x}:${frame.center.y}`}
+          data-ghost
+          frame={frame}
+          className="border border-design bg-design/10"
+        />
+      ))}
+      {line && <FrameBox data-drop frame={line} className="bg-design" />}
+      {guides.map((frame) => (
+        <FrameBox
+          key={`${frame.center.x}:${frame.center.y}:${frame.width}`}
+          data-guide
+          frame={frame}
+          className="bg-design"
+        />
+      ))}
+      {marquee && (
+        <FrameBox
+          data-marquee
+          frame={marquee}
+          className="border border-design bg-design/10"
+        />
+      )}
     </>
   );
 }
 
-function Handle({
-  side,
-  rect,
-  onGrab,
-}: {
-  side: Side;
-  rect: Rect;
-  onGrab: (side: Side, event: PointerEvent) => void;
-}) {
-  const x = side === "left" ? rect.left - 2 : rect.left + rect.width + 2;
-  // 잡는 곳은 변 전체다. 화면보다 긴 요소는 가운데 표시가 안 보일 수 있다.
-  return (
-    <div
-      data-handle={side}
-      className="pointer-events-auto absolute flex w-2 -translate-x-1/2 cursor-ew-resize items-center justify-center"
-      style={{ left: x, top: rect.top, height: rect.height }}
-      onPointerDown={(event) => onGrab(side, event)}
-    >
-      <div className="h-4 w-2 shrink-0 rounded-sm border-2 border-design bg-background" />
-    </div>
-  );
-}
-
-const divide = (rect: Rect | undefined, by: number): Rect | undefined =>
-  rect && {
-    left: rect.left / by,
-    top: rect.top / by,
-    width: rect.width / by,
-    height: rect.height / by,
-  };
-
-/** 선택한 요소의 테두리, 바깥까지의 간격, 크기, 너비 손잡이 */
+/** 고른 요소, 마우스를 올린 요소, 끄는 동안의 표시 */
 export function Overlay({
-  layout,
-  scale,
-  onGrab,
+  editor,
+  context,
+  marks,
+  preview,
+  zoom,
+  grabbable,
 }: {
-  layout: Layout;
-  /** 화면에 보이는 비율. `layout`은 화면의 px다. */
-  scale: number;
-  /** 주면 좌우 손잡이를 둔다. */
-  onGrab?: (side: Side, event: PointerEvent) => void;
+  editor: SpecEditor;
+  context: GestureContext;
+  marks: Marks;
+  preview: Preview | null;
+  /** 손잡이를 둘지. 그리거나 화면을 움직이는 도구를 들었으면 누르기를 가로채지 않는다. */
+  grabbable: boolean;
+  zoom: number;
 }) {
-  const { rect, frame, parent, previous, next, direction } = layout;
-  const design = divide(rect, scale) as Rect;
-  const outer = divide(parent, scale);
-  const lines = outer
-    ? measureLines(design, {
-        parent: outer,
-        previous: divide(previous, scale),
-        next: divide(next, scale),
-        direction,
-      })
-    : [];
-  const bottom = Math.max(frame.top + frame.height, rect.top + rect.height);
+  const { selected, hover } = marks;
+  const [only] = selected;
   return (
     <>
-      <div
-        data-selection
-        className="absolute rounded-sm border-2 border-design shadow-[inset_0_0_0_1px_var(--background)]"
-        style={{
-          left: rect.left - RING,
-          top: rect.top - RING,
-          width: rect.width + RING * 2,
-          height: rect.height + RING * 2,
-        }}
-      />
-      {lines.map((line) => (
-        <Line
-          key={`${line.axis}:${line.x}:${line.y}`}
-          axis={line.axis}
-          x={line.x * scale}
-          y={line.y * scale}
-          length={line.length * scale}
-          value={line.length}
+      {hover && !preview && (
+        <FrameBox
+          data-hover
+          frame={hover}
+          className="border-2 border-design/60"
+        />
+      )}
+      {selected.map(({ path, frame }) => (
+        <FrameBox
+          key={path}
+          data-selection
+          frame={frame}
+          outset={1}
+          className="border border-design"
         />
       ))}
-      <span
-        data-size
-        className="absolute -translate-x-1/2 whitespace-nowrap rounded-sm bg-design px-2 py-0.5 text-xs text-primary-foreground"
-        style={{ left: rect.left + rect.width / 2, top: bottom + BADGE_GAP }}
-      >
-        {shown(design.width)} × {shown(design.height)}
-      </span>
-      {onGrab && (
-        <>
-          <Handle side="left" rect={rect} onGrab={onGrab} />
-          <Handle side="right" rect={rect} onGrab={onGrab} />
-        </>
+      {selected.length > 0 && !preview?.ghosts && (
+        <SizeBadge frames={selected.map(({ frame }) => frame)} zoom={zoom} />
       )}
+      {grabbable && selected.length === 1 && only.path === editor.selected && (
+        <Handles editor={editor} context={context} frame={only.frame} />
+      )}
+      {preview && <PreviewMarks preview={preview} />}
     </>
   );
 }

@@ -22,7 +22,7 @@ import {
 const card = {
   owner: null,
   document: {
-    formatVersion: 1 as const,
+    formatVersion: 2 as const,
     id: "card",
     name: "카드",
     category: "",

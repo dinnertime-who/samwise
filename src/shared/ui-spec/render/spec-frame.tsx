@@ -25,6 +25,8 @@ export interface SpecFrameHandle {
   find(path: ElementPath): HTMLElement | null;
   /** 화면 좌표에서 가장 안쪽 요소의 경로 */
   pathAt(clientX: number, clientY: number): ElementPath | null;
+  /** 화면 좌표에 겹쳐 있는 요소들. 위에 그려진 것이 먼저다. */
+  pathsAt(clientX: number, clientY: number): ElementPath[];
 }
 
 export interface SpecFrameProps extends RenderOptions {
@@ -41,6 +43,10 @@ export interface SpecFrameProps extends RenderOptions {
 }
 
 function createHandle(host: HTMLElement, root: ShadowRoot): SpecFrameHandle {
+  const pathOf = (hit: Element) =>
+    root.contains(hit)
+      ? (hit.closest("[data-path]")?.getAttribute("data-path") ?? null)
+      : null;
   return {
     host,
     root,
@@ -48,8 +54,11 @@ function createHandle(host: HTMLElement, root: ShadowRoot): SpecFrameHandle {
       root.querySelector<HTMLElement>(`[data-path="${CSS.escape(path)}"]`),
     pathAt: (clientX, clientY) => {
       const hit = root.elementFromPoint(clientX, clientY);
-      if (!hit || !root.contains(hit)) return null;
-      return hit.closest("[data-path]")?.getAttribute("data-path") ?? null;
+      return hit && pathOf(hit);
+    },
+    pathsAt: (clientX, clientY) => {
+      const hits = root.elementsFromPoint(clientX, clientY);
+      return [...new Set(hits.flatMap((hit) => pathOf(hit) ?? []))];
     },
   };
 }

@@ -6,12 +6,7 @@ import type {
   OverrideField,
   Spec,
 } from "../format/elements.ts";
-import type {
-  ElementKey,
-  ElementPath,
-  Id,
-  Size,
-} from "../format/primitives.ts";
+import type { ElementKey, ElementPath, Id } from "../format/primitives.ts";
 import { resolveComponent } from "../library/resolve.ts";
 import type {
   ComponentLibrary,
@@ -26,7 +21,7 @@ import type {
   StaleValue,
   UnresolvedReason,
 } from "./types.ts";
-import { applyValues } from "./values.ts";
+import { applyValues, type PlacedValues, placedValues } from "./values.ts";
 
 /**
  * 펼친 요소가 이보다 많으면 더 들어가지 않는다. 서로를 여러 번 담는 파일은 요소가 기하급수로
@@ -53,7 +48,7 @@ interface Context {
   result: Expansion;
   /** 먼저 적은 바깥 문서의 값이 이긴다 */
   overrides: Map<ElementPath, Override>;
-  widths: Map<ElementPath, Size>;
+  placed: Map<ElementPath, PlacedValues>;
   names: Map<ElementPath, string>;
   written: { path: ElementPath; placement: ElementPath; values: Override }[];
   count: number;
@@ -97,7 +92,7 @@ function walk(context: Context, frame: Frame, key: ElementKey): ElementPath {
   const applied = applyValues(
     element,
     context.overrides.get(path) ?? {},
-    context.widths.get(path),
+    context.placed.get(path),
   );
   if (applied.type === "Container") {
     const children = applied.children.map((child) =>
@@ -116,9 +111,7 @@ function collectValues(
   path: ElementPath,
   { props }: ComponentRefElement,
 ): void {
-  if (props.width && !context.widths.has(path)) {
-    context.widths.set(path, props.width);
-  }
+  context.placed.set(path, placedValues(props, context.placed.get(path)));
   for (const [relative, values] of Object.entries(props.overrides)) {
     const target = joinPath(path, relative);
     context.overrides.set(target, {
@@ -135,8 +128,12 @@ function drawPlaceholder(
   problem: UnresolvedReason & { componentId: Id },
 ): void {
   const box = createElement("Container");
-  box.props.width = context.widths.get(place.path) ?? { mode: "hug" };
-  context.result.spec.elements[place.path] = box;
+  box.props.width = { mode: "hug" };
+  context.result.spec.elements[place.path] = applyValues(
+    box,
+    {},
+    context.placed.get(place.path),
+  );
   context.result.unresolved.push({ ...problem, path: place.path });
   setOrigin(context, place);
 }
@@ -262,7 +259,7 @@ export function expandSpec(
       stale: [],
     },
     overrides: new Map(),
-    widths: new Map(),
+    placed: new Map(),
     names: new Map(),
     written: [],
     count: 0,

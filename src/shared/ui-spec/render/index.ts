@@ -5,6 +5,7 @@ export {
   type ParentDirection,
 } from "./element-style.ts";
 export { type FontFile, registerFonts } from "./fonts.ts";
+export { once } from "./once.ts";
 export {
   SpecFrame,
   type SpecFrameHandle,

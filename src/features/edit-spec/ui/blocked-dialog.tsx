@@ -40,7 +40,7 @@ function fileName({ kind, id }: UnreadableFile): string {
 }
 
 function rows(library: WorkspaceContents, blocked: Blocked): string[] {
-  if (blocked.action === "add") {
+  if (blocked.action !== "delete") {
     return blocked.places.map((place) => nameOf(library, place));
   }
   const { check } = blocked;
@@ -60,6 +60,13 @@ function describe(blocked: Blocked): { title: string; reason: string } {
       title: "요소를 더할 수 없습니다",
       reason:
         "이 컴포넌트를 놓고 자식을 넣은 곳이 있습니다. 아래에서 자식을 뺀 뒤 더해 주세요.",
+    };
+  }
+  if (blocked.action === "wrap") {
+    return {
+      title: "여기에는 이어 그릴 수 없습니다",
+      reason:
+        "요소 하나짜리 컴포넌트이고 아래에서 쓰고 있습니다. 이어 그리면 거기서 바꾼 값이 사라집니다. 새 컴포넌트를 만들어 그려 주세요.",
     };
   }
   return {

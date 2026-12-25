@@ -1,14 +1,11 @@
 import { useWorkspace } from "../../../../entities/workspace";
 import { PanelSection, Tag } from "../../../../shared/ui";
-import type { LibraryComponent } from "../../../../shared/ui-spec";
+import { isTextual, type LibraryComponent } from "../../../../shared/ui-spec";
 import type { Target } from "../../model/types.ts";
 import type { SpecEditor } from "../use-spec-editor.ts";
 import { OriginValues } from "./origin-values.tsx";
-import {
-  OverrideRows,
-  useOriginal,
-  WidthOverride,
-} from "./override-fields.tsx";
+import { OverrideRows, SizeOverride, useOriginal } from "./override-fields.tsx";
+import { PositionSection } from "./position-section.tsx";
 
 function OwnerSection({ component }: { component: LibraryComponent }) {
   const project = useWorkspace(({ view }) =>
@@ -43,13 +40,14 @@ export function PlacedSections({
   const element = editor.expansion.spec.elements[target.path];
   if (!(element && target.component)) return null;
   const placement = target.type === "placement";
-  // 묶음에서는 너비만, 안쪽 요소에서는 글자만 바꾼다.
+  // 묶음에서는 크기만, 안쪽 요소에서는 글자만 바꾼다.
   const content = !placement || target.single;
   const relative = target.type === "inner" ? target.relative : "";
   return (
     <>
       <OwnerSection component={target.component} />
-      {(placement || element.type !== "Container") && (
+      {placement && <PositionSection editor={editor} />}
+      {(placement || isTextual(element)) && (
         <PanelSection title="여기서 바꾸는 값">
           {content && (
             <OverrideRows
@@ -59,16 +57,19 @@ export function PlacedSections({
               original={original(target.path)}
             />
           )}
-          {placement && (
-            <WidthOverride
-              editor={editor}
-              path={target.path}
-              original={original(target.path)?.props.width}
-            />
-          )}
+          {placement &&
+            (["width", "height"] as const).map((dimension) => (
+              <SizeOverride
+                key={dimension}
+                editor={editor}
+                path={target.path}
+                dimension={dimension}
+                original={original(target.path)?.props[dimension]}
+              />
+            ))}
         </PanelSection>
       )}
-      <OriginValues element={element} width={!placement} />
+      <OriginValues element={element} size={!placement} />
     </>
   );
 }

@@ -11,7 +11,7 @@ import {
 
 const BROKEN = "{ 깨진 파일";
 const INVALID = `{ "formatVersion": 1, "id": "a" }`;
-const NEWER = `{ "formatVersion": 2, "id": "a" }`;
+const NEWER = `{ "formatVersion": 3, "id": "a" }`;
 
 function outsideOf(editor: Editor) {
   const state = editor.getState();

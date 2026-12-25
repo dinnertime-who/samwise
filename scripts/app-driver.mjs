@@ -167,7 +167,7 @@ export function launchApp({ home } = {}) {
     /** 앱이 꺼지면 끝난다. */
     exited,
     press: (key, modifiers = []) => {
-      const [keyCode, characters] = KEYS[key];
+      const [keyCode, characters] = KEYS[key] ?? [LETTER_CODES[key], key];
       return send({ type: "key", keyCode, characters, modifiers });
     },
     /** 초점이 있는 입력칸에 글자를 친다. 한글 조합은 거치지 않는다. */

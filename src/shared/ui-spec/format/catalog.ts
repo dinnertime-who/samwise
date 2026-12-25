@@ -3,7 +3,11 @@ import {
   buttonPropsSchema,
   componentPropsSchema,
   containerPropsSchema,
+  ellipsePropsSchema,
+  iconPropsSchema,
   inputPropsSchema,
+  linePropsSchema,
+  rectanglePropsSchema,
   textPropsSchema,
 } from "./elements.ts";
 
@@ -29,11 +33,15 @@ export const catalog = defineCatalog(schema, {
   components: {
     Container: {
       props: containerPropsSchema,
-      description: "자식을 세로나 가로로 쌓는 상자",
+      description: "자식을 쌓거나 자유롭게 놓는 프레임",
     },
     Text: { props: textPropsSchema, description: "글자" },
     Button: { props: buttonPropsSchema, description: "버튼" },
     Input: { props: inputPropsSchema, description: "라벨이 있는 입력창" },
+    Rectangle: { props: rectanglePropsSchema, description: "사각형" },
+    Ellipse: { props: ellipsePropsSchema, description: "원" },
+    Line: { props: linePropsSchema, description: "선" },
+    Icon: { props: iconPropsSchema, description: "아이콘" },
     Component: {
       props: componentPropsSchema,
       description: "저장한 컴포넌트 참조. 그리기 전에 펼친다",

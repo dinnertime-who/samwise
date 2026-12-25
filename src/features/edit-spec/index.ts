@@ -5,7 +5,7 @@ export {
   unresolvedText,
 } from "./lib/labels.ts";
 export type { NewElement } from "./model/operations.ts";
-export { clickPath, enterPath, parentPath, targetAt } from "./model/target.ts";
+export { enterPath, parentPath, targetAt } from "./model/target.ts";
 export type { SpecContext, Target } from "./model/types.ts";
 export { ElementPanel } from "./ui/element-panel.tsx";
 export { ElementTree } from "./ui/element-tree.tsx";

@@ -22,6 +22,7 @@ import {
   type HashFont,
   type Id,
   isGenericFamily,
+  isTextual,
   type PageDocument,
   type ProjectContents,
   pageHost,
@@ -189,7 +190,7 @@ function fontsWithoutFile(
   const known = new Set(fonts.map((font) => font.family));
   const used = Object.values(pages).flatMap(({ spec }) =>
     Object.values(spec.elements).flatMap((element) =>
-      element.type === "Container" ? [] : [element.props.fontFamily],
+      isTextual(element) ? [element.props.fontFamily] : [],
     ),
   );
   return [...new Set(used)]

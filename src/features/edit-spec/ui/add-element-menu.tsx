@@ -4,7 +4,15 @@ import type { BaseElement } from "../../../shared/ui-spec";
 import { TYPE_ICON, TYPE_LABEL } from "../lib/labels.ts";
 import type { SpecEditor } from "./use-spec-editor.ts";
 
-const BASE: BaseElement["type"][] = ["Container", "Text", "Button", "Input"];
+const BASE: Exclude<BaseElement["type"], "Icon">[] = [
+  "Container",
+  "Rectangle",
+  "Ellipse",
+  "Line",
+  "Text",
+  "Button",
+  "Input",
+];
 
 function sections(editor: SpecEditor): MenuSection[] {
   const components = editor.addable().map(({ component, blocked }) => ({

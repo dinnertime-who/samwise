@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "loginerror",
   "name": "로그인 실패",
   "category": "",
@@ -17,6 +17,11 @@
           "height": {
             "mode": "hug"
           },
+          "x": 0,
+          "y": 0,
+          "absolute": false,
+          "rotation": 0,
+          "opacity": 1,
           "padding": {
             "top": 8,
             "right": 12,
@@ -29,8 +34,8 @@
             "color": "#d4d4d8",
             "style": "solid"
           },
-          "radius": 6,
           "shadow": null,
+          "radius": 6,
           "fontFamily": "sans-serif",
           "fontSize": 14,
           "fontWeight": 400,
@@ -56,6 +61,11 @@
           "height": {
             "mode": "hug"
           },
+          "x": 0,
+          "y": 0,
+          "absolute": false,
+          "rotation": 0,
+          "opacity": 1,
           "padding": {
             "top": 0,
             "right": 0,
@@ -64,8 +74,8 @@
           },
           "background": null,
           "border": null,
-          "radius": 0,
           "shadow": null,
+          "radius": 0,
           "fontFamily": "sans-serif",
           "fontSize": 14,
           "fontWeight": 400,
@@ -89,6 +99,11 @@
           "height": {
             "mode": "hug"
           },
+          "x": 0,
+          "y": 0,
+          "absolute": false,
+          "rotation": 0,
+          "opacity": 1,
           "padding": {
             "top": 8,
             "right": 12,
@@ -101,8 +116,8 @@
             "color": "#d4d4d8",
             "style": "solid"
           },
-          "radius": 6,
           "shadow": null,
+          "radius": 6,
           "fontFamily": "sans-serif",
           "fontSize": 14,
           "fontWeight": 400,
@@ -128,6 +143,11 @@
           "height": {
             "mode": "fill"
           },
+          "x": 0,
+          "y": 0,
+          "absolute": false,
+          "rotation": 0,
+          "opacity": 1,
           "padding": {
             "top": 24,
             "right": 24,
@@ -136,12 +156,13 @@
           },
           "background": null,
           "border": null,
-          "radius": 0,
           "shadow": null,
+          "radius": 0,
           "direction": "vertical",
           "gap": 12,
           "align": "start",
-          "justify": "start"
+          "justify": "start",
+          "clip": false
         },
         "children": [
           "title",
@@ -162,6 +183,11 @@
           "height": {
             "mode": "hug"
           },
+          "x": 0,
+          "y": 0,
+          "absolute": false,
+          "rotation": 0,
+          "opacity": 1,
           "padding": {
             "top": 8,
             "right": 16,
@@ -170,8 +196,8 @@
           },
           "background": "#2563eb",
           "border": null,
-          "radius": 6,
           "shadow": null,
+          "radius": 6,
           "fontFamily": "sans-serif",
           "fontSize": 14,
           "fontWeight": 400,
@@ -194,6 +220,11 @@
           "height": {
             "mode": "hug"
           },
+          "x": 0,
+          "y": 0,
+          "absolute": false,
+          "rotation": 0,
+          "opacity": 1,
           "padding": {
             "top": 0,
             "right": 0,
@@ -202,8 +233,8 @@
           },
           "background": null,
           "border": null,
-          "radius": 0,
           "shadow": null,
+          "radius": 0,
           "fontFamily": "sans-serif",
           "fontSize": 24,
           "fontWeight": 700,
@@ -227,6 +258,11 @@
           "height": {
             "mode": "hug"
           },
+          "x": 0,
+          "y": 0,
+          "absolute": false,
+          "rotation": 0,
+          "opacity": 1,
           "padding": {
             "top": 8,
             "right": 16,
@@ -235,8 +271,8 @@
           },
           "background": "#2563eb",
           "border": null,
-          "radius": 6,
           "shadow": null,
+          "radius": 6,
           "fontFamily": "sans-serif",
           "fontSize": 14,
           "fontWeight": 400,

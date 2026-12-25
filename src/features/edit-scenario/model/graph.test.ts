@@ -3,7 +3,7 @@ import type { RunProblem, ScenarioDocument } from "../../../shared/ui-spec";
 import { connectionIssues, stepIssues } from "./graph.ts";
 
 const scenario: ScenarioDocument = {
-  formatVersion: 1,
+  formatVersion: 2,
   id: "scenario",
   name: "로그인",
   startStepId: "a",

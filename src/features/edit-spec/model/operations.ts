@@ -22,6 +22,7 @@ import {
   takesChildren,
   updateProps,
 } from "../../../shared/ui-spec/index.ts";
+import { drawElement } from "./draw.ts";
 import { componentOf, targetAt } from "./target.ts";
 import type { Change, SpecContext, Target } from "./types.ts";
 
@@ -33,6 +34,16 @@ export function acceptsChildren(context: SpecContext): AcceptsChildren {
     const component = componentOf(context, element.props.componentId);
     return component !== null && takesChildren(component.document.spec);
   };
+}
+
+/** 자식을 저마다의 자리에 놓는 요소인지. 놓은 컴포넌트는 원본의 맨 바깥을 따른다. */
+export function isFree(context: SpecContext, key: ElementKey): boolean {
+  let element: SpecElement | undefined = context.document.spec.elements[key];
+  if (element?.type === "Component") {
+    const spec = componentOf(context, element.props.componentId)?.document.spec;
+    element = spec?.elements[spec.root];
+  }
+  return element?.type === "Container" && element.props.direction === "none";
 }
 
 /** 맨 바깥이 자식을 받아야 요소를 더할 수 있다. */
@@ -52,7 +63,11 @@ export function movableKey(
 }
 
 export type NewElement =
-  { type: BaseElement["type"] } | { type: "Component"; componentId: Id };
+  | { type: Exclude<BaseElement["type"], "Icon"> }
+  | { type: "Component"; componentId: Id };
+
+/** 자유 배치 프레임에 목록으로 더한 요소를 두는 자리 */
+const ADDED_AT = { x: 24, y: 24 };
 
 /** 선택한 요소 바로 뒤에, 자식을 받는 요소면 그 안의 맨 끝에 더한다. */
 export function addElement<D extends Editable>(
@@ -69,7 +84,18 @@ export function addElement<D extends Editable>(
     selected: targetAt(context, selected)?.key ?? null,
     acceptsChildren: acceptsChildren(context),
   });
-  return result.ok ? { document: result.document, select: result.key } : null;
+  if (!result.ok) return null;
+  const { document, key } = result;
+  const parent = findParent(document.spec, key)?.parent;
+  const placed =
+    parent && isFree(context, parent)
+      ? withElement(
+          document,
+          key,
+          drawElement(added, { at: ADDED_AT, size: null }),
+        )
+      : document;
+  return { document: placed, select: key };
 }
 
 /** 지운 뒤에는 다음 형제, 없으면 앞 형제, 없으면 부모를 선택한다. */
@@ -195,17 +221,17 @@ export function removeOverride<D extends Editable>(
   });
 }
 
-/** 놓은 컴포넌트의 너비. null은 원본 값이다. */
-export function setPlacementWidth<D extends Editable>(
+/** 놓은 컴포넌트의 크기. null은 원본 값이다. */
+export function setPlacementSize<D extends Editable>(
   document: D,
   key: ElementKey,
-  width: Size | null,
+  size: { width?: Size | null; height?: Size | null },
 ): D {
   const element = document.spec.elements[key];
   if (element?.type !== "Component") return document;
   return withElement(document, key, {
     ...element,
-    props: { ...element.props, width },
+    props: { ...element.props, ...size },
   });
 }
 

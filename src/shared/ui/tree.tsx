@@ -40,8 +40,10 @@ type TreeProps = {
   openId?: string;
   /** 선택한 항목(pick 배경) */
   selectedId?: string;
-  /** Enter 나 클릭 */
-  onOpen: (id: string) => void;
+  /** 여러 항목을 고르는 트리에서 고른 항목 전부 */
+  selectedIds?: readonly string[];
+  /** Enter 나 클릭. `extend`는 ⇧나 ⌘와 함께 누른 것이다. */
+  onOpen: (id: string, extend: boolean) => void;
   /** 항목에 초점이 있을 때 먼저 본다. 참을 돌려주면 트리의 키 처리를 하지 않는다. */
   onItemKeyDown?: (event: KeyboardEvent, id: string) => boolean;
   /** 항목에 더하는 속성. 끌어 옮기기와 두 번 클릭에 쓴다. */
@@ -73,6 +75,7 @@ export function Tree({
   groups,
   openId,
   selectedId,
+  selectedIds,
   onOpen,
   onItemKeyDown,
   itemAttributes,
@@ -127,6 +130,7 @@ export function Tree({
       ref={tree}
       role="tree"
       aria-label={label}
+      aria-multiselectable={selectedIds ? true : undefined}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onBlur={containerProps.onBlur}
@@ -149,7 +153,9 @@ export function Tree({
               key={row.id}
               row={row}
               open={row.id === openId}
-              selected={row.id === selectedId}
+              selected={
+                row.id === selectedId || !!selectedIds?.includes(row.id)
+              }
               roving={itemProps(row.id)}
               attributes={itemAttributes?.(row.id)}
               onOpen={onOpen}
@@ -178,7 +184,7 @@ function TreeItem({
   selected: boolean;
   roving: object;
   attributes?: ComponentProps<"button">;
-  onOpen: (id: string) => void;
+  onOpen: TreeProps["onOpen"];
   onToggle: (id: string) => void;
 }) {
   const { node, depth, expanded } = row;
@@ -197,7 +203,7 @@ function TreeItem({
       onClick={(event) => {
         const onToggleZone = (event.target as Element).closest("[data-toggle]");
         if (onToggleZone) onToggle(node.id);
-        else onOpen(node.id);
+        else onOpen(node.id, event.shiftKey || event.metaKey);
       }}
       className={`${ROW} w-[calc(100%-16px)] ${tone}`}
       style={{ paddingLeft: 8 + depth * 18 }}

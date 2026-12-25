@@ -36,8 +36,12 @@ const ICONS = {
   Text: "text",
   Button: "button",
   Input: "input",
-  Container: "group",
+  Container: "frame",
   Component: "group",
+  Rectangle: "box",
+  Ellipse: "circle",
+  Line: "line",
+  Icon: "icon",
 } as const;
 
 /** 맨 바깥 요소의 종류. 여러 요소면 묶음이다. */

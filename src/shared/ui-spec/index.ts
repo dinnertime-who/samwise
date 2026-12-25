@@ -72,10 +72,14 @@ export type {
   ElementType,
   Override,
   OverrideField,
+  PaintedElement,
   Spec,
   SpecElement,
+  TextualElement,
 } from "./format/elements.ts";
+export { isPainted, isTextual } from "./format/elements.ts";
 export { isGenericFamily } from "./format/font-families.ts";
+export { type IconNodes, toIconNodes } from "./format/icon-nodes.ts";
 export {
   type InspectionUrlResult,
   normalizeInspectionUrl,

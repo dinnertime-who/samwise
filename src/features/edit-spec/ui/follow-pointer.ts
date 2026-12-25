@@ -12,16 +12,16 @@ export function followPointer(
     end,
   }: {
     move(event: PointerEvent): void;
-    /** `moved`가 거짓이면 끌지 않았거나 그만뒀다. */
-    end(moved: boolean): void;
+    /** `moved`가 거짓이면 끌지 않았거나 그만뒀다. `cancelled`는 그만둔 것이다. */
+    end(moved: boolean, cancelled: boolean): void;
   },
 ): void {
   const controller = new AbortController();
   const options = { signal: controller.signal, capture: true };
   let moved = false;
-  const finish = (result: boolean) => {
+  const finish = (result: boolean, cancelled = false) => {
     controller.abort();
-    end(result);
+    end(result, cancelled);
   };
   window.addEventListener(
     "pointermove",
@@ -36,14 +36,14 @@ export function followPointer(
     options,
   );
   window.addEventListener("pointerup", () => finish(moved), options);
-  window.addEventListener("pointercancel", () => finish(false), options);
+  window.addEventListener("pointercancel", () => finish(false, true), options);
   window.addEventListener(
     "keydown",
     (event) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      finish(false);
+      finish(false, true);
     },
     options,
   );

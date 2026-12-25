@@ -2,17 +2,17 @@
  * 검수기가 브라우저를 열기 전에 만드는 실행 계획. 화면의 확인 창이 읽는다.
  */
 import type {
-  BaseElementType,
   ElementPath,
   FillValue,
   Id,
   RunProblem,
 } from "../ui-spec/index.ts";
+import type { DesignElementType } from "./types.ts";
 
 /** 행동과 기대 결과의 대상을 찾는 값. 페이지 id는 단계에 적는다 */
 export interface ApprovalTarget {
   key: ElementPath;
-  type: BaseElementType;
+  type: DesignElementType;
   /** 입력창은 라벨, 텍스트와 버튼은 글자, 컨테이너는 null */
   text: string | null;
   selector: string | null;

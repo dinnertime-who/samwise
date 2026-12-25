@@ -14,6 +14,13 @@ export const NEW_KINDS: {
   icon: IconName;
 }[] = [
   {
+    type: "Container",
+    label: "빈 프레임",
+    name: "새 컴포넌트",
+    category: "묶음",
+    icon: "frame",
+  },
+  {
     type: "Text",
     label: "텍스트",
     name: "새 텍스트",
@@ -33,13 +40,6 @@ export const NEW_KINDS: {
     name: "새 입력창",
     category: "입력",
     icon: "input",
-  },
-  {
-    type: "Container",
-    label: "묶음",
-    name: "새 묶음",
-    category: "묶음",
-    icon: "group",
   },
 ];
 

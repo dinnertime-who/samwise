@@ -1,8 +1,13 @@
 import { isGenericFamily } from "../format/font-families.ts";
-import type { BaseElement, Size } from "../index.ts";
+import {
+  type BaseElement,
+  isPainted,
+  type PaintedElement,
+  type Size,
+} from "../index.ts";
 
-/** 부모 컨테이너가 쌓는 방향. null은 틀에 바로 놓인 맨 바깥 요소다. */
-export type ParentDirection = "vertical" | "horizontal" | null;
+/** 부모 컨테이너가 자식을 놓는 방법. null은 틀에 바로 놓인 맨 바깥 요소다. */
+export type ParentDirection = "none" | "vertical" | "horizontal" | null;
 
 export type ElementStyle = Record<string, string | number>;
 
@@ -62,19 +67,65 @@ function heightStyle(height: Size, parent: ParentDirection): ElementStyle {
   return sizeStyle(height, "height", axis);
 }
 
-function boxStyle({ props }: BaseElement): ElementStyle {
-  const { padding, background, border, radius, shadow } = props;
-  const { top, right, bottom, left } = padding;
+/** 차례에서 빠져 x, y에 놓이는지 */
+function isPlaced({ props }: BaseElement, parent: ParentDirection): boolean {
+  return parent === "none" || (parent !== null && props.absolute);
+}
+
+function placedSize(size: Size, dimension: Dimension): ElementStyle {
+  if (size.mode === "fixed") return { [dimension]: `${size.value}px` };
+  if (size.mode === "fill") return { [dimension]: "100%" };
+  return { [dimension]: dimension === "width" ? "max-content" : "fit-content" };
+}
+
+function placedStyle({ props }: BaseElement): ElementStyle {
   return {
-    padding: `${top}px ${right}px ${bottom}px ${left}px`,
+    position: "absolute",
+    left: `${props.x}px`,
+    top: `${props.y}px`,
+    ...placedSize(props.width, "width"),
+    ...placedSize(props.height, "height"),
+  };
+}
+
+function flowStyle({ props }: BaseElement, parent: ParentDirection) {
+  const widthAxis = parent === "horizontal" ? "main" : "cross";
+  return {
+    ...sizeStyle(props.width, "width", widthAxis),
+    ...heightStyle(props.height, parent),
+  };
+}
+
+function baseStyle({ props }: BaseElement): ElementStyle {
+  return {
+    ...(props.rotation !== 0 && { rotate: `${props.rotation}deg` }),
+    ...(props.opacity !== 1 && { opacity: props.opacity }),
+  };
+}
+
+function paintStyle({ props }: PaintedElement): ElementStyle {
+  const { background, border, shadow } = props;
+  return {
     ...(background && { background }),
     ...(border && {
       border: `${border.width}px ${border.style} ${border.color}`,
     }),
-    borderRadius: `${radius}px`,
     ...(shadow && {
       boxShadow: `${shadow.x}px ${shadow.y}px ${shadow.blur}px ${shadow.spread}px ${shadow.color}`,
     }),
+  };
+}
+
+function boxStyle(element: BaseElement): ElementStyle {
+  if (!isPainted(element)) return {};
+  const { props } = element;
+  const padding = "padding" in props ? props.padding : null;
+  return {
+    ...(padding && {
+      padding: `${padding.top}px ${padding.right}px ${padding.bottom}px ${padding.left}px`,
+    }),
+    ...paintStyle(element),
+    ...("radius" in props && { borderRadius: `${props.radius}px` }),
   };
 }
 
@@ -107,18 +158,33 @@ const OVERFLOW_STYLES: Record<TextProps["overflow"], ElementStyle> = {
 
 const ALIGN = { start: "flex-start", center: "center", end: "flex-end" };
 
+type ContainerProps = Extract<BaseElement, { type: "Container" }>["props"];
+
+function stackStyle({
+  direction,
+  gap,
+  align,
+  justify,
+}: ContainerProps & { direction: "vertical" | "horizontal" }): ElementStyle {
+  return {
+    display: "flex",
+    flexDirection: direction === "horizontal" ? "row" : "column",
+    gap: `${gap}px`,
+    alignItems: ALIGN[align],
+    justifyContent: justify === "space-between" ? justify : ALIGN[justify],
+  };
+}
+
 const CONTENT_STYLES: {
   [T in BaseElement["type"]]: (
     props: Extract<BaseElement, { type: T }>["props"],
   ) => ElementStyle;
 } = {
   Container: (props) => ({
-    display: "flex",
-    flexDirection: props.direction === "horizontal" ? "row" : "column",
-    gap: `${props.gap}px`,
-    alignItems: ALIGN[props.align],
-    justifyContent:
-      props.justify === "space-between" ? props.justify : ALIGN[props.justify],
+    ...(props.direction === "none"
+      ? { display: "block" }
+      : stackStyle({ ...props, direction: props.direction })),
+    ...(props.clip && { overflow: "hidden" }),
   }),
   Text: (props) => ({
     ...textStyle(props),
@@ -134,6 +200,10 @@ const CONTENT_STYLES: {
     textOverflow: props.overflow === "ellipsis" ? "ellipsis" : "clip",
     "--sw-placeholder": props.placeholderColor,
   }),
+  Rectangle: () => ({}),
+  Ellipse: () => ({ borderRadius: "50%" }),
+  Line: () => ({}),
+  Icon: () => ({}),
 };
 
 /**
@@ -163,14 +233,13 @@ export function elementStyle(
   const content = CONTENT_STYLES[element.type] as unknown as (
     props: BaseElement["props"],
   ) => ElementStyle;
-  const widthAxis = parent === "horizontal" ? "main" : "cross";
-  const width = sizeStyle(element.props.width, "width", widthAxis);
-  const height = heightStyle(element.props.height, parent);
   return {
     ...boxStyle(element),
     ...content(element.props),
-    ...width,
-    ...height,
+    ...(isPlaced(element, parent)
+      ? placedStyle(element)
+      : flowStyle(element, parent)),
     ...inputHugStyle(element),
+    ...baseStyle(element),
   };
 }

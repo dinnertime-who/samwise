@@ -1,5 +1,6 @@
 import {
   type ComponentDocument,
+  CURRENT_FORMAT_VERSION,
   createComponentRef,
   createElement,
   createPage,
@@ -34,7 +35,7 @@ export function component(
   elements: Record<string, SpecElement>,
 ): LibraryComponent {
   const document: ComponentDocument = {
-    formatVersion: 1,
+    formatVersion: CURRENT_FORMAT_VERSION,
     id,
     name: id,
     category: "",

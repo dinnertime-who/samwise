@@ -12,7 +12,7 @@ import {
 } from "../format/documents.ts";
 import type { BaseElementType, Spec } from "../format/elements.ts";
 import type { Id, Position, Viewport } from "../format/primitives.ts";
-import { createElement } from "./elements.ts";
+import { createArtboard, createElement } from "./elements.ts";
 import { createId } from "./ids.ts";
 
 export const DEFAULT_VIEWPORT: Viewport = { width: 1440, height: 900 };
@@ -43,10 +43,11 @@ export function createComponent({
   type: BaseElementType;
 }): ComponentDocument {
   const root = createId();
+  const element = type === "Container" ? createArtboard() : createElement(type);
   return {
     ...header(name),
     category,
-    spec: { root, elements: { [root]: createElement(type) } },
+    spec: { root, elements: { [root]: element } },
     elementNames: {},
   };
 }

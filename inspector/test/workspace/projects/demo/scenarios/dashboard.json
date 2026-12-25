@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "dashboard",
   "name": "로그인한 대시보드",
   "startStepId": "s1",
