@@ -62,6 +62,9 @@ pub enum AppError {
     FileExists(String),
     #[error("같은 이름의 폴더가 있습니다: {0}")]
     FolderExists(String),
+    /// 이미 있는 워크스페이스의 경로. 그 폴더나 그 안에는 새로 만들지 않는다.
+    #[error("이미 워크스페이스가 있습니다: {0}")]
+    AlreadyWorkspace(String),
     #[error("같은 id가 이미 있습니다: {0}")]
     DuplicateId(String),
     #[error("마지막 프로젝트는 지울 수 없습니다")]
@@ -119,6 +122,7 @@ impl AppError {
             Self::FileMissing(_) => "fileMissing",
             Self::FileExists(_) => "fileExists",
             Self::FolderExists(_) => "folderExists",
+            Self::AlreadyWorkspace(_) => "alreadyWorkspace",
             Self::DuplicateId(_) => "duplicateId",
             Self::LastProject => "lastProject",
             Self::DifferentWorkspace => "differentWorkspace",

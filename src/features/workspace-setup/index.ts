@@ -1,3 +1,3 @@
-export { locateWorkspace, openFolder } from "./model/open-folder";
-export { CreateWorkspaceDialog } from "./ui/create-workspace-dialog";
+export { locateWorkspace } from "./model/locate-workspace";
+export { AddWorkspaceDialog } from "./ui/add-workspace-dialog";
 export { OpenFailureView } from "./ui/open-failure-view";

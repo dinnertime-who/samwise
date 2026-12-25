@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
+use super::folder_check::enclosing_workspace;
 use crate::error::{AppError, Result};
 use crate::spec_files::{
     FORMAT_VERSION, FileProblem, FolderName, Id, ProjectEntry, Scan, SpecFile, SpecStore,
@@ -53,6 +54,14 @@ pub struct FirstProject<'a> {
     pub folder: &'a str,
 }
 
+/// 워크스페이스 안에 또 만들지 않는다. 바깥 것을 열어야 할 사람이 하나 더 만들지 않게 한다.
+fn refuse_nested(folder: &Path) -> Result<()> {
+    match enclosing_workspace(folder) {
+        Some(root) => Err(AppError::AlreadyWorkspace(root.display().to_string())),
+        None => Ok(()),
+    }
+}
+
 /// `parent`에 워크스페이스 이름의 폴더를 만든다. 실패하면 그 폴더를 남기지 않는다.
 pub fn create_workspace(
     store: &SpecStore,
@@ -63,6 +72,7 @@ pub fn create_workspace(
     let folder = FolderName::new(name)?;
     FolderName::new(project.folder)?;
     let root = parent.join(folder.as_str());
+    refuse_nested(&root)?;
     create_new_folder(&root)?;
     fill_workspace(&root, name, project)
         .and_then(|()| open_workspace(store, &root))
@@ -82,10 +92,7 @@ pub fn create_workspace_here(
     if !path.is_dir() {
         return Err(AppError::FolderMissing(path.display().to_string()));
     }
-    let manifest = path.join(WORKSPACE_FILE);
-    if fs::symlink_metadata(&manifest).is_ok() {
-        return Err(AppError::FileExists(manifest.display().to_string()));
-    }
+    refuse_nested(path)?;
     fill_workspace(path, name, project)?;
     open_workspace(store, path)
 }

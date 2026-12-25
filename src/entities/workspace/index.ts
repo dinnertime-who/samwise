@@ -20,8 +20,8 @@ export {
   type PasswordText,
   passwordText,
 } from "./lib/password-text.ts";
-export { recentName } from "./lib/recent-name.ts";
 export { type RefKey, refKey } from "./lib/ref-key.ts";
+export { workspaceName } from "./lib/workspace-name.ts";
 export { rereadWorkspace, watchChanges } from "./model/changes.ts";
 export {
   type ComponentFileRef,

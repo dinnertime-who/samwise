@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { useWorkspace } from "../../../entities/workspace";
 import {
-  CreateWorkspaceDialog,
+  AddWorkspaceDialog,
   OpenFailureView,
-  openFolder,
 } from "../../../features/workspace-setup";
 import { Button } from "../../../shared/ui";
 import { RecentList } from "./recent-list";
 
-/** 워크스페이스를 만들거나 여는 곳. 열지 못한 이유와 최근 목록도 여기에 둔다. */
+/** 워크스페이스를 추가하고 여는 곳. 열지 못한 이유와 최근 목록도 여기에 둔다. */
 export function WorkspaceSection() {
   const view = useWorkspace((state) => state.view);
   const recent = useWorkspace((state) => state.recent);
-  const [creating, setCreating] = useState(false);
+  const [adding, setAdding] = useState(false);
   const failure = view.phase === "start" ? view.error : undefined;
 
   return (
@@ -24,9 +23,8 @@ export function WorkspaceSection() {
         >
           워크스페이스
         </h2>
-        <Button onClick={openFolder}>폴더 열기</Button>
-        <Button variant="primary" onClick={() => setCreating(true)}>
-          새 워크스페이스 만들기
+        <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
+          워크스페이스 추가
         </Button>
       </div>
       {failure && (
@@ -41,7 +39,7 @@ export function WorkspaceSection() {
           아직 연 워크스페이스가 없습니다
         </p>
       )}
-      {creating && <CreateWorkspaceDialog onClose={() => setCreating(false)} />}
+      {adding && <AddWorkspaceDialog onClose={() => setAdding(false)} />}
     </section>
   );
 }

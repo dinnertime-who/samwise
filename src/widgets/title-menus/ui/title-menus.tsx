@@ -5,7 +5,7 @@ import {
   NewProjectDialog,
   ProjectSettingsDialog,
 } from "../../../features/project";
-import { CreateWorkspaceDialog } from "../../../features/workspace-setup";
+import { AddWorkspaceDialog } from "../../../features/workspace-setup";
 import { MenuButton, Truncate } from "../../../shared/ui";
 import {
   type MenuDialog,
@@ -46,8 +46,8 @@ export function TitleMenus() {
         <Truncate text={current?.name ?? "프로젝트 선택"} />
       </MenuButton>
       <div className="contents text-foreground" data-tauri-drag-region="false">
-        {dialog?.type === "createWorkspace" && (
-          <CreateWorkspaceDialog onClose={close} />
+        {dialog?.type === "addWorkspace" && (
+          <AddWorkspaceDialog onClose={close} />
         )}
         {dialog?.type === "renameWorkspace" && (
           <RenameWorkspaceDialog name={workspaceName} onClose={close} />

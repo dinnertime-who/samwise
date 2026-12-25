@@ -8,6 +8,7 @@ use tauri_plugin_dialog::DialogExt;
 use super::app_files;
 use super::app_state::{AppState, AppStatePatch, AppStateStore};
 use super::deletion::{DeletionPreview, Device};
+use super::folder_check::{self, FolderCheck};
 use super::open::{self, FirstProject, OpenedWorkspace};
 pub use super::open_request::OpenRequests;
 use super::projects;
@@ -128,6 +129,11 @@ pub fn choose_folder(app: AppHandle, title: String) -> Result<Option<String>> {
         .into_path()
         .map_err(|error| AppError::ReadFailed(error.to_string()))?;
     Ok(Some(path.display().to_string()))
+}
+
+#[tauri::command(async)]
+pub fn check_folder(path: PathBuf) -> Result<FolderCheck> {
+    folder_check::check_folder(&path)
 }
 
 /// 앱 밖에서 연 파일을 받아 두고 화면에 알린다. 화면이 아직 없으면 켜진 뒤 가져간다.

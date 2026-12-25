@@ -119,11 +119,15 @@ const ERROR_TEXT: Record<AppErrorCode, { message: string; next: string }> = {
   },
   fileExists: {
     message: "같은 이름의 파일이 있습니다",
-    next: "다른 폴더를 고르거나 '폴더 열기'로 열어 주세요",
+    next: "다른 폴더를 골라 주세요",
   },
   folderExists: {
     message: "같은 이름의 폴더가 있습니다",
     next: "이름을 바꾸거나 다른 위치를 골라 주세요",
+  },
+  alreadyWorkspace: {
+    message: "이미 워크스페이스가 있습니다",
+    next: "그 안에는 새로 만들 수 없으니 있는 것을 열어 주세요",
   },
   duplicateId: {
     message: "같은 id가 이미 있습니다",

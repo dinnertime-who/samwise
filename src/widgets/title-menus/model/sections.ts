@@ -5,19 +5,18 @@ import {
   type ProjectItem,
   problemText,
   REASON_TEXT,
-  recentName,
   reportOpenFailure,
   type Session,
   selectProject,
   showAlert,
+  workspaceName,
 } from "../../../entities/workspace";
-import { openFolder } from "../../../features/workspace-setup";
 import { type RecentWorkspace, revealWorkspace } from "../../../shared/api";
 import { shortenPath } from "../../../shared/lib/display-path";
 import type { MenuItem, MenuSection } from "../../../shared/ui";
 
 export type MenuDialog =
-  | { type: "createWorkspace" }
+  | { type: "addWorkspace" }
   | { type: "renameWorkspace" }
   | { type: "newProject" }
   | { type: "settings" }
@@ -33,7 +32,7 @@ function recentItem(
   const { path, missing } = recent;
   return {
     id: path,
-    label: recentName(recent),
+    label: workspaceName(recent),
     checked: path === current,
     hint: missing ? "폴더를 찾을 수 없음" : shortenPath(path),
     disabledReason: path === current ? undefined : (blocked ?? undefined),
@@ -66,18 +65,11 @@ export function workspaceSections(
       id: "open",
       items: [
         {
-          id: "new",
-          label: "새 워크스페이스",
+          id: "add",
+          label: "워크스페이스 추가",
           icon: "plus",
           disabledReason: blocked ?? undefined,
-          onSelect: () => show({ type: "createWorkspace" }),
-        },
-        {
-          id: "folder",
-          label: "폴더 열기",
-          icon: "folder",
-          disabledReason: blocked ?? undefined,
-          onSelect: openFolder,
+          onSelect: () => show({ type: "addWorkspace" }),
         },
         {
           id: "start",

@@ -1,13 +1,9 @@
-import { type FormEvent, useId, useState } from "react";
-import {
-  createNewWorkspace,
-  errorLine,
-  ProjectFields,
-  useProjectFields,
-} from "../../../entities/workspace";
+import { useId } from "react";
+import { ProjectFields } from "../../../entities/workspace";
 import { shortenPath } from "../../../shared/lib/display-path";
-import { pickFolder } from "../../../shared/lib/pick-folder";
 import { Button, Dialog, Field, TextInput, Truncate } from "../../../shared/ui";
+import { useCreateWorkspace } from "../model/use-create-workspace";
+import { OpenExistingDialog } from "./open-existing-dialog";
 
 type Props = {
   /** 주면 이 폴더를 그대로 워크스페이스로 만든다. */
@@ -15,67 +11,16 @@ type Props = {
   onClose: () => void;
 };
 
-function baseName(path: string): string {
-  return path.split(/[\\/]/).filter(Boolean).pop() ?? "";
-}
-
-function useCreateForm({ here, onClose }: Props) {
-  const [name, setName] = useState(here ? baseName(here) : "");
-  const [parent, setParent] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const project = useProjectFields();
-  const location = here ?? parent;
-  const complete = name.trim() !== "" && location !== null && project.complete;
-
-  const chooseParent = async () => {
-    const chosen = await pickFolder("워크스페이스 폴더를 만들 위치");
-    if (chosen) setParent(chosen);
-  };
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!complete || busy) return;
-    setBusy(true);
-    setFailure(null);
-    const request = {
-      name: name.trim(),
-      projectName: project.name.trim(),
-      projectFolder: project.folder,
-    };
-    try {
-      const made = await createNewWorkspace(
-        here ? { ...request, path: here } : { ...request, parent: location },
-      );
-      if (made) onClose();
-    } catch (error) {
-      setFailure(errorLine(error));
-    }
-    setBusy(false);
-  };
-
-  return {
-    name,
-    setName,
-    location,
-    chooseParent,
-    project,
-    failure,
-    missing: complete ? undefined : "이름, 위치, 프로젝트를 모두 채워 주세요",
-    submit,
-  };
-}
-
-export function CreateWorkspaceDialog(props: Props) {
-  const { here, onClose } = props;
-  const form = useCreateForm(props);
+export function CreateWorkspaceDialog({ here: given, onClose }: Props) {
+  const form = useCreateWorkspace(given, onClose);
+  const { here, existing, takenFolder } = form;
   const formId = useId();
 
   return (
     <Dialog
       open
       width={440}
-      title={here ? "여기에 워크스페이스 만들기" : "새 워크스페이스"}
+      title={here ? "이 폴더에 워크스페이스 만들기" : "새 워크스페이스 만들기"}
       onClose={onClose}
       actions={
         <Button
@@ -88,6 +33,12 @@ export function CreateWorkspaceDialog(props: Props) {
         </Button>
       }
     >
+      {here && (
+        <p className="mb-3 text-muted-foreground">
+          아직 워크스페이스가 아닌 폴더입니다. 만들면 workspace.samwise 파일과
+          components, fonts, projects 폴더가 생깁니다.
+        </p>
+      )}
       <form id={formId} onSubmit={form.submit}>
         <Field label="이름">
           <TextInput
@@ -97,7 +48,7 @@ export function CreateWorkspaceDialog(props: Props) {
             onChange={form.setName}
           />
         </Field>
-        <Field label="위치">
+        <Field label={here ? "폴더" : "위치"}>
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
             {form.location ? (
               <Truncate text={shortenPath(form.location)} keep="end" />
@@ -120,9 +71,25 @@ export function CreateWorkspaceDialog(props: Props) {
         <button type="submit" hidden />
       </form>
       {form.failure && (
-        <p role="alert" className="mt-2 text-actual">
+        <p role="alert" className="mt-2 break-all text-actual">
           {form.failure}
         </p>
+      )}
+      {takenFolder && (
+        <Button
+          size="sm"
+          className="mt-2"
+          onClick={() => form.makeInFolder(takenFolder)}
+        >
+          이 폴더에 만들기
+        </Button>
+      )}
+      {existing && (
+        <OpenExistingDialog
+          path={existing}
+          onOpen={() => form.openExisting(existing)}
+          onClose={form.keepEditing}
+        />
       )}
     </Dialog>
   );

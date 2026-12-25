@@ -33,8 +33,12 @@ const WORKSPACES: MenuSection[] = [
   {
     id: "open",
     items: [
-      { id: "new", label: "새 워크스페이스", icon: "plus", onSelect: nothing },
-      { id: "folder", label: "폴더 열기", icon: "folder", onSelect: nothing },
+      {
+        id: "add",
+        label: "워크스페이스 추가",
+        icon: "plus",
+        onSelect: nothing,
+      },
       { id: "start", label: "첫 화면으로", icon: "home", onSelect: nothing },
     ],
   },

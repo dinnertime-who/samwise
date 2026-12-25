@@ -27,6 +27,7 @@ export type AppErrorCode =
   | "fileMissing"
   | "fileExists"
   | "folderExists"
+  | "alreadyWorkspace"
   | "duplicateId"
   | "lastProject"
   | "differentWorkspace"

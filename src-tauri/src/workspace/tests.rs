@@ -5,13 +5,14 @@ use serde_json::Value;
 use tempfile::TempDir;
 
 use super::app_state::{AppStatePatch, AppStateStore, ComponentList, Onboarding, Scope, Tour};
+use super::folder_check::{FolderCheck, FoundWorkspace, check_folder};
 use super::open::{
     FirstProject, OpenedWorkspace, create_workspace, create_workspace_here, open_workspace,
 };
 use super::open_request::OpenRequests;
 use super::projects::{create_project, reset_project_id, trash_folder, trashable_folder};
 use crate::error::{AppError, Result};
-use crate::spec_files::{Id, ProblemReason, SpecRef, SpecStore};
+use crate::spec_files::{Id, ProblemReason, SpecRef, SpecStore, WORKSPACE_FILE};
 
 fn remove(path: &Path) -> Result<()> {
     fs::remove_dir_all(path).map_err(|error| AppError::TrashFailed(error.to_string()))
@@ -53,8 +54,89 @@ fn creates_a_workspace_with_its_first_project() {
         assert!(root.join("projects/admin").join(kind).is_dir());
     }
     assert!(root.join("fonts").is_dir() && root.join("components").is_dir());
-    let again = create_workspace(&store, parent.path(), "회사 명세", &FIRST);
-    assert!(matches!(again, Err(AppError::FolderExists(_))));
+    fs::create_dir(parent.path().join("받은 폴더")).unwrap();
+    let taken = create_workspace(&store, parent.path(), "받은 폴더", &FIRST);
+    assert!(matches!(taken, Err(AppError::FolderExists(_))));
+}
+
+#[test]
+fn does_not_create_a_workspace_over_or_inside_another() {
+    let parent = TempDir::new().unwrap();
+    let (store, opened) = workspace(&parent);
+    let root = Path::new(&opened.path);
+    let inner = root.join("projects/admin/pages");
+    let before = fs::read(root.join(WORKSPACE_FILE)).unwrap();
+
+    let refused = [
+        create_workspace(&store, parent.path(), "회사 명세", &FIRST),
+        create_workspace(&store, root, "안쪽", &FIRST),
+        create_workspace(&store, &inner, "안쪽", &FIRST),
+        create_workspace_here(&store, root, "명세", &FIRST),
+        create_workspace_here(&store, &inner, "명세", &FIRST),
+    ];
+
+    for result in refused {
+        let Err(AppError::AlreadyWorkspace(path)) = result else {
+            panic!("막지 않았습니다");
+        };
+        assert_eq!(path, opened.path);
+    }
+    assert_eq!(fs::read(root.join(WORKSPACE_FILE)).unwrap(), before);
+    assert!(!root.join("안쪽").exists() && !inner.join("안쪽").exists());
+}
+
+#[test]
+fn tells_what_a_chosen_folder_is() {
+    let parent = TempDir::new().unwrap();
+    let (_, opened) = workspace(&parent);
+    let root = Path::new(&opened.path);
+    let path = |folder: &Path| folder.canonicalize().unwrap().display().to_string();
+    let workspaces = || {
+        vec![FoundWorkspace {
+            path: opened.path.clone(),
+            name: "회사 명세".to_owned(),
+        }]
+    };
+
+    assert_eq!(
+        check_folder(root).unwrap(),
+        FolderCheck::Workspace { path: path(root) }
+    );
+    let inner = root.join("projects");
+    assert_eq!(
+        check_folder(&inner).unwrap(),
+        FolderCheck::Inside {
+            path: path(&inner),
+            workspaces: workspaces()
+        }
+    );
+    assert_eq!(
+        check_folder(parent.path()).unwrap(),
+        FolderCheck::Contains {
+            path: path(parent.path()),
+            workspaces: workspaces()
+        }
+    );
+    let plain = parent.path().join("빈 폴더");
+    fs::create_dir(&plain).unwrap();
+    assert_eq!(
+        check_folder(&plain).unwrap(),
+        FolderCheck::Plain { path: path(&plain) }
+    );
+    let missing = check_folder(&parent.path().join("없음"));
+    assert!(matches!(missing, Err(AppError::FolderMissing(_))));
+}
+
+#[test]
+fn a_broken_workspace_file_still_marks_the_folder() {
+    let folder = TempDir::new().unwrap();
+    fs::write(folder.path().join(WORKSPACE_FILE), "{").unwrap();
+    let store = SpecStore::new(remove);
+
+    let check = check_folder(folder.path()).unwrap();
+    assert!(matches!(check, FolderCheck::Workspace { .. }));
+    let made = create_workspace_here(&store, folder.path(), "명세", &FIRST);
+    assert!(matches!(made, Err(AppError::AlreadyWorkspace(_))));
 }
 
 #[test]
@@ -67,7 +149,7 @@ fn creates_a_workspace_in_a_chosen_folder_only_once() {
     create_workspace_here(&store, folder.path(), "명세", &FIRST).unwrap();
     let again = create_workspace_here(&store, folder.path(), "명세", &FIRST);
 
-    assert!(matches!(again, Err(AppError::FileExists(_))));
+    assert!(matches!(again, Err(AppError::AlreadyWorkspace(_))));
     let missing = open_workspace(&store, &folder.path().join("none"));
     assert!(matches!(missing, Err(AppError::FolderMissing(_))));
 }

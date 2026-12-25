@@ -6,6 +6,7 @@ pub mod commands;
 mod deletion;
 #[cfg(test)]
 mod deletion_tests;
+mod folder_check;
 mod open;
 mod open_request;
 mod projects;

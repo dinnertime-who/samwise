@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::open::OpenedWorkspace;
 use crate::app_data::write_atomically;
 use crate::error::{AppError, Result};
-use crate::spec_files::{Id, scan};
+use crate::spec_files::{Id, WORKSPACE_FILE, scan};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -234,17 +234,20 @@ impl AppStateStore {
 
 /// 폴더가 있는지와, 있으면 지금 이름을 반영한다.
 fn refresh(recent: &mut RecentWorkspace) {
-    let manifest = Path::new(&recent.path).join(crate::spec_files::WORKSPACE_FILE);
-    recent.missing = !manifest.is_file();
-    let is_link = fs::symlink_metadata(&manifest).is_ok_and(|metadata| metadata.is_symlink());
-    if !recent.missing
-        && !is_link
-        && let Some(name) = fs::read_to_string(&manifest)
-            .ok()
-            .and_then(|text| name_in(&text))
-    {
+    let root = Path::new(&recent.path);
+    recent.missing = !root.join(WORKSPACE_FILE).is_file();
+    if let Some(name) = manifest_name(root) {
         recent.name = name;
     }
+}
+
+/// 워크스페이스 파일에 적힌 이름. 링크는 읽지 않는다.
+pub(super) fn manifest_name(root: &Path) -> Option<String> {
+    let manifest = root.join(WORKSPACE_FILE);
+    if !fs::symlink_metadata(&manifest).ok()?.is_file() {
+        return None;
+    }
+    name_in(&fs::read_to_string(&manifest).ok()?)
 }
 
 fn name_in(text: &str) -> Option<String> {

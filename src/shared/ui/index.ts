@@ -20,6 +20,7 @@ export { type Option, Select } from "./select";
 export { Tag } from "./tag";
 export { TextField } from "./text-field";
 export { TextInput } from "./text-input";
+export { Tooltip } from "./tooltip";
 export { Tour, type TourStep } from "./tour";
 export {
   ListButton,

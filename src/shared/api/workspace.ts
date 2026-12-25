@@ -6,6 +6,25 @@ export function chooseFolder(title: string): Promise<string | null> {
   return invoke("choose_folder", { title });
 }
 
+type FoundWorkspace = { path: string; name: string };
+
+/** 고른 폴더의 바깥(`inside`)이나 바로 아래(`contains`)에 있는 워크스페이스. */
+export type NearbyWorkspaces = {
+  kind: "inside" | "contains";
+  path: string;
+  workspaces: FoundWorkspace[];
+};
+
+type FolderCheck =
+  | { kind: "workspace"; path: string }
+  | { kind: "plain"; path: string }
+  | NearbyWorkspaces;
+
+/** 고른 폴더가 워크스페이스인지 알아낸다. 경로는 링크를 푼 것이다. */
+export function checkFolder(path: string): Promise<FolderCheck> {
+  return invoke("check_folder", { path });
+}
+
 /** 앱 밖에서 두 번 누른 워크스페이스의 폴더. 한 번 가져가면 비운다. */
 export function takeOpenRequest(): Promise<string | null> {
   return invoke("take_open_request");

@@ -8,7 +8,8 @@ import {
 } from "../../../entities/workspace";
 import { shortenPath } from "../../../shared/lib/display-path";
 import { Button } from "../../../shared/ui";
-import { locateWorkspace, openFolder } from "../model/open-folder";
+import { locateWorkspace } from "../model/locate-workspace";
+import { AddWorkspaceDialog } from "./add-workspace-dialog";
 import { CreateWorkspaceDialog } from "./create-workspace-dialog";
 
 /** 열지 못한 이유와 다음에 할 일. */
@@ -24,13 +25,13 @@ export function OpenFailureView({
   const listed = useWorkspace((state) =>
     state.recent.some((recent) => recent.path === path),
   );
-  const [creating, setCreating] = useState(false);
+  const [dialog, setDialog] = useState<"create" | "add" | null>(null);
   const described = describeError(error);
   const { message } = described;
   // 최근 목록에 없는 폴더에는 '폴더 찾기' 버튼이 없다.
   const next =
     error.code === "folderMissing" && !listed
-      ? "옮긴 폴더를 '다른 폴더 고르기'로 골라 주세요"
+      ? "옮긴 워크스페이스를 '워크스페이스 추가'로 골라 주세요"
       : described.next;
   const issue = issues[0];
 
@@ -38,12 +39,18 @@ export function OpenFailureView({
     await action();
     onDone?.();
   };
-  const another = <Button onClick={run(openFolder)}>다른 폴더 고르기</Button>;
+  const closeDialog = () => {
+    setDialog(null);
+    onDone?.();
+  };
+  const another = (
+    <Button onClick={() => setDialog("add")}>워크스페이스 추가</Button>
+  );
 
   const actions: Partial<Record<typeof error.code, ReactNode>> = {
     notWorkspace: (
       <>
-        <Button onClick={() => setCreating(true)}>여기에 만들기</Button>
+        <Button onClick={() => setDialog("create")}>여기에 만들기</Button>
         {another}
       </>
     ),
@@ -81,15 +88,10 @@ export function OpenFailureView({
           </>
         )}
       </div>
-      {creating && (
-        <CreateWorkspaceDialog
-          here={path}
-          onClose={() => {
-            setCreating(false);
-            onDone?.();
-          }}
-        />
+      {dialog === "create" && (
+        <CreateWorkspaceDialog here={path} onClose={closeDialog} />
       )}
+      {dialog === "add" && <AddWorkspaceDialog onClose={closeDialog} />}
     </div>
   );
 }

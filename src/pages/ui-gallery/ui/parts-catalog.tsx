@@ -50,8 +50,10 @@ export function PartsCatalog() {
         </a>
       </p>
       <Part name="버튼">
-        <Button variant="primary">새 워크스페이스 만들기</Button>
-        <Button>폴더 열기</Button>
+        <Button variant="primary" icon="plus">
+          워크스페이스 추가
+        </Button>
+        <Button>폴더 찾기</Button>
         <Button icon="plus">행동 추가</Button>
         <Button size="sm">편집</Button>
         <Button variant="text">프로젝트 지우기</Button>
