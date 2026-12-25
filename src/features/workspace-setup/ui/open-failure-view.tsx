@@ -21,7 +21,7 @@ export function OpenFailureView({
   /** 다음에 할 일을 골랐을 때. 창으로 띄웠으면 닫는다. */
   onDone?: () => void;
 }) {
-  const { path, error, issues } = failure;
+  const { path, error } = failure;
   const listed = useWorkspace((state) =>
     state.recent.some((recent) => recent.path === path),
   );
@@ -33,7 +33,6 @@ export function OpenFailureView({
     error.code === "folderMissing" && !listed
       ? "옮긴 워크스페이스를 '워크스페이스 추가'로 골라 주세요"
       : described.next;
-  const issue = issues[0];
 
   const run = (action: () => Promise<unknown>) => async () => {
     await action();
@@ -71,12 +70,6 @@ export function OpenFailureView({
     <div role="alert">
       <p className="font-semibold text-actual">{message}</p>
       <p className="break-all text-muted-foreground">{shortenPath(path)}</p>
-      {issue && (
-        <p className="break-all">
-          틀린 위치: workspace.samwise의 {issue.path || "맨 바깥"} (
-          {issue.message})
-        </p>
-      )}
       <p className="mt-1">{next}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {actions[error.code] ?? (

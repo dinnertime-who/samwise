@@ -4,7 +4,7 @@ use tauri::plugin::{Builder, TauriPlugin};
 use tauri::{AppHandle, Manager, Runtime, Url};
 
 /// 앱 화면의 출처. 개발 모드의 화면은 `devUrl`에서 온다.
-pub fn app_origin<R: Runtime>(app: &AppHandle<R>) -> String {
+fn app_origin<R: Runtime>(app: &AppHandle<R>) -> String {
     match &app.config().build.dev_url {
         Some(url) if tauri::is_dev() => url.origin().ascii_serialization(),
         _ if cfg!(windows) => "http://tauri.localhost".to_owned(),
@@ -45,6 +45,6 @@ mod tests {
         assert!(!allowed("https://localhost/"));
         assert!(!allowed("tauri://localhost:81/"));
         assert!(!allowed("data:text/html,x"));
-        assert!(!allowed("samwise-file://localhost/fonts/a.ttf"));
+        assert!(!allowed("file:///etc/hosts"));
     }
 }

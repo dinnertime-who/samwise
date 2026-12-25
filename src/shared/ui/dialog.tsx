@@ -24,7 +24,7 @@ function keepFocus(event: MouseEvent) {
  * 화면을 막는 창의 틀. Esc는 `onClose`를 부르고, 바깥을 눌러서는 닫히지 않아 적던 것을 잃지
  * 않는다. 닫히면 열기 전의 요소로 초점을 돌려준다.
  */
-export function Modal({
+function Modal({
   open = true,
   onClose,
   firstFocus,
@@ -46,10 +46,8 @@ export function Modal({
   }, [open]);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    // 창에서 연 고르기 목록의 키도 React를 따라 여기로 올라온다.
+    // 창에서 연 다른 창의 키도 React를 따라 여기로 올라온다.
     if (!content.current?.contains(event.target as Node)) return;
-    // 창 뒤의 캔버스가 Space를 옮기기 키로 받으면 창 안에서 굴릴 수 없다.
-    if (event.key === " ") event.stopPropagation();
     if (event.key !== "Escape") return;
     if (takenByComposition(event)) return;
     event.preventDefault();
@@ -88,8 +86,6 @@ export function Modal({
     </DialogRoot>
   );
 }
-
-export { DialogTitle };
 
 const WIDTH = { 400: "sm:max-w-[400px]", 440: "sm:max-w-[440px]" };
 

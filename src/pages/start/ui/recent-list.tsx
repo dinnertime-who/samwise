@@ -42,7 +42,7 @@ function RecentText({ workspace }: { workspace: RecentWorkspace }) {
 }
 
 function RecentRow({ workspace }: { workspace: RecentWorkspace }) {
-  const { path, missing, projectCount } = workspace;
+  const { path, missing } = workspace;
   if (missing) {
     return (
       <li className="flex min-h-14 items-center gap-4 border-border border-b px-2.5 py-2">
@@ -60,9 +60,6 @@ function RecentRow({ workspace }: { workspace: RecentWorkspace }) {
         className="flex min-h-14 min-w-0 flex-1 items-center gap-4 px-2.5 py-2 hover:bg-muted focus-visible:-outline-offset-2"
       >
         <RecentText workspace={workspace} />
-        <span className="text-xs text-muted-foreground">
-          프로젝트 {projectCount}개
-        </span>
       </button>
       <Tooltip text="목록에서 빼기. 폴더는 지우지 않습니다">
         <IconButton

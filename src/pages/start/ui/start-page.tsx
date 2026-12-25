@@ -1,25 +1,12 @@
-import { dismissAlert, useWorkspace } from "../../../entities/workspace";
+import { AlertNotice } from "../../../entities/workspace";
 import { AddByDrop } from "../../../features/workspace-setup";
-import { Button, Notice } from "../../../shared/ui";
 import { AppShell } from "../../../widgets/app-shell";
 import { StartIntro } from "./start-intro";
 import { WorkspaceSection } from "./workspace-section";
 
 export function StartPage() {
-  const alert = useWorkspace((state) => state.alert);
-
   return (
-    <AppShell
-      notice={
-        alert && (
-          <Notice
-            tone="error"
-            message={alert}
-            actions={<Button onClick={dismissAlert}>닫기</Button>}
-          />
-        )
-      }
-    >
+    <AppShell notice={<AlertNotice />}>
       <div className="flex h-full border-border border-t">
         <div className="flex w-2/5 shrink-0 items-center justify-center border-border border-r">
           <div className="w-80">

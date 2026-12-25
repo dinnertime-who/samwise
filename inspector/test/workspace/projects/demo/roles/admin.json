@@ -1,7 +1,0 @@
-{
-  "formatVersion": 2,
-  "id": "admin",
-  "name": "관리자",
-  "accountName": "demo@example.com",
-  "loginScenarioId": "login"
-}

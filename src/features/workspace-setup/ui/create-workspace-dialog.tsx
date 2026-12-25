@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { ProjectFields } from "../../../entities/workspace";
 import { joinPath, shortenPath } from "../../../shared/lib/display-path";
 import { Button, Dialog, Field, TextInput, Truncate } from "../../../shared/ui";
 import { useCreateWorkspace } from "../model/use-create-workspace";
@@ -52,8 +51,8 @@ export function CreateWorkspaceDialog({ here: given, onClose }: Props) {
     >
       {here && (
         <p className="mb-3 text-muted-foreground">
-          아직 워크스페이스가 아닌 폴더입니다. 만들면 workspace.samwise 파일과
-          components, fonts, projects 폴더가 생깁니다.
+          아직 워크스페이스가 아닌 폴더입니다. 만들면 workspace.samwise 파일이
+          생깁니다.
         </p>
       )}
       <form id={formId} onSubmit={form.submit}>
@@ -86,7 +85,6 @@ export function CreateWorkspaceDialog({ here: given, onClose }: Props) {
         {!here && (
           <NewFolderNote parent={form.location} name={form.name.trim()} />
         )}
-        <ProjectFields fields={form.project} label="첫 프로젝트" />
         <button type="submit" hidden />
       </form>
       {form.failure && (

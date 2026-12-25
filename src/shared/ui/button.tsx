@@ -5,18 +5,12 @@ import { Tooltip } from "./tooltip";
 
 type KitProps = ComponentProps<typeof KitButton>;
 
-/** field는 고른 값을 보이는 입력칸 모양이다. */
-type Variant = "primary" | "secondary" | "ghost" | "text" | "field";
+type Variant = "primary" | "secondary" | "ghost";
 
-const LOOK: Record<Variant, Pick<KitProps, "variant" | "className">> = {
-  primary: { variant: "default" },
-  secondary: { variant: "outline" },
-  ghost: { variant: "ghost" },
-  text: { variant: "link", className: "h-auto border-0 px-0 has-[>svg]:px-0" },
-  field: {
-    variant: "outline",
-    className: "w-full min-w-0 justify-start border-input font-normal",
-  },
+const LOOK: Record<Variant, KitProps["variant"]> = {
+  primary: "default",
+  secondary: "outline",
+  ghost: "ghost",
 };
 
 /** 눌리지 않는 버튼도 초점을 받아 이유를 알린다. 그래서 `disabled`를 쓰지 않는다. */
@@ -81,17 +75,14 @@ export function Button({
   variant = "secondary",
   size = "md",
   icon,
-  className = "",
   children,
   ...rest
 }: ButtonProps) {
-  const look = LOOK[variant];
   return (
     <Blockable
       {...rest}
-      variant={look.variant}
+      variant={LOOK[variant]}
       size={size === "sm" ? "sm" : "default"}
-      className={`${look.className ?? ""} ${className}`}
     >
       {icon && <Icon name={icon} size={14} />}
       {children}

@@ -3,7 +3,6 @@ import {
   createNewWorkspace,
   describeError,
   errorLine,
-  useProjectFields,
 } from "../../../entities/workspace";
 import {
   type AppErrorCode,
@@ -44,9 +43,8 @@ export function useCreateWorkspace(
   /** 만들려는 자리에 이미 있는 워크스페이스. */
   const [existing, setExisting] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const project = useProjectFields();
   const location = here ?? parent;
-  const complete = name.trim() !== "" && location !== null && project.complete;
+  const complete = name.trim() !== "" && location !== null;
 
   useEffect(() => {
     if (given) return;
@@ -78,16 +76,12 @@ export function useCreateWorkspace(
     if (!complete || busy) return;
     setBusy(true);
     setError(null);
-    const request = {
-      name: name.trim(),
-      projectName: project.name.trim(),
-      projectFolder: project.folder,
-    };
+    const request = { name: name.trim() };
     try {
-      const made = await createNewWorkspace(
+      await createNewWorkspace(
         here ? { ...request, path: here } : { ...request, parent: location },
       );
-      if (made) onClose();
+      onClose();
     } catch (thrown) {
       const found = pathIn(thrown, "alreadyWorkspace");
       if (found) setExisting(found);
@@ -102,7 +96,6 @@ export function useCreateWorkspace(
     setName,
     location,
     chooseParent,
-    project,
     failure: error === null ? null : errorLine(error),
     existing,
     keepEditing: () => setExisting(null),
@@ -116,7 +109,7 @@ export function useCreateWorkspace(
       setHere(path);
       setError(null);
     },
-    missing: complete ? undefined : "이름, 위치, 프로젝트를 모두 채워 주세요",
+    missing: complete ? undefined : "이름과 위치를 모두 채워 주세요",
     submit,
   };
 }

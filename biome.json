@@ -10,8 +10,7 @@
       "**",
       "!!**/dist",
       "!!**/src-tauri/target",
-      "!!**/src-tauri/gen",
-      "!!**/inspector/test/workspace"
+      "!!**/src-tauri/gen"
     ]
   },
   "formatter": {

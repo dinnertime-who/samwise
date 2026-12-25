@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use crate::spec_files::WORKSPACE_EXTENSION;
+use super::manifest::WORKSPACE_EXTENSION;
 
 /// 마지막 요청만 남긴다. 창이 하나라 하나만 열 수 있다.
 #[derive(Default)]

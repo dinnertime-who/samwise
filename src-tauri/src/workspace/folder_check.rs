@@ -5,10 +5,9 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
-use super::app_state::manifest_name;
+use super::manifest::{WORKSPACE_FILE, read_manifest};
 use super::open_request::folder_of;
 use crate::error::{AppError, Result};
-use crate::spec_files::WORKSPACE_FILE;
 
 /// 이름은 읽지 못하면 비어 있다.
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -100,6 +99,6 @@ fn workspaces_below(folder: &Path) -> Vec<FoundWorkspace> {
 fn found(root: &Path) -> FoundWorkspace {
     FoundWorkspace {
         path: root.display().to_string(),
-        name: manifest_name(root).unwrap_or_default(),
+        name: read_manifest(root).map_or_else(|_| String::new(), |manifest| manifest.name),
     }
 }

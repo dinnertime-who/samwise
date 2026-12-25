@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@xyflow/react/dist/style.css";
 @import "./shadcn.css";
 @import "./theme.css";
 
@@ -45,13 +44,6 @@
     outline: none;
   }
 
-  /* 마우스를 이은 Mac은 스크롤 막대가 자리를 차지한다. 가늘게 그려 패널의 폭을 덜 줄인다. */
-  aside,
-  aside * {
-    scrollbar-color: var(--input) transparent;
-    scrollbar-width: thin;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -62,24 +54,4 @@
       transition-duration: 0s !important;
     }
   }
-}
-
-/*
- * '검수 후 바뀜'이 붙은 결과. 판정은 아이콘과 글자로 남고 색만 옅어진다. `faded`는 흰 바탕
- * 위에서만 4.5:1이라, 고른 것(`pick` 바탕)과 마우스를 올린 것은 `faded-strong`으로 둔다.
- */
-.stale-result {
-  --foreground: var(--color-faded);
-  --muted-foreground: var(--color-faded);
-  --color-actual: var(--color-faded);
-  --color-design: var(--color-faded);
-  color: var(--color-faded);
-}
-
-.stale-result :is(.bg-pick, .bg-pick *, button:hover, button:hover *) {
-  color: var(--color-faded-strong);
-}
-
-.stale-images img {
-  opacity: 0.55;
 }

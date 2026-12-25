@@ -24,7 +24,7 @@ vi.mock("../../../shared/api", async (original) => ({
 vi.mock("../../../entities/workspace", async (original) => ({
   ...(await original<typeof workspace>()),
   createNewWorkspace: vi.fn(),
-  getSession: vi.fn(() => null),
+  openedNow: vi.fn(() => null),
   openWorkspaceAt: vi.fn(),
 }));
 
@@ -36,7 +36,7 @@ beforeEach(() => {
   vi.mocked(api.chooseFolder).mockReset();
   vi.mocked(workspace.openWorkspaceAt).mockReset();
   vi.mocked(workspace.createNewWorkspace).mockReset();
-  vi.mocked(workspace.getSession).mockReturnValue(null);
+  vi.mocked(workspace.openedNow).mockReturnValue(null);
 });
 afterEach(cleanup);
 
@@ -73,9 +73,7 @@ test("워크스페이스인 폴더를 고르면 묻지 않고 연다", async () 
 });
 
 test("이미 연 워크스페이스를 고르면 다시 열지 않고 창만 닫는다", async () => {
-  vi.mocked(workspace.getSession).mockReturnValue({
-    path: COMPANY.path,
-  } as ReturnType<typeof workspace.getSession>);
+  vi.mocked(workspace.openedNow).mockReturnValue(COMPANY);
   const onClose = openDialog();
   willPick({ kind: "workspace", path: COMPANY.path });
   press(/^폴더 고르기/);
@@ -90,15 +88,11 @@ test("워크스페이스가 아닌 폴더를 고르면 그 폴더에 만들지 �
   await screen.findByText("이 폴더에 워크스페이스 만들기");
   expect(workspace.createNewWorkspace).not.toHaveBeenCalled();
 
-  vi.mocked(workspace.createNewWorkspace).mockResolvedValueOnce(true);
-  fill("첫 프로젝트", "관리자 웹");
   press("만들기");
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   expect(workspace.createNewWorkspace).toHaveBeenCalledWith({
     name: "repo",
     path: "/work/repo",
-    projectName: "관리자 웹",
-    projectFolder: "관리자 웹",
   });
 });
 
@@ -106,7 +100,7 @@ test("워크스페이스 안의 폴더를 고르면 바깥 것만 열 수 있다
   openDialog();
   willPick({
     kind: "inside",
-    path: "/work/company/projects",
+    path: "/work/company/docs",
     workspaces: [COMPANY],
   });
   press(/^폴더 고르기/);
@@ -148,7 +142,7 @@ test("새로 만들 위치가 워크스페이스면 만들지 않고 열지 묻�
 
   willPick({
     kind: "inside",
-    path: `${COMPANY.path}/projects`,
+    path: `${COMPANY.path}/docs`,
     workspaces: [COMPANY],
   });
   press("위치 바꾸기");
@@ -170,7 +164,6 @@ test("만들 때 같은 이름의 워크스페이스가 있으면 열지 묻는�
   );
   fill("워크스페이스 이름", "company");
   await screen.findByText("/work/company 폴더를 만듭니다");
-  fill("첫 프로젝트", "관리자 웹");
   vi.mocked(workspace.createNewWorkspace).mockRejectedValueOnce({
     code: "alreadyWorkspace",
     message: `이미 워크스페이스가 있습니다: ${COMPANY.path}`,

@@ -1,1 +1,2 @@
-export { AppShell, type Section } from "./ui/app-shell";
+export { AppShell } from "./ui/app-shell";
+export { IconRail } from "./ui/icon-rail";
