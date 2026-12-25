@@ -2,8 +2,17 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Id, OpenedWorkspace, WorkspaceChanged } from "./types";
 
-export function chooseFolder(title: string): Promise<string | null> {
-  return invoke("choose_folder", { title });
+/** `start`에서 고르기 창을 연다. 없으면 새 워크스페이스의 기본 위치다. */
+export function chooseFolder(
+  title: string,
+  start?: string,
+): Promise<string | null> {
+  return invoke("choose_folder", { title, start });
+}
+
+/** 새 워크스페이스를 만들 기본 위치. 아직 없는 폴더일 수 있고, 만들 때 함께 만든다. */
+export function defaultWorkspaceParent(): Promise<string> {
+  return invoke("default_workspace_parent");
 }
 
 type FoundWorkspace = { path: string; name: string };

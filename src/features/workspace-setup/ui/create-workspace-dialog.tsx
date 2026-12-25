@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { ProjectFields } from "../../../entities/workspace";
-import { shortenPath } from "../../../shared/lib/display-path";
+import { joinPath, shortenPath } from "../../../shared/lib/display-path";
 import { Button, Dialog, Field, TextInput, Truncate } from "../../../shared/ui";
 import { useCreateWorkspace } from "../model/use-create-workspace";
 import { OpenExistingDialog } from "./open-existing-dialog";
@@ -10,6 +10,23 @@ type Props = {
   here?: string;
   onClose: () => void;
 };
+
+/** 만들어질 폴더의 전체 경로. 이름을 적기 전에는 규칙만 알린다. */
+function NewFolderNote({
+  parent,
+  name,
+}: {
+  parent: string | null;
+  name: string;
+}) {
+  return (
+    <p className="mb-2 break-all pl-18 text-muted-foreground text-xs">
+      {parent && name
+        ? `${shortenPath(joinPath(parent, name))} 폴더를 만듭니다`
+        : "이 위치에 워크스페이스 이름으로 폴더를 만듭니다"}
+    </p>
+  );
+}
 
 export function CreateWorkspaceDialog({ here: given, onClose }: Props) {
   const form = useCreateWorkspace(given, onClose);
@@ -57,15 +74,17 @@ export function CreateWorkspaceDialog({ here: given, onClose }: Props) {
             )}
           </span>
           {!here && (
-            <Button size="sm" onClick={form.chooseParent}>
-              위치 고르기
+            <Button
+              size="sm"
+              aria-label={form.location ? "위치 바꾸기" : undefined}
+              onClick={form.chooseParent}
+            >
+              {form.location ? "바꾸기" : "위치 고르기"}
             </Button>
           )}
         </Field>
         {!here && (
-          <p className="mb-2 pl-18 text-xs text-muted-foreground">
-            고른 위치에 워크스페이스 이름으로 폴더를 만듭니다.
-          </p>
+          <NewFolderNote parent={form.location} name={form.name.trim()} />
         )}
         <ProjectFields fields={form.project} label="첫 프로젝트" />
         <button type="submit" hidden />

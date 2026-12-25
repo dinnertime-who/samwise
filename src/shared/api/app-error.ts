@@ -15,6 +15,7 @@ export type AppErrorCode =
   | "secretStore"
   | "deleteWhileInspecting"
   | "folderMissing"
+  | "notFolder"
   | "notWorkspace"
   | "workspaceBroken"
   | "newerFormat"

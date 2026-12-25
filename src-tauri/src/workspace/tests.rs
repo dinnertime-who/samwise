@@ -6,6 +6,7 @@ use tempfile::TempDir;
 
 use super::app_state::{AppStatePatch, AppStateStore, ComponentList, Onboarding, Scope, Tour};
 use super::folder_check::{FolderCheck, FoundWorkspace, check_folder};
+use super::folder_start::{default_parent, nearest_folder};
 use super::open::{
     FirstProject, OpenedWorkspace, create_workspace, create_workspace_here, open_workspace,
 };
@@ -125,6 +126,50 @@ fn tells_what_a_chosen_folder_is() {
     );
     let missing = check_folder(&parent.path().join("없음"));
     assert!(matches!(missing, Err(AppError::FolderMissing(_))));
+    // 끌어다 놓은 파일
+    assert_eq!(
+        check_folder(&root.join(WORKSPACE_FILE)).unwrap(),
+        FolderCheck::Workspace { path: path(root) }
+    );
+    let other = check_folder(&root.join("projects/admin/project.json"));
+    assert!(matches!(other, Err(AppError::NotFolder(_))));
+}
+
+#[test]
+fn starts_beside_the_latest_workspace_that_still_exists() {
+    let home = TempDir::new().unwrap();
+    let state = AppStateStore::new(&home.path().join("data"));
+    let recent = |state: &AppStateStore| state.load().recent_workspaces;
+    let default = home.path().join("Samwise");
+    assert_eq!(default_parent(&recent(&state), home.path()), default);
+
+    let (_, opened) = workspace(&home);
+    state.record_opened(&opened).unwrap();
+    let beside = Path::new(&opened.path).parent().unwrap();
+    assert_eq!(default_parent(&recent(&state), home.path()), beside);
+
+    fs::remove_dir_all(&opened.path).unwrap();
+    assert_eq!(default_parent(&recent(&state), home.path()), default);
+    assert_eq!(nearest_folder(&default.join("a")), Some(home.path()));
+}
+
+#[test]
+fn creates_the_default_parent_and_removes_it_when_it_fails() {
+    let home = TempDir::new().unwrap();
+    let store = SpecStore::new(remove);
+    let parent = home.path().join("Samwise");
+
+    let too_long = "가".repeat(200);
+    let failed = create_workspace(&store, &parent, &too_long, &FIRST);
+    assert!(failed.is_err());
+    assert!(!parent.exists());
+
+    create_workspace(&store, &parent, "명세", &FIRST).unwrap();
+    assert!(parent.join("명세").join(WORKSPACE_FILE).is_file());
+
+    // 아직 없는 위치라도 워크스페이스 안이면 막는다.
+    let nested = create_workspace(&store, &parent.join("명세/새 폴더"), "안쪽", &FIRST);
+    assert!(matches!(nested, Err(AppError::AlreadyWorkspace(_))));
 }
 
 #[test]

@@ -5,8 +5,8 @@ import { type AddStep, nextStep } from "./add-step";
 import { openFound } from "./open-found";
 
 /** '워크스페이스 추가'의 순서. 고른 폴더가 무엇인지에 따라 열거나 만들 단계로 간다. */
-export function useAddWorkspace(onClose: () => void) {
-  const [step, setStep] = useState<AddStep>({ type: "choose" });
+export function useAddWorkspace(start: AddStep, onClose: () => void) {
+  const [step, setStep] = useState(start);
 
   const open = async (path: string) => {
     onClose();
@@ -31,5 +31,5 @@ export function useAddWorkspace(onClose: () => void) {
 
   const create = (here?: string) => setStep({ type: "create", here });
 
-  return { step, browse, open, create };
+  return { step, browse, take, open, create };
 }

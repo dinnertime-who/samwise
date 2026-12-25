@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import {
   createNewWorkspace,
   describeError,
@@ -8,6 +8,7 @@ import {
 import {
   type AppErrorCode,
   checkFolder,
+  defaultWorkspaceParent,
   isAppError,
 } from "../../../shared/api";
 import { pickFolder } from "../../../shared/lib/pick-folder";
@@ -47,9 +48,20 @@ export function useCreateWorkspace(
   const location = here ?? parent;
   const complete = name.trim() !== "" && location !== null && project.complete;
 
+  useEffect(() => {
+    if (given) return;
+    // 알아내지 못하면 직접 고르게 둔다. 먼저 고른 위치는 바꾸지 않는다.
+    defaultWorkspaceParent()
+      .then((path) => setParent((chosen) => chosen ?? path))
+      .catch(() => {});
+  }, [given]);
+
   const chooseParent = async () => {
     try {
-      const chosen = await pickFolder("워크스페이스 폴더를 만들 위치");
+      const chosen = await pickFolder(
+        "워크스페이스 폴더를 만들 위치",
+        parent ?? undefined,
+      );
       if (!chosen) return;
       setError(null);
       const around = await workspaceAround(chosen);

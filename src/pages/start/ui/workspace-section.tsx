@@ -37,6 +37,8 @@ export function WorkspaceSection() {
       ) : (
         <p className="py-16 text-center text-muted-foreground">
           아직 연 워크스페이스가 없습니다
+          <br />
+          폴더를 여기로 끌어다 놓아도 됩니다
         </p>
       )}
       {adding && <AddWorkspaceDialog onClose={() => setAdding(false)} />}

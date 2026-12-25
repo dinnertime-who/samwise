@@ -1,4 +1,5 @@
 import { dismissAlert, useWorkspace } from "../../../entities/workspace";
+import { AddByDrop } from "../../../features/workspace-setup";
 import { Button, Notice } from "../../../shared/ui";
 import { AppShell } from "../../../widgets/app-shell";
 import { StartIntro } from "./start-intro";
@@ -25,8 +26,11 @@ export function StartPage() {
             <StartIntro />
           </div>
         </div>
-        <div className="relative min-w-0 flex-1 overflow-y-auto px-12 py-10">
-          <WorkspaceSection />
+        <div className="relative min-w-0 flex-1">
+          <div className="relative h-full overflow-y-auto px-12 py-10">
+            <WorkspaceSection />
+          </div>
+          <AddByDrop />
         </div>
       </div>
     </AppShell>

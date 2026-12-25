@@ -2,13 +2,16 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use tauri::http::{Request, Response};
-use tauri::{AppHandle, Emitter, Manager, State, UriSchemeContext, UriSchemeResponder, Wry};
+use tauri::{
+    AppHandle, Emitter, Manager, State, UriSchemeContext, UriSchemeResponder, WebviewWindow, Wry,
+};
 use tauri_plugin_dialog::DialogExt;
 
 use super::app_files;
 use super::app_state::{AppState, AppStatePatch, AppStateStore};
 use super::deletion::{DeletionPreview, Device};
 use super::folder_check::{self, FolderCheck};
+use super::folder_start::{self, nearest_folder};
 use super::open::{self, FirstProject, OpenedWorkspace};
 pub use super::open_request::OpenRequests;
 use super::projects;
@@ -120,9 +123,38 @@ fn opened(app: &AppHandle, opened: OpenedWorkspace) -> OpenedWorkspace {
     opened
 }
 
+fn default_parent(app: &AppHandle) -> Result<PathBuf> {
+    let home = app
+        .path()
+        .home_dir()
+        .map_err(|error| AppError::ReadFailed(error.to_string()))?;
+    let recent = app.state::<Workspaces>().app_state.load().recent_workspaces;
+    Ok(folder_start::default_parent(&recent, &home))
+}
+
+/// 새 워크스페이스를 만들 기본 위치. 아직 없는 폴더일 수 있다.
 #[tauri::command(async)]
-pub fn choose_folder(app: AppHandle, title: String) -> Result<Option<String>> {
-    let Some(folder) = app.dialog().file().set_title(title).blocking_pick_folder() else {
+pub fn default_workspace_parent(app: AppHandle) -> Result<String> {
+    Ok(default_parent(&app)?.display().to_string())
+}
+
+/// 고르기 창을 앱 창에 붙여 띄운다. `start`가 없으면 새 워크스페이스의 기본 위치에서 연다.
+#[tauri::command(async)]
+pub fn choose_folder(
+    window: WebviewWindow,
+    title: String,
+    start: Option<PathBuf>,
+) -> Result<Option<String>> {
+    let app = window.app_handle();
+    let start = match start {
+        Some(start) => start,
+        None => default_parent(app)?,
+    };
+    let mut dialog = app.dialog().file().set_title(title).set_parent(&window);
+    if let Some(start) = nearest_folder(&start) {
+        dialog = dialog.set_directory(start);
+    }
+    let Some(folder) = dialog.blocking_pick_folder() else {
         return Ok(None);
     };
     let path: PathBuf = folder

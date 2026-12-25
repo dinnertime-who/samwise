@@ -7,6 +7,7 @@ mod deletion;
 #[cfg(test)]
 mod deletion_tests;
 mod folder_check;
+mod folder_start;
 mod open;
 mod open_request;
 mod projects;

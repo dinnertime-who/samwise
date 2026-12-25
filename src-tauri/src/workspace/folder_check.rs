@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use super::app_state::manifest_name;
+use super::open_request::folder_of;
 use crate::error::{AppError, Result};
 use crate::spec_files::WORKSPACE_FILE;
 
@@ -38,12 +39,16 @@ pub enum FolderCheck {
     },
 }
 
+/// 끌어다 놓은 워크스페이스 파일이면 그 파일이 든 폴더를 본다.
 pub fn check_folder(path: &Path) -> Result<FolderCheck> {
-    let missing = || AppError::FolderMissing(path.display().to_string());
-    let root = path.canonicalize().map_err(|_| missing())?;
-    if !root.is_dir() {
-        return Err(missing());
-    }
+    let root = path
+        .canonicalize()
+        .map_err(|_| AppError::FolderMissing(path.display().to_string()))?;
+    let root = if root.is_dir() {
+        root
+    } else {
+        folder_of(&root).ok_or_else(|| AppError::NotFolder(path.display().to_string()))?
+    };
     let path = root.display().to_string();
     if is_workspace(&root) {
         return Ok(FolderCheck::Workspace { path });
@@ -65,7 +70,7 @@ pub fn is_workspace(folder: &Path) -> bool {
     fs::symlink_metadata(folder.join(WORKSPACE_FILE)).is_ok()
 }
 
-/// `folder`를 포함해 위로 올라가며 처음 만나는 워크스페이스. 없는 폴더면 있는 데부터 본다.
+/// `folder`를 포함해 위로 올라가며 처음 만나는 워크스페이스. 아직 없는 폴더도 물을 수 있다.
 pub fn enclosing_workspace(folder: &Path) -> Option<PathBuf> {
     let folder = folder
         .ancestors()

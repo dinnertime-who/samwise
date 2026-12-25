@@ -1,5 +1,6 @@
 export { type AppError, type AppErrorCode, isAppError } from "./app-error";
 export * from "./app-state";
+export * from "./file-drag";
 export * from "./fonts";
 export * from "./inspection";
 export * from "./quit";

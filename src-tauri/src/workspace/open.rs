@@ -73,12 +73,25 @@ pub fn create_workspace(
     FolderName::new(project.folder)?;
     let root = parent.join(folder.as_str());
     refuse_nested(&root)?;
-    create_new_folder(&root)?;
-    fill_workspace(&root, name, project)
-        .and_then(|()| open_workspace(store, &root))
+    // 기본 위치인 `~/Samwise`는 처음에는 없다.
+    let made_parent = !parent.is_dir();
+    if made_parent {
+        create_new_folder(parent)?;
+    }
+    create_new_folder(&root)
+        .and_then(|()| {
+            fill_workspace(&root, name, project)
+                .and_then(|()| open_workspace(store, &root))
+                .inspect_err(|_| {
+                    // 방금 만든 폴더라 지워도 된다. 지우지 못해도 처음 오류를 알린다.
+                    let _ = fs::remove_dir_all(&root);
+                })
+        })
         .inspect_err(|_| {
-            // 방금 만든 폴더라 지워도 된다. 지우지 못해도 처음 오류를 알린다.
-            let _ = fs::remove_dir_all(&root);
+            if made_parent {
+                // 비어 있을 때만 지워진다.
+                let _ = fs::remove_dir(parent);
+            }
         })
 }
 

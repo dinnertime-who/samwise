@@ -45,6 +45,7 @@ pub fn run() {
             spec_files::commands::reveal_spec,
             spec_files::commands::list_fonts,
             workspace::commands::choose_folder,
+            workspace::commands::default_workspace_parent,
             workspace::commands::check_folder,
             workspace::commands::take_open_request,
             workspace::commands::create_workspace,

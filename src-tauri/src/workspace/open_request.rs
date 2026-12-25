@@ -25,7 +25,7 @@ impl OpenRequests {
 }
 
 /// 워크스페이스 파일이 든 폴더. 다른 파일이면 없다.
-fn folder_of(file: &Path) -> Option<PathBuf> {
+pub fn folder_of(file: &Path) -> Option<PathBuf> {
     if !file.extension()?.eq_ignore_ascii_case(WORKSPACE_EXTENSION) {
         return None;
     }

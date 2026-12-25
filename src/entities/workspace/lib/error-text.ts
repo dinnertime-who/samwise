@@ -77,6 +77,10 @@ const ERROR_TEXT: Record<AppErrorCode, { message: string; next: string }> = {
     message: "폴더를 찾을 수 없습니다",
     next: "폴더를 옮겼으면 '폴더 찾기'로 다시 이어 주세요",
   },
+  notFolder: {
+    message: "폴더가 아닙니다",
+    next: "폴더나 workspace.samwise 파일을 골라 주세요",
+  },
   notWorkspace: {
     message: "워크스페이스가 아닙니다. workspace.samwise이 없습니다",
     next: "이 폴더에 새로 만들거나 다른 폴더를 골라 주세요",

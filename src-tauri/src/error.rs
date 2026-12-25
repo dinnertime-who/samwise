@@ -32,6 +32,8 @@ pub enum AppError {
     BrowserDownload(String),
     #[error("폴더를 찾지 못했습니다: {0}")]
     FolderMissing(String),
+    #[error("폴더가 아닙니다: {0}")]
+    NotFolder(String),
     #[error("워크스페이스가 아닙니다: {0}")]
     NotWorkspace(String),
     #[error("workspace.samwise을 열 수 없습니다")]
@@ -110,6 +112,7 @@ impl AppError {
             Self::BrowserDownloadBusy => "browserDownloadBusy",
             Self::BrowserDownload(_) => "browserDownload",
             Self::FolderMissing(_) => "folderMissing",
+            Self::NotFolder(_) => "notFolder",
             Self::NotWorkspace(_) => "notWorkspace",
             Self::WorkspaceBroken(_) => "workspaceBroken",
             Self::NewerFormat(_) => "newerFormat",

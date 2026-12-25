@@ -8,7 +8,7 @@ export type AddStep =
   | { type: "create"; here?: string }
   | { type: "nearby"; nearby: NearbyWorkspaces };
 
-/** 고른 폴더로 다음에 할 일. 워크스페이스면 바로 연다. */
+/** 고르거나 끌어다 놓은 폴더로 다음에 할 일. 워크스페이스면 바로 연다. */
 export async function nextStep(
   picked: string,
 ): Promise<AddStep | { type: "open"; path: string }> {
