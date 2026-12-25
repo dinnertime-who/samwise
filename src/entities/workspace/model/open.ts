@@ -7,8 +7,10 @@ import {
   isAppError,
   loadAppState,
   type OpenedWorkspace,
+  onOpenRequested,
   openWorkspace,
   rememberProject,
+  takeOpenRequest,
 } from "../../../shared/api/index.ts";
 import type { Id, ParseIssue } from "../../../shared/ui-spec/index.ts";
 import { errorLine } from "../lib/error-text.ts";
@@ -184,15 +186,50 @@ export async function createNewWorkspace(
   return true;
 }
 
+/** 앱 밖에서 두 번 누른 워크스페이스를 연다. 거짓이면 온 것이 없다. */
+async function openRequested(): Promise<boolean> {
+  const path = await takeOpenRequest();
+  if (!path) return false;
+  if (sessionNow()?.path === path) return true;
+  const { lock } = workspaceStore.getState();
+  if (lock) workspaceStore.setState({ alert: lock.switching });
+  else await openWorkspaceAt(path);
+  return true;
+}
+
+/** 여는 중에 온 요청은 앞의 것이 끝난 뒤에 연다. */
+let opening: Promise<unknown> = Promise.resolve();
+
+function inTurn(open: () => Promise<unknown>): Promise<void> {
+  const turn = opening.then(open).then(
+    () => {},
+    (error) => workspaceStore.setState({ alert: errorLine(error) }),
+  );
+  opening = turn;
+  return turn;
+}
+
+/** 앱이 켜져 있는 동안 두 번 누른 워크스페이스 파일을 연다. */
+export function watchOpenRequests(): void {
+  onOpenRequested(() => inTurn(openRequested)).catch((error) =>
+    workspaceStore.setState({ alert: errorLine(error) }),
+  );
+}
+
 let started = false;
 
-/** 앱을 켜면 마지막에 연 워크스페이스를 바로 연다. */
+/** 앱을 켜면 두 번 누른 워크스페이스를, 없으면 마지막에 연 것을 바로 연다. */
 export async function openLastWorkspace(): Promise<void> {
   if (started) return;
   started = true;
+  await inTurn(openFirst);
+}
+
+async function openFirst(): Promise<void> {
   try {
     const state = await loadAppState();
     workspaceStore.setState({ recent: state.recentWorkspaces });
+    if (await openRequested()) return;
     if (state.lastWorkspacePath) {
       await openWorkspaceAt(state.lastWorkspacePath);
       return;

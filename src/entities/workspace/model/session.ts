@@ -208,7 +208,7 @@ function read(draft: Draft, file: SpecFile): void {
     put(draft, { ref, hash, modifiedAt, document: parsed.document });
     return;
   }
-  // `samwise.json`은 직전에 읽은 내용을 남긴다. 처음 열 때는 `buildSession`이 거절한다.
+  // `workspace.samwise`은 직전에 읽은 내용을 남긴다. 처음 열 때는 `buildSession`이 거절한다.
   if (ref.kind !== "workspace") drop(draft, ref);
   draft.formatProblems.set(refKey(ref), {
     type: "format",
@@ -245,7 +245,7 @@ export function buildSession(opened: OpenedWorkspace): SessionResult {
       ok: false,
       error: {
         code: newer ? "newerFormat" : "workspaceBroken",
-        message: "samwise.json을 열 수 없습니다",
+        message: "workspace.samwise을 열 수 없습니다",
         // 틀린 위치는 `issues`가 알린다. JSON 자체가 깨진 것만 이유를 붙인다.
         ...(parsed.reason === "invalidJson" && { reason: "invalidJson" }),
       },

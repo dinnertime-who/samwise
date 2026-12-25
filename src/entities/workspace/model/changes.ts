@@ -66,7 +66,7 @@ async function reload(): Promise<void> {
     if (toOpenError(error).code === "folderMissing") {
       await loseWorkspace(before.path);
     } else {
-      // `samwise.json`이 깨진 동안에는 직전에 읽은 내용으로 계속한다.
+      // `workspace.samwise`이 깨진 동안에는 직전에 읽은 내용으로 계속한다.
       workspaceStore.setState({ alert: errorLine(error) });
     }
     return;

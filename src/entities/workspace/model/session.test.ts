@@ -95,7 +95,7 @@ describe("buildSession", () => {
     expect(contentsOf(session, null).projects).toEqual([]);
   });
 
-  test("형식에 어긋난 samwise.json은 열지 않는다", () => {
+  test("형식에 어긋난 workspace.samwise은 열지 않는다", () => {
     const built = buildSession(
       opened({
         workspace: file({ kind: "workspace" }, '{"formatVersion":1,"id":"w1"}'),

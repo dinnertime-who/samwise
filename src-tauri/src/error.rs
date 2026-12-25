@@ -34,7 +34,7 @@ pub enum AppError {
     FolderMissing(String),
     #[error("워크스페이스가 아닙니다: {0}")]
     NotWorkspace(String),
-    #[error("samwise.json을 열 수 없습니다")]
+    #[error("workspace.samwise을 열 수 없습니다")]
     WorkspaceBroken(ProblemReason),
     #[error("앱보다 새로운 형식입니다. 앱을 업데이트해 주세요: {0}")]
     NewerFormat(String),

@@ -19,7 +19,12 @@ pub fn run() {
             spec_files::FILE_SCHEME,
             workspace::commands::serve_app_file,
         )
+        // 파일을 두 번 눌러 켜면 `setup`보다 먼저 요청이 올 수 있다.
+        .manage(workspace::commands::OpenRequests::default())
         .setup(|app| {
+            // Windows와 Linux는 두 번 누른 파일을 실행 인자로 넘긴다.
+            let files = std::env::args_os().skip(1).map(Into::into);
+            workspace::commands::request_open(app.handle(), files);
             workspace::commands::manage(app.handle())?;
             #[cfg(target_os = "macos")]
             // 붙이지 못해도 앱은 켠다. 그때는 창 닫기만 저장을 기다린다.
@@ -40,6 +45,7 @@ pub fn run() {
             spec_files::commands::reveal_spec,
             spec_files::commands::list_fonts,
             workspace::commands::choose_folder,
+            workspace::commands::take_open_request,
             workspace::commands::create_workspace,
             workspace::commands::create_workspace_here,
             workspace::commands::open_workspace,
@@ -74,9 +80,13 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
-        .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
-                inspector::shutdown(app);
+        .run(|app, event| match event {
+            tauri::RunEvent::Exit => inspector::shutdown(app),
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Opened { urls } => {
+                let files = urls.iter().filter_map(|url| url.to_file_path().ok());
+                workspace::commands::request_open(app, files);
             }
+            _ => {}
         });
 }

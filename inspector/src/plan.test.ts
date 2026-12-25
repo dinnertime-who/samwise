@@ -215,7 +215,7 @@ describe("시작할 수 없는 검수", () => {
 
 it("저장소의 워크스페이스는 앱이 저장하는 형식 그대로다", () => {
   const kinds = {
-    "samwise.json": "workspace",
+    "workspace.samwise": "workspace",
     "project.json": "project",
     pages: "page",
     roles: "role",

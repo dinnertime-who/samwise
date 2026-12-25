@@ -49,7 +49,7 @@ export interface OpenedWorkspace {
   path: string;
   workspace: SpecFile;
   projects: ProjectEntry[];
-  /** `samwise.json`을 뺀, 열 수 있는 파일. */
+  /** `workspace.samwise`을 뺀, 열 수 있는 파일. */
   files: SpecFile[];
   problems: FileProblem[];
 }

@@ -66,7 +66,8 @@ export function OpenFailureView({
       <p className="break-all text-muted-foreground">{shortenPath(path)}</p>
       {issue && (
         <p className="break-all">
-          틀린 위치: samwise.json의 {issue.path || "맨 바깥"} ({issue.message})
+          틀린 위치: workspace.samwise의 {issue.path || "맨 바깥"} (
+          {issue.message})
         </p>
       )}
       <p className="mt-1">{next}</p>

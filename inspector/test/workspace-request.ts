@@ -21,7 +21,7 @@ const KINDS: Record<string, string> = {
 
 function refOf(path: string) {
   const parts = path.split("/");
-  if (path === "samwise.json") return { kind: "workspace" };
+  if (path === "workspace.samwise") return { kind: "workspace" };
   const projectId = parts[0] === "projects" ? parts[1] : null;
   if (projectId !== null) parts.splice(0, 2);
   if (parts[0] === "project.json") return { kind: "project", projectId };
@@ -32,7 +32,7 @@ function refOf(path: string) {
 export const filePaths = (): string[] =>
   readdirSync(WORKSPACE, { recursive: true, encoding: "utf8" })
     .map((path) => path.split(sep).join("/"))
-    .filter((path) => path.endsWith(".json"))
+    .filter((path) => /\.(json|samwise)$/.test(path))
     .sort();
 
 // biome-ignore lint/suspicious/noExplicitAny: 테스트가 문서의 칸을 바로 고친다
@@ -56,7 +56,7 @@ export function prepareRequest({
   const documents: Documents = {};
   const paths = filePaths();
   const nameOf = (path: string) =>
-    path.replace(/\.json$/, "").replace(/^projects\/demo\//, "");
+    path.replace(/\.(json|samwise)$/, "").replace(/^projects\/demo\//, "");
   for (const path of paths) {
     const text = readFileSync(join(WORKSPACE, path), "utf8");
     documents[nameOf(path)] = JSON.parse(text);

@@ -84,7 +84,7 @@ impl Fixture {
             fs::write(path, contents).unwrap();
         };
         let spec = |id: &str| format!("{{\"formatVersion\":1,\"id\":\"{id}\"}}");
-        write("workspace/samwise.json", spec("w1").as_bytes());
+        write("workspace/workspace.samwise", spec("w1").as_bytes());
         write("workspace/projects/a/project.json", spec("p1").as_bytes());
         write(
             "workspace/projects/a/pages/home.json",

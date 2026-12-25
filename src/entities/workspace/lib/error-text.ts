@@ -78,11 +78,11 @@ const ERROR_TEXT: Record<AppErrorCode, { message: string; next: string }> = {
     next: "폴더를 옮겼으면 '폴더 찾기'로 다시 이어 주세요",
   },
   notWorkspace: {
-    message: "워크스페이스가 아닙니다. samwise.json이 없습니다",
+    message: "워크스페이스가 아닙니다. workspace.samwise이 없습니다",
     next: "이 폴더에 새로 만들거나 다른 폴더를 골라 주세요",
   },
   workspaceBroken: {
-    message: "samwise.json을 열 수 없습니다",
+    message: "workspace.samwise을 열 수 없습니다",
     next: "파일을 고친 뒤 다시 열어 주세요. 이 파일은 덮어쓰지 않습니다",
   },
   newerFormat: {

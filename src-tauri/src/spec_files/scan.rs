@@ -10,14 +10,16 @@ use super::fonts::{FontStamps, font_stamps};
 use super::{FileProblem, Id, ProblemReason, ProjectEntry, SpecFile, SpecRef};
 use crate::error::{AppError, Result};
 
-pub const WORKSPACE_FILE: &str = "samwise.json";
+/// 워크스페이스의 형식 버전, id, 이름을 담은 JSON. 이 파일이 있는 폴더가 워크스페이스다.
+pub const WORKSPACE_FILE: &str = "workspace.samwise";
+pub const WORKSPACE_EXTENSION: &str = "samwise";
 
 /// 폴더를 한 번 읽은 결과.
 pub struct Scan {
     pub workspace_id: Id,
     pub workspace: SpecFile,
     pub projects: Vec<ProjectEntry>,
-    /// 열 수 있는 파일. `samwise.json`은 빠진다.
+    /// 열 수 있는 파일. `workspace.samwise`은 빠진다.
     pub files: Vec<SpecFile>,
     pub problems: Vec<FileProblem>,
     /// id가 겹치지 않아 열 수 있는 프로젝트의 폴더.
@@ -34,7 +36,7 @@ impl Scan {
     }
 }
 
-/// `samwise.json`을 열 수 없으면 오류다. 그 밖의 파일은 `problems`에 이유를 담고 넘어간다.
+/// `workspace.samwise`을 열 수 없으면 오류다. 그 밖의 파일은 `problems`에 이유를 담고 넘어간다.
 pub fn scan(root: &Path) -> Result<Scan> {
     if !root.is_dir() {
         return Err(AppError::FolderMissing(root.display().to_string()));

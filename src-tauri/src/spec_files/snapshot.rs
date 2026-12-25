@@ -10,7 +10,7 @@ use crate::error::Result;
 
 pub struct Snapshot {
     pub workspace_id: Id,
-    /// `samwise.json`을 포함해 열 수 있는 파일 전부.
+    /// `workspace.samwise`을 포함해 열 수 있는 파일 전부.
     pub files: Vec<SpecFile>,
     pub problems: Vec<FileProblem>,
     /// `projects/` 아래의 폴더. `problems`의 경로가 어느 프로젝트의 것인지 안다.

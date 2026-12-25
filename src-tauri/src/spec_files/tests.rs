@@ -53,7 +53,7 @@ impl Fixture {
             folder,
             store: SpecStore::new(remove),
         };
-        fixture.write("samwise.json", &text("w1", "회사 명세"));
+        fixture.write("workspace.samwise", &text("w1", "회사 명세"));
         fixture.write("projects/admin/project.json", &text("p1", "관리자"));
         fixture.write("projects/customer/project.json", &text("p2", "고객"));
         fixture.write("projects/admin/pages/a.json", &text("a", "목록"));
@@ -377,7 +377,7 @@ fn does_not_open_or_write_a_newer_format() {
     assert!(matches!(newer_text, Err(AppError::NewerFormat(_))));
     assert_eq!(fixture.read("projects/admin/pages/a.json"), newer);
 
-    fixture.write("samwise.json", "{\"formatVersion\":2,\"id\":\"w1\"}");
+    fixture.write("workspace.samwise", "{\"formatVersion\":2,\"id\":\"w1\"}");
     let workspace = fixture.store.open(fixture.folder.path());
     assert!(matches!(workspace, Err(AppError::NewerFormat(_))));
 }
@@ -569,7 +569,7 @@ fn watcher_reports_changes_and_a_vanished_folder() {
     let parent = TempDir::new().unwrap();
     let root = parent.path().canonicalize().unwrap().join("workspace");
     fs::create_dir(&root).unwrap();
-    fs::write(root.join("samwise.json"), text("w1", "w")).unwrap();
+    fs::write(root.join("workspace.samwise"), text("w1", "w")).unwrap();
     let store = std::sync::Arc::new(SpecStore::new(remove));
     store.open(&root).unwrap();
     let (sender, receiver) = channel();
@@ -582,7 +582,7 @@ fn watcher_reports_changes_and_a_vanished_folder() {
     .unwrap();
     let next = || receiver.recv_timeout(Duration::from_secs(10)).unwrap();
 
-    fs::write(root.join("samwise.json"), text("w1", "바뀜")).unwrap();
+    fs::write(root.join("workspace.samwise"), text("w1", "바뀜")).unwrap();
     assert_eq!(next().changed, [SpecRef::Workspace]);
 
     fs::rename(&root, parent.path().join("elsewhere")).unwrap();

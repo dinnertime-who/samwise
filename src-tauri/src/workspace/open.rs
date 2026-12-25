@@ -106,7 +106,7 @@ fn create_folder_if_missing(root: &Path, relative: &str) -> Result<()> {
     fs::create_dir_all(&path).map_err(|error| AppError::write_failed(&path, error))
 }
 
-/// `samwise.json`을 마지막에 써서, 만들다 만 폴더는 워크스페이스로 열리지 않게 한다.
+/// `workspace.samwise`을 마지막에 써서, 만들다 만 폴더는 워크스페이스로 열리지 않게 한다.
 fn fill_workspace(root: &Path, name: &str, project: &FirstProject<'_>) -> Result<()> {
     let folder = FolderName::new(project.folder)?;
     for directory in ["components", "fonts", "projects"] {
@@ -142,7 +142,7 @@ pub(super) fn create_project_folder(root: &Path, folder: &FolderName, text: &str
     })
 }
 
-/// `samwise.json`과 `project.json`의 처음 내용.
+/// `workspace.samwise`과 `project.json`의 처음 내용.
 fn manifest_text(id: &Id, name: &str) -> Result<String> {
     #[derive(Serialize)]
     #[serde(rename_all = "camelCase")]

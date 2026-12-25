@@ -57,7 +57,7 @@ impl Fixture {
             folder,
             secrets: Arc::default(),
         };
-        fixture.write("samwise.json", "w1");
+        fixture.write("workspace.samwise", "w1");
         for project in ["a", "b"] {
             fixture.write(&format!("projects/{project}/project.json"), project);
         }

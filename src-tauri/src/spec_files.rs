@@ -21,7 +21,7 @@ pub use fonts::tests::sample_font;
 pub use fonts::{FILE_SCHEME, FontList, font_content_type, list_fonts, read_font, url_origin};
 pub use id::{FolderName, Id, ScenarioKey};
 pub use refs::{FileProblem, ProblemReason, ProjectEntry, SpecFile, SpecRef};
-pub use scan::{Scan, WORKSPACE_FILE, scan};
+pub use scan::{Scan, WORKSPACE_EXTENSION, WORKSPACE_FILE, scan};
 pub use snapshot::Snapshot;
 pub use store::{Locked, Saved, SpecStore};
 pub use trash::{Trash, move_to_trash};

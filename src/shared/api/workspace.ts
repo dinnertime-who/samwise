@@ -6,6 +6,15 @@ export function chooseFolder(title: string): Promise<string | null> {
   return invoke("choose_folder", { title });
 }
 
+/** 앱 밖에서 두 번 누른 워크스페이스의 폴더. 한 번 가져가면 비운다. */
+export function takeOpenRequest(): Promise<string | null> {
+  return invoke("take_open_request");
+}
+
+export function onOpenRequested(listener: () => void): Promise<UnlistenFn> {
+  return listen("open-requested", listener);
+}
+
 interface NewWorkspace {
   name: string;
   projectName: string;

@@ -9,6 +9,7 @@ use super::app_files;
 use super::app_state::{AppState, AppStatePatch, AppStateStore};
 use super::deletion::{DeletionPreview, Device};
 use super::open::{self, FirstProject, OpenedWorkspace};
+pub use super::open_request::OpenRequests;
 use super::projects;
 use crate::cleanup::Cleanup;
 use crate::error::{AppError, Result};
@@ -20,6 +21,7 @@ use crate::spec_files::{FolderWatcher, Id, SpecRef, SpecStore, move_to_trash, wa
 use crate::webview::app_origin;
 
 const CHANGED_EVENT: &str = "workspace-changed";
+const OPEN_REQUESTED_EVENT: &str = "open-requested";
 
 pub struct Workspaces {
     app_state: AppStateStore,
@@ -126,6 +128,20 @@ pub fn choose_folder(app: AppHandle, title: String) -> Result<Option<String>> {
         .into_path()
         .map_err(|error| AppError::ReadFailed(error.to_string()))?;
     Ok(Some(path.display().to_string()))
+}
+
+/// 앱 밖에서 연 파일을 받아 두고 화면에 알린다. 화면이 아직 없으면 켜진 뒤 가져간다.
+pub fn request_open(app: &AppHandle, files: impl IntoIterator<Item = PathBuf>) {
+    if app.state::<OpenRequests>().push(files)
+        && let Err(error) = app.emit(OPEN_REQUESTED_EVENT, ())
+    {
+        eprintln!("{error}");
+    }
+}
+
+#[tauri::command]
+pub fn take_open_request(requests: State<'_, OpenRequests>) -> Option<String> {
+    requests.take().map(|folder| folder.display().to_string())
 }
 
 #[tauri::command(async)]

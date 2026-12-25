@@ -47,6 +47,20 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "fileAssociations": [
+      {
+        "ext": ["samwise"],
+        "name": "Samwise 워크스페이스",
+        "description": "Samwise 워크스페이스",
+        "role": "Editor",
+        "rank": "Owner",
+        "mimeType": "application/vnd.samwise.workspace+json",
+        "exportedType": {
+          "identifier": "dev.dinnertime.samwise.workspace",
+          "conformsTo": ["public.json"]
+        }
+      }
+    ],
     "externalBin": ["binaries/inspector-node"],
     "resources": {
       "resources/inspector/": "inspector/"

@@ -54,6 +54,7 @@
 - `src-tauri/src/`는 기능별 모듈로 나눈다: `workspace`(폴더 열기, 프로젝트, 지우기), `spec_files`(파일 읽기와 저장), `secrets`(비밀번호), `run_approval`(실행 전 확인), `inspector`(검수기 시작과 종료, 결과), `quit`(종료 요청을 저장이 끝날 때까지 미루기), `cleanup`(이 기기에서 지울 것의 기록). `commands/`, `services/`처럼 종류별로 묶는 최상위 폴더는 만들지 않는다.
 - 모듈은 `spec_files.rs`와 `spec_files/` 폴더로 구성하고 `mod.rs`는 쓰지 않는다. `spec_files.rs`에는 밖에 공개할 것만 적고, 다른 기능은 공개된 것만 쓴다. 기능끼리 서로 순환해서 참조하지 않는다. `workspace`가 나머지를 부르고, `inspector`가 `spec_files`, `secrets`, `run_approval`, `cleanup`을 부른다. `secrets`는 `spec_files`와 `cleanup`을 부른다.
 - `#[tauri::command]` 함수는 각 기능의 `commands.rs`에 두고 얇게 유지한다. 로직은 Tauri 없이 테스트할 수 있는 일반 함수로 둔다.
+- 워크스페이스는 `workspace.samwise`가 있는 폴더다. 이 파일은 형식 버전, id, 이름만 담는다. 파일 이름은 `spec_files`의 `WORKSPACE_FILE`, 앱과의 연결은 `tauri.conf.json`의 `fileAssociations`가 갖는다. 두 번 눌러 여는 것은 묶은 앱에서만 된다.
 - 명령 이름은 모듈로 구분되지 않으므로 앱 전체에서 겹치지 않게 짓는다. 예: `load`가 아니라 `load_spec`.
 - `lib.rs`는 앱 조립과 명령 등록만 맡는다.
 - 화면으로 넘기는 오류는 `error.rs`의 공통 오류 타입 하나로 모은다. `thiserror`로 정의하고, 화면이 종류를 구분할 수 있게 코드와 메시지로 직렬화한다.

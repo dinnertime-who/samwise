@@ -8,6 +8,7 @@ use super::app_state::{AppStatePatch, AppStateStore, ComponentList, Onboarding, 
 use super::open::{
     FirstProject, OpenedWorkspace, create_workspace, create_workspace_here, open_workspace,
 };
+use super::open_request::OpenRequests;
 use super::projects::{create_project, reset_project_id, trash_folder, trashable_folder};
 use crate::error::{AppError, Result};
 use crate::spec_files::{Id, ProblemReason, SpecRef, SpecStore};
@@ -69,6 +70,33 @@ fn creates_a_workspace_in_a_chosen_folder_only_once() {
     assert!(matches!(again, Err(AppError::FileExists(_))));
     let missing = open_workspace(&store, &folder.path().join("none"));
     assert!(matches!(missing, Err(AppError::FolderMissing(_))));
+}
+
+#[test]
+fn a_double_clicked_workspace_file_asks_to_open_its_folder_once() {
+    let parent = TempDir::new().unwrap();
+    let (_, opened) = workspace(&parent);
+    let root = Path::new(&opened.path);
+    let requests = OpenRequests::default();
+
+    assert!(!requests.push([root.join("projects/admin/project.json"), "--flag".into()]));
+    assert_eq!(requests.take(), None);
+    assert!(requests.push([root.join("workspace.samwise")]));
+    assert!(!requests.push(["--dev-driver".into()]));
+    assert_eq!(requests.take().as_deref(), Some(root));
+    assert_eq!(requests.take(), None);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_requested_folder_matches_the_opened_path_through_a_link() {
+    let parent = TempDir::new().unwrap();
+    let (_, opened) = workspace(&parent);
+    let link = parent.path().join("link");
+    std::os::unix::fs::symlink(&opened.path, &link).unwrap();
+    let requests = OpenRequests::default();
+    assert!(requests.push([link.join("workspace.samwise")]));
+    assert_eq!(requests.take(), Some(opened.path.into()));
 }
 
 #[test]

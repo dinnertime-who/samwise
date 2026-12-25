@@ -73,6 +73,7 @@ export {
   openWorkspaceAt,
   refreshRecent,
   reportOpenFailure,
+  watchOpenRequests,
 } from "./model/open.ts";
 export { knownPassword, notePasswordStatus } from "./model/password.ts";
 export {
